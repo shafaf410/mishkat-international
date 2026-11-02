@@ -31,21 +31,21 @@ export default function AboutPage() {
       division: "Makkah Central Headquarters",
       experience: "15+ Years Pilgrimage Leadership",
       desc: "Directs Haram plaza field coordinators, baggage transit protocols, and hotel allocations across Makkah and Madinah.",
-      image: "https://images.unsplash.com/photo-1507679799987-c73779587ccf?q=80&w=800&auto=format&fit=crop",
+      image: "/images/leader-operations.jpg",
     },
     {
       title: "Head of Fleet & Ground Logistics",
       division: "Basma al Mustaqbal Mobility",
       experience: "Fleet Management & Route Strategy",
       desc: "Leads airport terminal meet-and-assist operations in Jeddah and Madinah, intercity coach schedules, and VIP chauffeur teams.",
-      image: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?q=80&w=800&auto=format&fit=crop",
+      image: "/images/leader-fleet.jpg",
     },
     {
       title: "Chief of Partner Agency Accounts",
       division: "Global Travel Agency Desk",
       experience: "International B2B Relations",
       desc: "Manages key agency contracts worldwide, ensuring transparent B2B pricing, guaranteed room blocks, and tailored group configurations.",
-      image: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?q=80&w=800&auto=format&fit=crop",
+      image: "/images/leader-accounts.jpg",
     },
   ];
 
