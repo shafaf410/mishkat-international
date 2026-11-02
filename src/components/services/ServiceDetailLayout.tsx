@@ -2,9 +2,13 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { ArrowLeft, ArrowUpRight, CheckCircle2 } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, CheckCircle2, ShieldCheck } from "lucide-react";
+import { motion } from "framer-motion";
 import { ServiceDetail } from "@/lib/services";
 import ScrollReveal from "../animations/ScrollReveal";
+import TextReveal from "../animations/TextReveal";
+import ClipRevealImage from "../animations/ClipRevealImage";
+import GoldDivider from "../animations/GoldDivider";
 import Button from "../ui/Button";
 
 interface ServiceDetailLayoutProps {
@@ -12,6 +16,13 @@ interface ServiceDetailLayoutProps {
 }
 
 export default function ServiceDetailLayout({ service }: ServiceDetailLayoutProps) {
+  const isUmrah = service.slug === "umrah-packages";
+  const isVisa = service.slug === "visa-processing";
+  const isHotel = service.slug === "hotel-bookings";
+  const isTransport = service.slug === "transportation";
+  const isZiyarat = service.slug === "ziyarat";
+  const isVIP = service.slug === "group-vip";
+
   return (
     <div className="bg-cream min-h-screen text-navy pt-24 sm:pt-28">
       {/* Hero Section */}
@@ -42,9 +53,14 @@ export default function ServiceDetailLayout({ service }: ServiceDetailLayoutProp
               <span className="text-[11px] font-sans uppercase tracking-[0.25em] text-gold font-semibold block">
                 {service.subtitle}
               </span>
-              <h1 className="font-serif text-3xl sm:text-5xl md:text-6xl text-cream font-light leading-[1.12]">
-                {service.heroHeadline}
-              </h1>
+
+              {/* Line by line text reveal */}
+              <TextReveal
+                text={service.heroHeadline}
+                as="h1"
+                className="font-serif text-3xl sm:text-5xl md:text-6xl text-cream font-light leading-[1.12]"
+              />
+
               <p className="text-base sm:text-xl text-cream/80 font-light leading-relaxed max-w-2xl pt-2">
                 {service.heroSubheadline}
               </p>
@@ -68,6 +84,7 @@ export default function ServiceDetailLayout({ service }: ServiceDetailLayoutProp
                   Strategic Ground Operations
                 </h2>
               </div>
+              <GoldDivider delay={0.2} />
               <div className="space-y-4 text-charcoal/85 text-base sm:text-lg leading-relaxed font-light mt-6">
                 {service.overview.map((p, idx) => (
                   <p key={idx}>{p}</p>
@@ -75,17 +92,65 @@ export default function ServiceDetailLayout({ service }: ServiceDetailLayoutProp
               </div>
             </ScrollReveal>
 
-            {/* Core Features */}
+            {/* Service-Specific Narrative Treatments */}
+            {isHotel && (
+              <ScrollReveal delay={0.25}>
+                <div className="space-y-4 p-6 bg-white border border-gold/30 shadow-sm">
+                  <span className="text-xs font-sans uppercase tracking-widest text-gold-dark font-medium block">
+                    Three-Stage Hospitality Reveal
+                  </span>
+                  <p className="text-xs sm:text-sm text-charcoal/80 font-light leading-relaxed">
+                    Our hotel contracting encompasses prime exterior tower positioning, luxury room furnishings (Double, Triple, Quad), and dedicated group catering banquet halls to ensure full guest satisfaction.
+                  </p>
+                </div>
+              </ScrollReveal>
+            )}
+
+            {isVisa && (
+              <ScrollReveal delay={0.25}>
+                <div className="p-5 bg-navy-950 text-cream border border-gold/40 space-y-2">
+                  <div className="flex items-center gap-2 text-gold">
+                    <ShieldCheck className="w-5 h-5 shrink-0" />
+                    <span className="text-xs uppercase font-sans tracking-widest font-medium">
+                      Official Compliance & Pre-Audit
+                    </span>
+                  </div>
+                  <p className="text-xs text-cream/80 font-light leading-relaxed">
+                    All agency manifests are audited for passport validity, photo criteria, and matching confirmed room booking numbers before submission to official Saudi channels.
+                  </p>
+                  <GoldDivider />
+                </div>
+              </ScrollReveal>
+            )}
+
+            {isTransport && (
+              <ScrollReveal delay={0.25}>
+                <div className="p-5 bg-white border-l-2 border-gold shadow-sm space-y-2">
+                  <span className="text-xs font-sans uppercase tracking-widest text-navy font-medium block">
+                    Owned Fleet Dispatch by Basma al Mustaqbal
+                  </span>
+                  <p className="text-xs sm:text-sm text-charcoal/80 font-light leading-relaxed">
+                    Direct ownership of 49-seater tourist coaches, executive VIP GMC Yukons, and Mercedes vans eliminates third-party reliability failures. Continuous flight synchronization prevents stranded pilgrims at airport terminals.
+                  </p>
+                </div>
+              </ScrollReveal>
+            )}
+
+            {/* Core Features with Staggered Entrance */}
             <ScrollReveal delay={0.2}>
               <div className="space-y-6 pt-6 border-t border-navy/10">
                 <h3 className="font-serif text-2xl sm:text-3xl text-navy font-normal">
                   Key Deliverables for Partner Agencies
                 </h3>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                  {service.features.map((feat) => (
-                    <div
+                  {service.features.map((feat, fIdx) => (
+                    <motion.div
                       key={feat.title}
-                      className="p-5 bg-white border border-navy/10 shadow-sm space-y-2"
+                      initial={{ opacity: 0, y: 20 }}
+                      whileInView={{ opacity: 1, y: 0 }}
+                      viewport={{ once: true, amount: 0.2 }}
+                      transition={{ duration: 0.7, delay: fIdx * 0.12 }}
+                      className="p-5 bg-white border border-navy/10 shadow-sm space-y-2 hover:border-gold/50 transition-colors"
                     >
                       <h4 className="font-serif text-lg text-navy font-medium">
                         {feat.title}
@@ -93,36 +158,40 @@ export default function ServiceDetailLayout({ service }: ServiceDetailLayoutProp
                       <p className="text-xs sm:text-sm text-charcoal/75 font-light leading-relaxed">
                         {feat.desc}
                       </p>
-                    </div>
+                    </motion.div>
                   ))}
                 </div>
               </div>
             </ScrollReveal>
 
-            {/* Image Gallery */}
-            <ScrollReveal delay={0.3}>
-              <div className="space-y-4 pt-6 border-t border-navy/10">
-                <h3 className="font-serif text-xl sm:text-2xl text-navy font-normal">
-                  Operational Visuals
-                </h3>
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                  {service.gallery.map((imgUrl, gIdx) => (
-                    <div
-                      key={gIdx}
-                      className="relative aspect-[4/3] w-full overflow-hidden bg-navy-950 border border-navy/10 shadow-sm group"
-                    >
-                      <Image
-                        src={imgUrl}
-                        alt={`${service.title} operational visual ${gIdx + 1}`}
-                        fill
-                        sizes="(max-width: 768px) 100vw, 33vw"
-                        className="object-cover transition-transform duration-500 group-hover:scale-105"
-                      />
-                    </div>
-                  ))}
+            {/* Operational Visuals with Clipping Masks & Parallax */}
+            <div className="space-y-4 pt-6 border-t border-navy/10">
+              <ScrollReveal>
+                <div className="flex items-center justify-between mb-2">
+                  <h3 className="font-serif text-xl sm:text-2xl text-navy font-normal">
+                    Operational Visuals
+                  </h3>
+                  <span className="text-[10px] uppercase font-sans tracking-widest text-gold-dark font-medium">
+                    Verified Photography
+                  </span>
                 </div>
+              </ScrollReveal>
+
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                {service.gallery.map((imgUrl, gIdx) => (
+                  <ClipRevealImage
+                    key={gIdx}
+                    src={imgUrl}
+                    alt={`${service.title} visual ${gIdx + 1}`}
+                    aspectRatio="aspect-[4/3]"
+                    direction={gIdx % 2 === 0 ? "left-to-right" : "bottom-to-top"}
+                    delay={gIdx * 0.15}
+                    className="shadow-md border border-navy/10"
+                    imageClassName="hover:scale-108 transition-transform duration-700"
+                  />
+                ))}
               </div>
-            </ScrollReveal>
+            </div>
           </div>
 
           {/* Right Sidebar: Specifications & Action */}

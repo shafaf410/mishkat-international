@@ -212,3 +212,4 @@ export const DESTINATIONS_DATA: Record<string, DestinationDetail> = {
     ],
   },
 };
+

@@ -3,7 +3,8 @@ import Image from "next/image";
 import { Phone, Mail, Globe, MapPin, Clock, ShieldCheck } from "lucide-react";
 import ScrollReveal from "@/components/animations/ScrollReveal";
 import PageTransition from "@/components/animations/PageTransition";
-import SectionHeading from "@/components/ui/SectionHeading";
+import TextReveal from "@/components/animations/TextReveal";
+import GoldDivider from "@/components/animations/GoldDivider";
 import EnquiryForm from "@/components/ui/EnquiryForm";
 import { SITE_CONFIG } from "@/lib/constants";
 
@@ -32,19 +33,27 @@ export default function ContactPage() {
           </div>
 
           <div className="relative z-10 max-w-content mx-auto px-4 sm:px-6 lg:px-8 text-center">
-            <ScrollReveal>
-              <div className="max-w-3xl mx-auto space-y-4">
+            <div className="max-w-3xl mx-auto space-y-4">
+              <ScrollReveal delay={0.1}>
                 <span className="text-[10px] font-sans uppercase tracking-[0.25em] text-gold font-semibold block">
                   B2B Agency Relations
                 </span>
-                <h1 className="font-serif text-4xl sm:text-6xl md:text-7xl text-cream font-light leading-[1.08]">
-                  LET&apos;S BUILD YOUR NEXT PILGRIMAGE TOGETHER.
-                </h1>
+              </ScrollReveal>
+
+              {/* Heading line-by-line reveal */}
+              <TextReveal
+                text={"LET'S BUILD YOUR NEXT\nPILGRIMAGE TOGETHER."}
+                mode="lines"
+                as="h1"
+                className="font-serif text-4xl sm:text-6xl md:text-7xl text-cream font-light leading-[1.08] justify-center"
+              />
+
+              <ScrollReveal delay={0.35}>
                 <p className="text-base sm:text-xl text-cream/80 font-light leading-relaxed max-w-2xl mx-auto pt-2">
                   Connect with Mishkat International to discuss your upcoming groups, accommodation requirements and ground-handling needs across the Two Holy Cities.
                 </p>
-              </div>
-            </ScrollReveal>
+              </ScrollReveal>
+            </div>
           </div>
         </section>
 
@@ -53,14 +62,14 @@ export default function ContactPage() {
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
             {/* Left 7 Columns: The Functional B2B Enquiry Form */}
             <div className="lg:col-span-7">
-              <ScrollReveal>
+              <ScrollReveal delay={0.15}>
                 <EnquiryForm />
               </ScrollReveal>
             </div>
 
-            {/* Right 5 Columns: Verified Contact Coordinates */}
+            {/* Right 5 Columns: Verified Contact Coordinates with subtle stagger */}
             <div className="lg:col-span-5 space-y-8">
-              <ScrollReveal delay={0.2}>
+              <ScrollReveal delay={0.25} direction="right">
                 <div className="bg-navy-950 border border-gold/30 p-8 sm:p-10 text-cream shadow-2xl space-y-8">
                   <div>
                     <span className="text-[10px] font-sans uppercase tracking-widest text-gold font-semibold">
@@ -69,12 +78,13 @@ export default function ContactPage() {
                     <h3 className="font-serif text-2xl sm:text-3xl text-cream font-light mt-1">
                       Makkah Headquarters
                     </h3>
+                    <GoldDivider />
                     <p className="text-xs text-cream/70 font-light mt-2 leading-relaxed">
                       Our senior operations leadership is physically stationed in Makkah to facilitate direct contracts and instant operational support.
                     </p>
                   </div>
 
-                  <div className="space-y-6 border-t border-cream/10 pt-6">
+                  <div className="space-y-6 pt-2">
                     {/* Address */}
                     <div className="flex items-start gap-4">
                       <div className="w-9 h-9 bg-navy-900 border border-gold/40 flex items-center justify-center text-gold shrink-0 mt-0.5">

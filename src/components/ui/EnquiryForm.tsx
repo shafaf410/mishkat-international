@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Check, Loader2, AlertCircle, ShieldCheck } from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
 import Button from "./Button";
 
 const SERVICE_OPTIONS = [
@@ -78,7 +79,7 @@ export default function EnquiryForm() {
       return;
     }
     if (!formData.email.trim() || !formData.email.includes("@")) {
-      setError("Please enter a valid business email address.");
+      setError("Please enter a valid corporate email address.");
       return;
     }
     if (!formData.phone.trim()) {
@@ -124,9 +125,17 @@ export default function EnquiryForm() {
     }
   };
 
+  const inputClass =
+    "w-full bg-navy-950/70 border border-cream/20 px-4 py-3 text-sm text-cream placeholder-cream/30 focus:outline-none focus:border-gold focus:ring-1 focus:ring-gold/30 transition-all duration-300";
+
   if (successData) {
     return (
-      <div className="bg-navy-900 border border-gold/40 p-8 md:p-12 text-cream text-center space-y-6">
+      <motion.div
+        initial={{ opacity: 0, scale: 0.96 }}
+        animate={{ opacity: 1, scale: 1 }}
+        transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+        className="bg-navy-900 border border-gold/40 p-8 md:p-12 text-cream text-center space-y-6"
+      >
         <div className="w-16 h-16 rounded-full bg-gold/10 border border-gold mx-auto flex items-center justify-center text-gold">
           <ShieldCheck className="w-8 h-8" />
         </div>
@@ -173,7 +182,7 @@ export default function EnquiryForm() {
             Submit Another Agency Enquiry
           </Button>
         </div>
-      </div>
+      </motion.div>
     );
   }
 
@@ -194,12 +203,19 @@ export default function EnquiryForm() {
         </p>
       </div>
 
-      {error && (
-        <div className="mb-6 p-4 bg-red-950/80 border border-red-500/50 rounded-none flex items-start gap-3 text-red-200 text-xs sm:text-sm">
-          <AlertCircle className="w-5 h-5 shrink-0 text-red-400 mt-0.5" />
-          <span>{error}</span>
-        </div>
-      )}
+      <AnimatePresence>
+        {error && (
+          <motion.div
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: "auto" }}
+            exit={{ opacity: 0, height: 0 }}
+            className="mb-6 p-4 bg-red-950/80 border border-red-500/50 rounded-none flex items-start gap-3 text-red-200 text-xs sm:text-sm overflow-hidden"
+          >
+            <AlertCircle className="w-5 h-5 shrink-0 text-red-400 mt-0.5" />
+            <span>{error}</span>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
         {/* Agency Name */}
@@ -215,7 +231,7 @@ export default function EnquiryForm() {
             onChange={(e) =>
               setFormData({ ...formData, agencyName: e.target.value })
             }
-            className="w-full bg-navy-950/70 border border-cream/20 px-4 py-3 text-sm text-cream placeholder-cream/30 focus:outline-none focus:border-gold transition-colors"
+            className={inputClass}
           />
         </div>
 
@@ -232,7 +248,7 @@ export default function EnquiryForm() {
             onChange={(e) =>
               setFormData({ ...formData, contactPerson: e.target.value })
             }
-            className="w-full bg-navy-950/70 border border-cream/20 px-4 py-3 text-sm text-cream placeholder-cream/30 focus:outline-none focus:border-gold transition-colors"
+            className={inputClass}
           />
         </div>
 
@@ -249,7 +265,7 @@ export default function EnquiryForm() {
             onChange={(e) =>
               setFormData({ ...formData, email: e.target.value })
             }
-            className="w-full bg-navy-950/70 border border-cream/20 px-4 py-3 text-sm text-cream placeholder-cream/30 focus:outline-none focus:border-gold transition-colors"
+            className={inputClass}
           />
         </div>
 
@@ -266,7 +282,7 @@ export default function EnquiryForm() {
             onChange={(e) =>
               setFormData({ ...formData, phone: e.target.value })
             }
-            className="w-full bg-navy-950/70 border border-cream/20 px-4 py-3 text-sm text-cream placeholder-cream/30 focus:outline-none focus:border-gold transition-colors"
+            className={inputClass}
           />
         </div>
 
@@ -283,7 +299,7 @@ export default function EnquiryForm() {
             onChange={(e) =>
               setFormData({ ...formData, country: e.target.value })
             }
-            className="w-full bg-navy-950/70 border border-cream/20 px-4 py-3 text-sm text-cream placeholder-cream/30 focus:outline-none focus:border-gold transition-colors"
+            className={inputClass}
           />
         </div>
 
@@ -297,7 +313,7 @@ export default function EnquiryForm() {
             onChange={(e) =>
               setFormData({ ...formData, pilgrimsCount: e.target.value })
             }
-            className="w-full bg-navy-950/70 border border-cream/20 px-4 py-3 text-sm text-cream focus:outline-none focus:border-gold transition-colors"
+            className={inputClass}
           >
             {PILGRIM_RANGE_OPTIONS.map((opt) => (
               <option key={opt} value={opt} className="bg-navy-950 text-cream">
@@ -317,7 +333,7 @@ export default function EnquiryForm() {
             onChange={(e) =>
               setFormData({ ...formData, destination: e.target.value })
             }
-            className="w-full bg-navy-950/70 border border-cream/20 px-4 py-3 text-sm text-cream focus:outline-none focus:border-gold transition-colors"
+            className={inputClass}
           >
             {DESTINATION_OPTIONS.map((opt) => (
               <option key={opt} value={opt} className="bg-navy-950 text-cream">
@@ -339,7 +355,7 @@ export default function EnquiryForm() {
             onChange={(e) =>
               setFormData({ ...formData, travelDates: e.target.value })
             }
-            className="w-full bg-navy-950/70 border border-cream/20 px-4 py-3 text-sm text-cream placeholder-cream/30 focus:outline-none focus:border-gold transition-colors"
+            className={inputClass}
           />
         </div>
       </div>
@@ -357,14 +373,14 @@ export default function EnquiryForm() {
                 type="button"
                 key={service}
                 onClick={() => handleServiceToggle(service)}
-                className={`flex items-center gap-3 p-3 text-left border transition-all text-xs ${
+                className={`flex items-center gap-3 p-3 text-left border transition-all duration-300 text-xs ${
                   isChecked
-                    ? "bg-gold/15 border-gold text-cream"
+                    ? "bg-gold/15 border-gold text-cream shadow-sm"
                     : "bg-navy-950/40 border-cream/15 text-cream/70 hover:border-cream/40"
                 }`}
               >
                 <div
-                  className={`w-4 h-4 border flex items-center justify-center shrink-0 ${
+                  className={`w-4 h-4 border flex items-center justify-center shrink-0 transition-colors ${
                     isChecked ? "bg-gold border-gold text-navy-950" : "border-cream/30"
                   }`}
                 >
@@ -392,7 +408,7 @@ export default function EnquiryForm() {
               additionalRequirements: e.target.value,
             })
           }
-          className="w-full bg-navy-950/70 border border-cream/20 p-4 text-sm text-cream placeholder-cream/30 focus:outline-none focus:border-gold transition-colors resize-none"
+          className={`${inputClass} resize-none`}
         />
       </div>
 
@@ -407,7 +423,7 @@ export default function EnquiryForm() {
           variant="gold"
           size="lg"
           disabled={loading}
-          className="w-full sm:w-auto"
+          className="w-full sm:w-auto shadow-md hover:shadow-gold/20"
         >
           {loading ? (
             <span className="flex items-center gap-2">

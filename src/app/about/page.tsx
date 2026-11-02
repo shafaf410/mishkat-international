@@ -1,10 +1,13 @@
 import { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowUpRight, ShieldCheck, MapPin, Building, Users } from "lucide-react";
+import { ArrowUpRight, Users, ShieldCheck, MapPin, Building2, CheckCircle2 } from "lucide-react";
 import ScrollReveal from "@/components/animations/ScrollReveal";
 import PageTransition from "@/components/animations/PageTransition";
-import SectionHeading from "@/components/ui/SectionHeading";
+import TextReveal from "@/components/animations/TextReveal";
+import Counter from "@/components/animations/Counter";
+import ClipRevealImage from "@/components/animations/ClipRevealImage";
+import GoldDivider from "@/components/animations/GoldDivider";
 import FinalCTA from "@/components/home/FinalCTA";
 import { SITE_CONFIG } from "@/lib/constants";
 
@@ -19,7 +22,31 @@ export default function AboutPage() {
     { label: "FOUNDED IN MAKKAH", value: "2011", desc: "Permanent Saudi headquarters" },
     { label: "OPERATIONAL EXPERIENCE", value: "15+", desc: "Years serving global agencies" },
     { label: "GROUND DISPATCH", value: "24/7", desc: "Multilingual field teams" },
-    { label: "CORE FOCUS", value: "100% B2B", desc: "No retail pilgrim direct sales" },
+    { label: "HOLY CITIES COVERED", value: "02", desc: "Makkah & Madinah operations" },
+  ];
+
+  const leadershipTeam = [
+    {
+      title: "Director of In-Kingdom Operations",
+      division: "Makkah Central Headquarters",
+      experience: "15+ Years Pilgrimage Leadership",
+      desc: "Directs Haram plaza field coordinators, baggage transit protocols, and hotel allocations across Makkah and Madinah.",
+      image: "https://images.unsplash.com/photo-1507679799987-c73779587ccf?q=80&w=800&auto=format&fit=crop",
+    },
+    {
+      title: "Head of Fleet & Ground Logistics",
+      division: "Basma al Mustaqbal Mobility",
+      experience: "Fleet Management & Route Strategy",
+      desc: "Leads airport terminal meet-and-assist operations in Jeddah and Madinah, intercity coach schedules, and VIP chauffeur teams.",
+      image: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?q=80&w=800&auto=format&fit=crop",
+    },
+    {
+      title: "Chief of Partner Agency Accounts",
+      division: "Global Travel Agency Desk",
+      experience: "International B2B Relations",
+      desc: "Manages key agency contracts worldwide, ensuring transparent B2B pricing, guaranteed room blocks, and tailored group configurations.",
+      image: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?q=80&w=800&auto=format&fit=crop",
+    },
   ];
 
   return (
@@ -40,246 +67,222 @@ export default function AboutPage() {
           </div>
 
           <div className="relative z-10 max-w-content mx-auto px-4 sm:px-6 lg:px-8">
-            <ScrollReveal>
-              <div className="max-w-4xl space-y-4">
+            <div className="max-w-4xl space-y-4">
+              <ScrollReveal delay={0.1}>
                 <div className="inline-flex items-center gap-2 px-3 py-1 border border-gold/40 bg-navy-900/80 text-[10px] uppercase font-sans tracking-[0.25em] text-gold">
                   Our Origins & Heritage
                 </div>
-                <h1 className="font-serif text-4xl sm:text-6xl md:text-7xl text-cream font-light leading-[1.08]">
-                  ROOTED IN MAKKAH. CONNECTED TO THE WORLD.
-                </h1>
+              </ScrollReveal>
+
+              {/* Heading line-by-line reveal */}
+              <TextReveal
+                text={"ROOTED IN MAKKAH.\nCONNECTED TO THE WORLD."}
+                mode="lines"
+                as="h1"
+                className="font-serif text-4xl sm:text-6xl md:text-7xl text-cream font-light leading-[1.08]"
+              />
+
+              {/* Supporting text staggered reveal */}
+              <ScrollReveal delay={0.35}>
                 <p className="text-base sm:text-xl text-cream/80 font-light leading-relaxed max-w-2xl pt-2">
                   Founded in 2011 and headquartered in the Holy City of Makkah, Mishkat International is an established Saudi Destination Management Company dedicated exclusively to empowering international travel agencies.
                 </p>
-              </div>
-            </ScrollReveal>
+              </ScrollReveal>
+            </div>
           </div>
         </section>
 
-        {/* Key Numerical Milestones */}
+        {/* Statistics Bar with Count-Up Animations */}
         <div className="bg-navy-900 border-y border-gold/25 py-8 text-cream">
           <div className="max-w-content mx-auto px-4 sm:px-6 lg:px-8">
             <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
-              {stats.map((s) => (
-                <div key={s.label} className="space-y-1">
-                  <span className="text-[10px] font-sans uppercase tracking-widest text-gold font-semibold block">
-                    {s.label}
-                  </span>
-                  <span className="font-serif text-3xl sm:text-4xl text-cream font-light">
-                    {s.value}
-                  </span>
-                  <span className="text-xs text-cream/60 font-light block">
-                    {s.desc}
-                  </span>
-                </div>
+              {stats.map((s, idx) => (
+                <ScrollReveal key={s.label} delay={idx * 0.1}>
+                  <div className="space-y-1">
+                    <span className="text-[10px] font-sans uppercase tracking-widest text-gold font-semibold block">
+                      {s.label}
+                    </span>
+                    <div className="font-serif text-3xl sm:text-4xl text-cream font-light">
+                      <Counter value={s.value} duration={1.8} />
+                    </div>
+                    <span className="text-xs text-cream/60 font-light block">
+                      {s.desc}
+                    </span>
+                  </div>
+                </ScrollReveal>
               ))}
             </div>
           </div>
         </div>
 
-        {/* Section 02: Company Story & Identity */}
+        {/* Company Introduction with Rectangular Clipping Mask Image */}
         <section className="py-20 sm:py-32 max-w-content mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
+            {/* Left: Heading line-by-line & staggered narrative */}
             <div className="lg:col-span-6 space-y-6">
               <ScrollReveal>
-                <SectionHeading
-                  label="Our Journey"
-                  title="FIFTEEN YEARS OF FRONTLINE DEVOTION."
-                  theme="light"
-                  className="mb-6"
-                />
+                <div className="flex items-center gap-3 text-[11px] font-sans font-semibold tracking-widest uppercase text-gold-dark mb-2">
+                  <span className="w-6 h-[1px] bg-gold-dark" />
+                  <span>The Company Identity</span>
+                </div>
+              </ScrollReveal>
 
+              <TextReveal
+                text={"A LEGACY OF TRUST.\nA COMMITMENT TO EVERY JOURNEY."}
+                mode="lines"
+                as="h2"
+                className="font-serif text-3xl sm:text-4xl md:text-5xl text-navy font-light leading-tight"
+              />
+
+              <GoldDivider delay={0.2} />
+
+              <ScrollReveal delay={0.25}>
                 <div className="space-y-4 text-charcoal/85 text-base sm:text-lg leading-relaxed font-light">
                   <p>
-                    Established in 2011 in Makkah al-Mukarramah, Mishkat International was founded on a simple yet unyielding principle: international travel agents need a dependable, sovereign Saudi ground operator who understands that every pilgrim&apos;s journey is sacred.
+                    Headquartered in Makkah al-Mukarramah since 2011, Mishkat International operates as a premier Destination Management Company (DMC) serving travel agencies and tour operators across the United Kingdom, Europe, North America, Southeast Asia, South Asia, and the Middle East.
                   </p>
                   <p>
-                    Over fifteen years, our leadership has navigated every nuance of the evolving Saudi pilgrimage ecosystem — from the introduction of digital visa platforms to the expansion of Haramain transit infrastructure and hotel development.
-                  </p>
-                  <p>
-                    Today, Mishkat operates as a comprehensive Destination Management Company (DMC), bridging global agencies from the United Kingdom, Europe, North America, Southeast Asia, South Asia, and Africa with verified, pre-purchased hotel blocks and owned ground transport.
+                    Our leadership brings together more than 15 years of frontline ground-handling experience. From the initial reservation of verified room blocks to the dispatch of airport coaches and the supervision of daily prayer transfers, we maintain complete operational accountability.
                   </p>
                 </div>
+              </ScrollReveal>
 
-                <div className="p-5 bg-white border border-gold/40 shadow-sm mt-6">
-                  <span className="text-xs font-sans uppercase tracking-widest text-gold-dark font-semibold block mb-1">
-                    Strict B2B Model
-                  </span>
-                  <p className="text-xs sm:text-sm text-charcoal/80 font-light leading-relaxed">
-                    We never compete with our clients. We do not sell retail packages or operate consumer-facing booking websites. Our single operational objective is to make our travel agent partners look exceptional in the eyes of their pilgrims.
-                  </p>
+              <ScrollReveal delay={0.35}>
+                <div className="p-5 bg-white border-l-2 border-gold text-sm text-navy shadow-sm mt-4">
+                  <strong className="block text-xs uppercase tracking-widest text-gold-dark mb-1 font-medium">
+                    The Mishkat Principle
+                  </strong>
+                  &ldquo;We don&apos;t sell to pilgrims directly. We exist to make your agency look great.&rdquo;
                 </div>
               </ScrollReveal>
             </div>
 
+            {/* Right: Rectangular clipping mask reveal image */}
             <div className="lg:col-span-6">
-              <ScrollReveal direction="right" delay={0.2}>
-                <div className="relative aspect-[4/3] w-full overflow-hidden shadow-2xl border border-navy/10 group">
-                  <Image
-                    src="https://images.unsplash.com/photo-1542838132-92c53300491e?q=80&w=1400&auto=format&fit=crop"
-                    alt="Abraj Al Bait Clock Tower and Holy Mosque Sanctuary"
-                    fill
-                    sizes="(max-width: 1024px) 100vw, 50vw"
-                    className="object-cover transition-transform duration-700 group-hover:scale-105"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-navy-950/70 via-transparent to-transparent pointer-events-none" />
-
-                  <div className="absolute bottom-6 left-6 right-6 p-4 bg-navy-950/90 backdrop-blur-md border border-gold/30 text-cream">
-                    <p className="text-[10px] uppercase tracking-widest text-gold font-sans font-medium">
-                      Physical Presence in Makkah
-                    </p>
-                    <p className="text-xs text-cream/80 mt-1 font-light">
-                      Balad al Ameen Complex, Batha al Quraish, Makkah, Saudi Arabia.
-                    </p>
-                  </div>
-                </div>
-              </ScrollReveal>
-            </div>
-          </div>
-        </section>
-
-        {/* Section 03: Operational Philosophy */}
-        <section className="py-20 sm:py-28 bg-white border-t border-navy/10">
-          <div className="max-w-content mx-auto px-4 sm:px-6 lg:px-8">
-            <ScrollReveal>
-              <SectionHeading
-                label="Our Core Principles"
-                title="OPERATIONAL RIGOUR AT EVERY LINK."
-                subtitle="How Mishkat International translates local Saudi presence into effortless agency delivery."
-                theme="light"
-                align="center"
+              <ClipRevealImage
+                src="https://images.unsplash.com/photo-1565552645632-d725f8bfc19a?q=80&w=1400&auto=format&fit=crop"
+                alt="Holy Kaaba Makkah Ground Presence"
+                aspectRatio="aspect-[4/3]"
+                direction="bottom-to-top"
+                className="shadow-2xl border border-navy/10"
               />
-            </ScrollReveal>
-
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mt-12">
-              <ScrollReveal delay={0.1}>
-                <div className="p-8 bg-cream/40 border border-navy/10 h-full flex flex-col justify-between space-y-4">
-                  <div className="space-y-3">
-                    <span className="font-mono text-sm text-gold font-semibold">01</span>
-                    <h3 className="font-serif text-2xl text-navy font-normal">
-                      Local Knowledge & Clout
-                    </h3>
-                    <p className="text-xs sm:text-sm text-charcoal/80 font-light leading-relaxed">
-                      Deep-rooted relationships with major hotel tower operators in Makkah and Madinah ensure pre-secured allocations even during Ramadan and Hajj peaks.
-                    </p>
-                  </div>
-                  <div className="text-[11px] text-gold-dark font-sans uppercase tracking-widest">
-                    Pre-Purchased Inventory
-                  </div>
-                </div>
-              </ScrollReveal>
-
-              <ScrollReveal delay={0.2}>
-                <div className="p-8 bg-cream/40 border border-navy/10 h-full flex flex-col justify-between space-y-4">
-                  <div className="space-y-3">
-                    <span className="font-mono text-sm text-gold font-semibold">02</span>
-                    <h3 className="font-serif text-2xl text-navy font-normal">
-                      Fleet Autonomy
-                    </h3>
-                    <p className="text-xs sm:text-sm text-charcoal/80 font-light leading-relaxed">
-                      By controlling our group mobility company, Basma al Mustaqbal, we control dispatch times, coach cleanliness, driver vetting, and airport baggage handovers.
-                    </p>
-                  </div>
-                  <div className="text-[11px] text-gold-dark font-sans uppercase tracking-widest">
-                    Basma al Mustaqbal Fleet
-                  </div>
-                </div>
-              </ScrollReveal>
-
-              <ScrollReveal delay={0.3}>
-                <div className="p-8 bg-cream/40 border border-navy/10 h-full flex flex-col justify-between space-y-4">
-                  <div className="space-y-3">
-                    <span className="font-mono text-sm text-gold font-semibold">03</span>
-                    <h3 className="font-serif text-2xl text-navy font-normal">
-                      Continuous Back-Office
-                    </h3>
-                    <p className="text-xs sm:text-sm text-charcoal/80 font-light leading-relaxed">
-                      Supported by NOMO Travel Solutions in India, our operations center provides 24/7 real-time manifest updates, passenger tracking, and instant invoicing.
-                    </p>
-                  </div>
-                  <div className="text-[11px] text-gold-dark font-sans uppercase tracking-widest">
-                    NOMO Travel Solutions Hub
-                  </div>
-                </div>
-              </ScrollReveal>
             </div>
           </div>
         </section>
 
-        {/* Section 04: Our Leadership Framework */}
-        <section className="py-20 sm:py-28 max-w-content mx-auto px-4 sm:px-6 lg:px-8">
-          <ScrollReveal>
-            <SectionHeading
-              label="Operational Leadership"
-              title="EXPERIENCED FIELD MANAGEMENT."
-              subtitle="Our operations are steered by seasoned Saudi pilgrimage veterans who have spent over a decade leading on-ground logistics across Makkah and Madinah."
-              theme="light"
-            />
-          </ScrollReveal>
+        {/* Our Story: Alternating image and text reveals with animated gold separators */}
+        <section className="py-20 sm:py-28 bg-white border-t border-navy/10">
+          <div className="max-w-content mx-auto px-4 sm:px-6 lg:px-8 space-y-20">
+            {/* Story Block 1: Left Image, Right Text */}
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
+              <div className="lg:col-span-6">
+                <ClipRevealImage
+                  src="https://images.unsplash.com/photo-1542838132-92c53300491e?q=80&w=1400&auto=format&fit=crop"
+                  alt="Clock Tower and Sanctuary"
+                  aspectRatio="aspect-[4/3]"
+                  direction="left-to-right"
+                  className="shadow-xl border border-navy/10"
+                />
+              </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mt-12">
-            {[
-              {
-                role: "Director of In-Kingdom Operations",
-                division: "Makkah Central Headquarters",
-                desc: "Oversees ground coordination, Haram plaza field teams, and hotel room distribution across all Makkah sectors.",
-              },
-              {
-                role: "Head of Fleet & Ground Logistics",
-                division: "Basma al Mustaqbal Mobility",
-                desc: "Manages bus manifests, airport meet-and-assist terminals in Jeddah and Madinah, and intercity transit safety.",
-              },
-              {
-                role: "Chief of Partner Agency Accounts",
-                division: "Global Travel Agency Desk",
-                desc: "Leads key account contracting, transparent B2B pricing, and real-time inventory allocation for international agencies.",
-              },
-            ].map((lead, idx) => (
-              <ScrollReveal key={lead.role} delay={idx * 0.15}>
-                <div className="p-6 sm:p-8 bg-white border border-navy/10 shadow-sm space-y-4">
-                  <div className="w-12 h-12 bg-navy/5 border border-gold/40 flex items-center justify-center text-navy">
-                    <Users className="w-5 h-5 text-gold-dark" />
+              <div className="lg:col-span-6 space-y-5">
+                <ScrollReveal direction="right" delay={0.2}>
+                  <span className="text-[10px] font-sans uppercase tracking-widest text-gold-dark font-semibold block">
+                    Chapter 01 · 2011 Inception
+                  </span>
+                  <h3 className="font-serif text-3xl sm:text-4xl text-navy font-light">
+                    Built by Pilgrimage Veterans
+                  </h3>
+                  <GoldDivider />
+                  <p className="text-sm sm:text-base text-charcoal/80 font-light leading-relaxed">
+                    Mishkat was created to solve the persistent operational vulnerabilities travel agencies face when dealing with fragmented third-party brokers. By establishing direct contracts with Makkah and Madinah hotels and acquiring fleet infrastructure, we created an accountable ground partner in the Kingdom.
+                  </p>
+                </ScrollReveal>
+              </div>
+            </div>
+
+            {/* Story Block 2: Right Image, Left Text (Alternating) */}
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
+              <div className="lg:col-span-6 space-y-5 order-2 lg:order-1">
+                <ScrollReveal direction="left" delay={0.2}>
+                  <span className="text-[10px] font-sans uppercase tracking-widest text-gold-dark font-semibold block">
+                    Chapter 02 · Integrated Operations
+                  </span>
+                  <h3 className="font-serif text-3xl sm:text-4xl text-navy font-light">
+                    Mobility and Digital Systems
+                  </h3>
+                  <GoldDivider />
+                  <p className="text-sm sm:text-base text-charcoal/80 font-light leading-relaxed">
+                    Recognising that transport delays and communication friction damage an agency&apos;s reputation, Mishkat integrated Basma al Mustaqbal for direct coach operations and NOMO Travel Solutions for 24/7 travel-tech coordination. Every bus manifest and hotel voucher is synced in real-time.
+                  </p>
+                </ScrollReveal>
+              </div>
+
+              <div className="lg:col-span-6 order-1 lg:order-2">
+                <ClipRevealImage
+                  src="https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?q=80&w=1400&auto=format&fit=crop"
+                  alt="Modern Transport Fleet Operations"
+                  aspectRatio="aspect-[4/3]"
+                  direction="right-to-left"
+                  className="shadow-xl border border-navy/10"
+                />
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Leadership: Reveal portraits through elegant image masks + sequential introductions */}
+        <section className="py-20 sm:py-32 max-w-content mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="max-w-3xl mb-14">
+            <span className="text-[10px] font-sans uppercase tracking-widest text-gold-dark font-semibold block mb-2">
+              The Leadership Core
+            </span>
+            <TextReveal
+              text={"SEASONED IN-KINGDOM LEADERSHIP."}
+              as="h2"
+              className="font-serif text-3xl sm:text-5xl text-navy font-light"
+            />
+            <p className="text-sm sm:text-base text-charcoal/70 font-light mt-3">
+              Steered by verified operational directors physically stationed in Makkah and Madinah throughout every season.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+            {leadershipTeam.map((lead, idx) => (
+              <ScrollReveal key={lead.title} delay={idx * 0.15}>
+                <div className="group bg-white border border-navy/10 overflow-hidden shadow-md hover:border-gold hover:shadow-xl transition-all duration-500">
+                  {/* Portrait with clipping mask & subtle hover scale */}
+                  <div className="relative aspect-[4/3] w-full overflow-hidden bg-navy-950">
+                    <ClipRevealImage
+                      src={lead.image}
+                      alt={lead.title}
+                      aspectRatio="aspect-[4/3]"
+                      direction="bottom-to-top"
+                      delay={idx * 0.15}
+                      imageClassName="group-hover:scale-108 transition-transform duration-700 brightness-90"
+                    />
+                    <div className="absolute bottom-3 left-4 right-4 z-10">
+                      <span className="text-[10px] uppercase font-sans tracking-widest text-gold font-medium bg-navy-950/80 px-2 py-0.5 border border-gold/30">
+                        {lead.experience}
+                      </span>
+                    </div>
                   </div>
-                  <div className="space-y-1">
-                    <span className="text-[10px] font-sans uppercase tracking-widest text-gold-dark font-semibold">
+
+                  {/* Bio & Scope */}
+                  <div className="p-6 space-y-3">
+                    <span className="text-[10px] font-sans uppercase tracking-widest text-gold-dark font-semibold block">
                       {lead.division}
                     </span>
-                    <h4 className="font-serif text-xl text-navy font-medium">
-                      {lead.role}
-                    </h4>
+                    <h3 className="font-serif text-xl text-navy font-normal group-hover:text-gold-dark transition-colors">
+                      {lead.title}
+                    </h3>
+                    <p className="text-xs sm:text-sm text-charcoal/75 font-light leading-relaxed">
+                      {lead.desc}
+                    </p>
                   </div>
-                  <p className="text-xs sm:text-sm text-charcoal/75 font-light leading-relaxed">
-                    {lead.desc}
-                  </p>
                 </div>
               </ScrollReveal>
             ))}
-          </div>
-        </section>
-
-        {/* Section 05: The Mishkat Group Preview */}
-        <section className="py-20 sm:py-28 bg-navy-950 text-cream border-t border-gold/20">
-          <div className="max-w-content mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-8">
-            <ScrollReveal>
-              <span className="text-[10px] font-sans uppercase tracking-[0.25em] text-gold font-semibold">
-                Corporate Ecosystem
-              </span>
-              <h2 className="font-serif text-3xl sm:text-5xl text-cream font-light max-w-2xl mx-auto">
-                One Vision. Three Connected Operations.
-              </h2>
-              <p className="text-sm sm:text-base text-cream/75 max-w-xl mx-auto font-light leading-relaxed">
-                Learn more about how Mishkat International, Basma al Mustaqbal, and NOMO Travel Solutions work in unified harmony.
-              </p>
-              <div className="pt-4">
-                <Link
-                  href="/group"
-                  className="inline-flex items-center gap-2 px-8 py-3.5 bg-gold text-navy-950 text-xs font-sans uppercase tracking-widest font-semibold hover:bg-gold-light transition-colors group"
-                >
-                  <span>Explore Our Group Structure</span>
-                  <ArrowUpRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                </Link>
-              </div>
-            </ScrollReveal>
           </div>
         </section>
 

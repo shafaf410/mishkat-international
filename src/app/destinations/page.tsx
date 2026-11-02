@@ -1,10 +1,12 @@
 import { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
-import { ArrowUpRight, MapPin, Building, ShieldCheck } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import ScrollReveal from "@/components/animations/ScrollReveal";
 import PageTransition from "@/components/animations/PageTransition";
-import SectionHeading from "@/components/ui/SectionHeading";
+import TextReveal from "@/components/animations/TextReveal";
+import ClipRevealImage from "@/components/animations/ClipRevealImage";
+import GoldDivider from "@/components/animations/GoldDivider";
 import FinalCTA from "@/components/home/FinalCTA";
 import { DESTINATIONS_DATA } from "@/lib/destinations";
 
@@ -36,41 +38,49 @@ export default function DestinationsPage() {
           </div>
 
           <div className="relative z-10 max-w-content mx-auto px-4 sm:px-6 lg:px-8">
-            <ScrollReveal>
-              <div className="max-w-4xl space-y-4">
+            <div className="max-w-4xl space-y-4">
+              <ScrollReveal delay={0.1}>
                 <span className="text-[10px] font-sans uppercase tracking-[0.25em] text-gold font-semibold block">
                   Sacred Geography
                 </span>
-                <h1 className="font-serif text-4xl sm:text-6xl md:text-7xl text-cream font-light leading-[1.08]">
-                  THE TWO HOLY CITIES. ONE TRUSTED PARTNER.
-                </h1>
+              </ScrollReveal>
+
+              <TextReveal
+                text={"THE TWO HOLY CITIES.\nONE TRUSTED PARTNER."}
+                mode="lines"
+                as="h1"
+                className="font-serif text-4xl sm:text-6xl md:text-7xl text-cream font-light leading-[1.08]"
+              />
+
+              <ScrollReveal delay={0.35}>
                 <p className="text-base sm:text-xl text-cream/80 font-light leading-relaxed max-w-2xl pt-2">
                   Operating with local ground teams stationed directly in Makkah al-Mukarramah and Madinah al-Munawwarah to ensure exceptional guest hospitality at every step.
                 </p>
-              </div>
-            </ScrollReveal>
+              </ScrollReveal>
+            </div>
           </div>
         </section>
 
         {/* Detailed Two Destinations Showcase */}
         <section className="py-20 sm:py-32 max-w-content mx-auto px-4 sm:px-6 lg:px-8 space-y-24">
-          {/* Makkah Feature Block */}
-          <ScrollReveal>
-            <div className="bg-white border border-navy/10 overflow-hidden shadow-xl grid grid-cols-1 lg:grid-cols-12">
-              <div className="lg:col-span-6 relative aspect-[4/3] lg:aspect-auto w-full min-h-[380px] bg-navy-950">
-                <Image
-                  src={makkah.gallery[0].url}
-                  alt={makkah.name}
-                  fill
-                  sizes="(max-width: 1024px) 100vw, 50vw"
-                  className="object-cover hover:scale-105 transition-transform duration-700"
-                />
-                <div className="absolute top-4 left-4 px-3 py-1 bg-navy-950/90 border border-gold/40 text-[10px] uppercase font-sans tracking-widest text-gold">
-                  Global Headquarters
-                </div>
+          {/* Makkah Feature Block with Large Image Mask & Sequential Information */}
+          <div className="bg-white border border-navy/10 overflow-hidden shadow-xl grid grid-cols-1 lg:grid-cols-12">
+            <div className="lg:col-span-6 relative aspect-[4/3] lg:aspect-auto w-full min-h-[420px] bg-navy-950">
+              <ClipRevealImage
+                src={makkah.gallery[0].url}
+                alt={makkah.name}
+                aspectRatio="aspect-auto h-full"
+                direction="bottom-to-top"
+                className="w-full h-full"
+                imageClassName="hover:scale-108 transition-transform duration-700"
+              />
+              <div className="absolute top-4 left-4 px-3 py-1 bg-navy-950/90 border border-gold/40 text-[10px] uppercase font-sans tracking-widest text-gold z-10">
+                Global Headquarters · Makkah
               </div>
+            </div>
 
-              <div className="lg:col-span-6 p-8 sm:p-12 flex flex-col justify-between space-y-6">
+            <div className="lg:col-span-6 p-8 sm:p-12 flex flex-col justify-between space-y-6">
+              <ScrollReveal delay={0.15}>
                 <div className="space-y-4">
                   <div className="flex items-center justify-between">
                     <span className="text-[10px] font-sans uppercase tracking-[0.25em] text-gold-dark font-semibold">
@@ -84,6 +94,8 @@ export default function DestinationsPage() {
                   <h2 className="font-serif text-3xl sm:text-4xl text-navy font-light">
                     {makkah.name}
                   </h2>
+
+                  <GoldDivider />
 
                   <p className="text-xs sm:text-sm text-charcoal/80 font-light leading-relaxed">
                     {makkah.overview[0]}
@@ -109,24 +121,24 @@ export default function DestinationsPage() {
                     </div>
                   </div>
                 </div>
+              </ScrollReveal>
 
-                <div className="pt-4 border-t border-navy/10 flex items-center justify-between">
-                  <Link
-                    href="/destinations/makkah"
-                    className="inline-flex items-center gap-2 text-xs uppercase font-sans font-semibold tracking-widest text-navy hover:text-gold-dark transition-colors group"
-                  >
-                    <span>Explore Full Makkah Operations</span>
-                    <ArrowUpRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                  </Link>
-                </div>
+              <div className="pt-4 border-t border-navy/10 flex items-center justify-between">
+                <Link
+                  href="/destinations/makkah"
+                  className="inline-flex items-center gap-2 text-xs uppercase font-sans font-semibold tracking-widest text-navy hover:text-gold-dark transition-colors group"
+                >
+                  <span>Explore Full Makkah Operations</span>
+                  <ArrowUpRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                </Link>
               </div>
             </div>
-          </ScrollReveal>
+          </div>
 
-          {/* Madinah Feature Block */}
-          <ScrollReveal delay={0.2}>
-            <div className="bg-white border border-navy/10 overflow-hidden shadow-xl grid grid-cols-1 lg:grid-cols-12">
-              <div className="lg:col-span-6 p-8 sm:p-12 flex flex-col justify-between space-y-6 order-2 lg:order-1">
+          {/* Madinah Feature Block with Green Dome Mask Reveal & Staggered Elements */}
+          <div className="bg-white border border-navy/10 overflow-hidden shadow-xl grid grid-cols-1 lg:grid-cols-12">
+            <div className="lg:col-span-6 p-8 sm:p-12 flex flex-col justify-between space-y-6 order-2 lg:order-1">
+              <ScrollReveal delay={0.15}>
                 <div className="space-y-4">
                   <div className="flex items-center justify-between">
                     <span className="text-[10px] font-sans uppercase tracking-[0.25em] text-gold-dark font-semibold">
@@ -140,6 +152,8 @@ export default function DestinationsPage() {
                   <h2 className="font-serif text-3xl sm:text-4xl text-navy font-light">
                     {madinah.name}
                   </h2>
+
+                  <GoldDivider />
 
                   <p className="text-xs sm:text-sm text-charcoal/80 font-light leading-relaxed">
                     {madinah.overview[0]}
@@ -165,32 +179,33 @@ export default function DestinationsPage() {
                     </div>
                   </div>
                 </div>
+              </ScrollReveal>
 
-                <div className="pt-4 border-t border-navy/10 flex items-center justify-between">
-                  <Link
-                    href="/destinations/madinah"
-                    className="inline-flex items-center gap-2 text-xs uppercase font-sans font-semibold tracking-widest text-navy hover:text-gold-dark transition-colors group"
-                  >
-                    <span>Explore Full Madinah Operations</span>
-                    <ArrowUpRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                  </Link>
-                </div>
-              </div>
-
-              <div className="lg:col-span-6 relative aspect-[4/3] lg:aspect-auto w-full min-h-[380px] bg-navy-950 order-1 lg:order-2">
-                <Image
-                  src={madinah.gallery[0].url}
-                  alt={madinah.name}
-                  fill
-                  sizes="(max-width: 1024px) 100vw, 50vw"
-                  className="object-cover hover:scale-105 transition-transform duration-700"
-                />
-                <div className="absolute top-4 right-4 px-3 py-1 bg-navy-950/90 border border-gold/40 text-[10px] uppercase font-sans tracking-widest text-gold">
-                  Pre-Blocked Markaziyah
-                </div>
+              <div className="pt-4 border-t border-navy/10 flex items-center justify-between">
+                <Link
+                  href="/destinations/madinah"
+                  className="inline-flex items-center gap-2 text-xs uppercase font-sans font-semibold tracking-widest text-navy hover:text-gold-dark transition-colors group"
+                >
+                  <span>Explore Full Madinah Operations</span>
+                  <ArrowUpRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                </Link>
               </div>
             </div>
-          </ScrollReveal>
+
+            <div className="lg:col-span-6 relative aspect-[4/3] lg:aspect-auto w-full min-h-[420px] bg-navy-950 order-1 lg:order-2">
+              <ClipRevealImage
+                src={madinah.gallery[0].url}
+                alt={madinah.name}
+                aspectRatio="aspect-auto h-full"
+                direction="bottom-to-top"
+                className="w-full h-full"
+                imageClassName="hover:scale-108 transition-transform duration-700"
+              />
+              <div className="absolute top-4 right-4 px-3 py-1 bg-navy-950/90 border border-gold/40 text-[10px] uppercase font-sans tracking-widest text-gold z-10">
+                Pre-Blocked Markaziyah Allocations
+              </div>
+            </div>
+          </div>
         </section>
 
         {/* Final CTA */}

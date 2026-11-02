@@ -1,9 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import Image from "next/image";
 import { ArrowUpRight } from "lucide-react";
 import ScrollReveal from "../animations/ScrollReveal";
+import ClipRevealImage from "../animations/ClipRevealImage";
 import SectionHeading from "../ui/SectionHeading";
 
 export default function DestinationsPreview() {
@@ -18,6 +18,7 @@ export default function DestinationsPreview() {
       cta: "EXPLORE MAKKAH",
       image: "https://images.unsplash.com/photo-1591604129939-f1efa4d9f7fa?q=80&w=1600&auto=format&fit=crop",
       badge: "Mishkat Global Head Office",
+      dir: "left-to-right" as const,
     },
     {
       name: "MADINAH AL-MUNAWWARAH",
@@ -29,6 +30,7 @@ export default function DestinationsPreview() {
       cta: "EXPLORE MADINAH",
       image: "https://images.unsplash.com/photo-1542838132-92c53300491e?q=80&w=1600&auto=format&fit=crop",
       badge: "Pre-Blocked Markaziyah Allocations",
+      dir: "right-to-left" as const,
     },
   ];
 
@@ -48,24 +50,24 @@ export default function DestinationsPreview() {
           {destinations.map((dest, idx) => (
             <ScrollReveal key={dest.name} delay={idx * 0.2}>
               <div className="group relative flex flex-col h-full bg-navy-900 border border-gold/25 overflow-hidden transition-all duration-500 hover:border-gold shadow-2xl">
-                {/* Large Panoramic Destination Photo */}
+                {/* Large Panoramic Destination Photo with Clipping Mask */}
                 <div className="relative aspect-[16/10] sm:aspect-[16/9] w-full overflow-hidden bg-navy-950">
-                  <Image
+                  <ClipRevealImage
                     src={dest.image}
                     alt={dest.name}
-                    fill
-                    sizes="(max-width: 1024px) 100vw, 50vw"
-                    className="object-cover transition-transform duration-700 group-hover:scale-105 brightness-90"
+                    aspectRatio="aspect-[16/10] sm:aspect-[16/9]"
+                    direction={dest.dir}
+                    delay={idx * 0.15}
+                    imageClassName="group-hover:scale-108 transition-transform duration-700 brightness-90"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-navy-900 via-navy-950/20 to-transparent pointer-events-none" />
 
                   {/* Top Badge */}
-                  <div className="absolute top-4 left-4 px-3 py-1 bg-navy-950/90 border border-gold/40 text-[10px] uppercase font-sans tracking-widest text-gold">
+                  <div className="absolute top-4 left-4 px-3 py-1 bg-navy-950/90 border border-gold/40 text-[10px] uppercase font-sans tracking-widest text-gold z-10">
                     {dest.badge}
                   </div>
 
                   {/* Arabic Calligraphic Watermark */}
-                  <div className="absolute top-4 right-4 text-cream/20 font-serif text-2xl sm:text-3xl select-none">
+                  <div className="absolute top-4 right-4 text-cream/20 font-serif text-2xl sm:text-3xl select-none z-10">
                     {dest.arabic}
                   </div>
                 </div>

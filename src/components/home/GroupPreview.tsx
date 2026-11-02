@@ -1,9 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import Image from "next/image";
 import { ArrowUpRight, Bus, Laptop, Building2 } from "lucide-react";
 import ScrollReveal from "../animations/ScrollReveal";
+import ClipRevealImage from "../animations/ClipRevealImage";
 import SectionHeading from "../ui/SectionHeading";
 
 export default function GroupPreview() {
@@ -17,6 +17,7 @@ export default function GroupPreview() {
       desc: "Hajj & Umrah ground handling for travel agents worldwide. Headquartered in Makkah al-Mukarramah, managing verified hotel blocks, VIP delegations, and Kingdom-wide coordination.",
       image: "https://images.unsplash.com/photo-1591604129939-f1efa4d9f7fa?q=80&w=1000&auto=format&fit=crop",
       isCenter: true,
+      dir: "bottom-to-top" as const,
     },
     {
       id: "basma",
@@ -27,6 +28,7 @@ export default function GroupPreview() {
       desc: "Our owned and operated transport fleet. Airport transfers, intercity routes, ziyarat coaches, and VIP vehicles across the Kingdom, guaranteeing punctuality and cleanliness.",
       image: "https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?q=80&w=1000&auto=format&fit=crop",
       isCenter: false,
+      dir: "left-to-right" as const,
     },
     {
       id: "nomo",
@@ -37,6 +39,7 @@ export default function GroupPreview() {
       desc: "Our technology-backed back-office hub in India. Bookings, operations, and 24/7 agent coordination powered by modern travel-tech systems and dispatch tracking.",
       image: "https://images.unsplash.com/photo-1522071820081-009f0129c71c?q=80&w=1000&auto=format&fit=crop",
       isCenter: false,
+      dir: "right-to-left" as const,
     },
   ];
 
@@ -79,23 +82,23 @@ export default function GroupPreview() {
                         : "border-gold/25"
                     }`}
                   >
-                    {/* Visual */}
+                    {/* Visual with Clipping Mask */}
                     <div className="relative aspect-[16/9] w-full overflow-hidden bg-navy-950">
-                      <Image
+                      <ClipRevealImage
                         src={comp.image}
                         alt={comp.name}
-                        fill
-                        sizes="(max-width: 1024px) 100vw, 33vw"
-                        className="object-cover brightness-90 hover:scale-105 transition-transform duration-700"
+                        aspectRatio="aspect-[16/9]"
+                        direction={comp.dir}
+                        delay={idx * 0.12}
+                        imageClassName="brightness-90 hover:scale-108 transition-transform duration-700"
                       />
-                      <div className="absolute inset-0 bg-gradient-to-t from-navy-900 via-navy-950/30 to-transparent pointer-events-none" />
 
-                      <div className="absolute top-4 left-4 w-9 h-9 bg-navy-950/90 border border-gold/40 flex items-center justify-center text-gold">
+                      <div className="absolute top-4 left-4 w-9 h-9 bg-navy-950/90 border border-gold/40 flex items-center justify-center text-gold z-10">
                         <Icon className="w-4 h-4" />
                       </div>
 
-                      <div className="absolute bottom-3 left-4 right-4">
-                        <span className="text-[10px] uppercase tracking-widest text-gold font-sans font-medium">
+                      <div className="absolute bottom-3 left-4 right-4 z-10">
+                        <span className="text-[10px] uppercase tracking-widest text-gold font-sans font-medium bg-navy-950/80 px-2 py-0.5 border border-gold/25">
                           {comp.entity}
                         </span>
                       </div>

@@ -1,20 +1,20 @@
 "use client";
 
 import Link from "next/link";
-import Image from "next/image";
 import { ArrowUpRight } from "lucide-react";
 import { SERVICES_DATA } from "@/lib/services";
 import ScrollReveal from "../animations/ScrollReveal";
+import ClipRevealImage from "../animations/ClipRevealImage";
 import SectionHeading from "../ui/SectionHeading";
 
 export default function ServicesPreview() {
   const serviceList = [
-    { ...SERVICES_DATA["umrah-packages"], num: "01" },
-    { ...SERVICES_DATA["visa-processing"], num: "02" },
-    { ...SERVICES_DATA["hotel-bookings"], num: "03" },
-    { ...SERVICES_DATA["transportation"], num: "04" },
-    { ...SERVICES_DATA["ziyarat"], num: "05" },
-    { ...SERVICES_DATA["group-vip"], num: "06" },
+    { ...SERVICES_DATA["umrah-packages"], num: "01", dir: "left-to-right" as const },
+    { ...SERVICES_DATA["visa-processing"], num: "02", dir: "right-to-left" as const },
+    { ...SERVICES_DATA["hotel-bookings"], num: "03", dir: "bottom-to-top" as const },
+    { ...SERVICES_DATA["transportation"], num: "04", dir: "left-to-right" as const },
+    { ...SERVICES_DATA["ziyarat"], num: "05", dir: "bottom-to-top" as const },
+    { ...SERVICES_DATA["group-vip"], num: "06", dir: "right-to-left" as const },
   ];
 
   return (
@@ -46,26 +46,26 @@ export default function ServicesPreview() {
                 href={`/services/${service.slug}`}
                 className="group flex flex-col h-full bg-white border border-navy/10 overflow-hidden transition-all duration-500 hover:border-gold hover:shadow-xl"
               >
-                {/* Visual */}
+                {/* Visual with Clipping Mask */}
                 <div className="relative aspect-[16/10] w-full overflow-hidden bg-navy-950">
-                  <Image
+                  <ClipRevealImage
                     src={service.image}
                     alt={service.title}
-                    fill
-                    sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-                    className="object-cover transition-transform duration-700 group-hover:scale-105"
+                    aspectRatio="aspect-[16/10]"
+                    direction={service.dir}
+                    delay={idx * 0.1}
+                    imageClassName="group-hover:scale-108 transition-transform duration-700"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-navy-950/70 via-navy-950/20 to-transparent pointer-events-none" />
 
                   {/* Service Number */}
-                  <div className="absolute top-4 left-4 w-8 h-8 bg-navy-950/90 border border-gold/40 flex items-center justify-center">
+                  <div className="absolute top-4 left-4 w-8 h-8 bg-navy-950/90 border border-gold/40 flex items-center justify-center z-10">
                     <span className="font-mono text-xs font-semibold text-gold">
                       {service.num}
                     </span>
                   </div>
 
-                  <div className="absolute bottom-3 left-4 right-4">
-                    <span className="text-[10px] uppercase tracking-widest text-gold font-sans font-medium">
+                  <div className="absolute bottom-3 left-4 right-4 z-10">
+                    <span className="text-[10px] uppercase tracking-widest text-gold font-sans font-medium bg-navy-950/75 px-2 py-0.5 border border-gold/25">
                       {service.subtitle}
                     </span>
                   </div>
@@ -84,7 +84,7 @@ export default function ServicesPreview() {
 
                   <div className="pt-4 border-t border-navy/10 flex items-center justify-between text-xs font-sans font-semibold uppercase tracking-widest text-navy group-hover:text-gold-dark transition-colors">
                     <span>Explore Service</span>
-                    <ArrowUpRight className="w-4 h-4 transition-transform group-hover:translate-x-1 group-hover:-translate-y-1" />
+                    <ArrowUpRight className="w-4 h-4 transition-transform group-hover:translate-x-1 group-hover:-translate-y-1 text-gold-dark" />
                   </div>
                 </div>
               </Link>

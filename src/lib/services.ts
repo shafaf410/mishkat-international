@@ -332,3 +332,4 @@ export const SERVICES_DATA: Record<string, ServiceDetail> = {
     ],
   },
 };
+

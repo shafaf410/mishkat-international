@@ -1,8 +1,8 @@
 "use client";
 
-import Image from "next/image";
 import { THREE_PILLARS } from "@/lib/constants";
 import ScrollReveal from "../animations/ScrollReveal";
+import ClipRevealImage from "../animations/ClipRevealImage";
 import SectionHeading from "../ui/SectionHeading";
 
 export default function Pillars() {
@@ -22,26 +22,26 @@ export default function Pillars() {
           {THREE_PILLARS.map((pillar, idx) => (
             <ScrollReveal key={pillar.id} delay={idx * 0.15}>
               <div className="group flex flex-col h-full border border-navy/10 bg-cream/30 hover:border-gold/60 transition-all duration-500 shadow-sm hover:shadow-xl">
-                {/* Image Container with Editorial Zoom */}
+                {/* Image Container with Clipping Mask & Zoom */}
                 <div className="relative aspect-[16/10] w-full overflow-hidden bg-navy-950">
-                  <Image
+                  <ClipRevealImage
                     src={pillar.image}
                     alt={pillar.title}
-                    fill
-                    sizes="(max-width: 1024px) 100vw, 33vw"
-                    className="object-cover transition-transform duration-700 group-hover:scale-105"
+                    aspectRatio="aspect-[16/10]"
+                    direction={idx === 1 ? "bottom-to-top" : idx === 0 ? "left-to-right" : "right-to-left"}
+                    delay={idx * 0.12}
+                    imageClassName="group-hover:scale-108 transition-transform duration-700"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-navy-950/70 via-transparent to-transparent pointer-events-none" />
 
                   {/* Minimal Gold Number Badge */}
-                  <div className="absolute top-4 left-4 w-9 h-9 bg-navy-950/90 border border-gold/40 flex items-center justify-center">
+                  <div className="absolute top-4 left-4 w-9 h-9 bg-navy-950/90 border border-gold/40 flex items-center justify-center z-10">
                     <span className="font-mono text-xs font-semibold text-gold">
                       {pillar.id}
                     </span>
                   </div>
 
-                  <div className="absolute bottom-3 left-4 right-4">
-                    <span className="text-[10px] uppercase tracking-widest text-gold font-sans font-medium">
+                  <div className="absolute bottom-3 left-4 right-4 z-10">
+                    <span className="text-[10px] uppercase tracking-widest text-gold font-sans font-medium bg-navy-950/80 px-2 py-0.5 border border-gold/25">
                       {pillar.subtitle}
                     </span>
                   </div>

@@ -3,8 +3,12 @@
 import Link from "next/link";
 import Image from "next/image";
 import { ArrowLeft, ArrowUpRight, MapPin, Building, Bus, ShieldCheck } from "lucide-react";
+import { motion } from "framer-motion";
 import { DestinationDetail } from "@/lib/destinations";
 import ScrollReveal from "../animations/ScrollReveal";
+import TextReveal from "../animations/TextReveal";
+import ClipRevealImage from "../animations/ClipRevealImage";
+import GoldDivider from "../animations/GoldDivider";
 import Button from "../ui/Button";
 
 interface DestinationDetailLayoutProps {
@@ -14,6 +18,9 @@ interface DestinationDetailLayoutProps {
 export default function DestinationDetailLayout({
   destination,
 }: DestinationDetailLayoutProps) {
+  const isMakkah = destination.slug === "makkah";
+  const isMadinah = destination.slug === "madinah";
+
   return (
     <div className="bg-cream min-h-screen text-navy pt-24 sm:pt-28">
       {/* Hero Section */}
@@ -50,9 +57,12 @@ export default function DestinationDetailLayout({
                 </span>
               </div>
 
-              <h1 className="font-serif text-4xl sm:text-6xl md:text-7xl text-cream font-light leading-[1.08]">
-                {destination.heroHeadline}
-              </h1>
+              {/* Line by line heading reveal */}
+              <TextReveal
+                text={destination.heroHeadline}
+                as="h1"
+                className="font-serif text-4xl sm:text-6xl md:text-7xl text-cream font-light leading-[1.08]"
+              />
 
               <p className="text-base sm:text-xl text-cream/80 font-light leading-relaxed max-w-2xl pt-2">
                 {destination.heroSubheadline}
@@ -62,19 +72,21 @@ export default function DestinationDetailLayout({
         </div>
       </section>
 
-      {/* Quick Statistics Banner */}
+      {/* Quick Statistics Banner with animated stagger */}
       <div className="bg-navy-900 border-y border-gold/25 py-6 text-cream">
         <div className="max-w-content mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
-            {destination.stats.map((s) => (
-              <div key={s.label} className="space-y-1">
-                <span className="text-[10px] font-sans uppercase tracking-widest text-gold font-semibold block">
-                  {s.label}
-                </span>
-                <span className="font-serif text-lg sm:text-xl text-cream font-light">
-                  {s.value}
-                </span>
-              </div>
+            {destination.stats.map((s, idx) => (
+              <ScrollReveal key={s.label} delay={idx * 0.1}>
+                <div className="space-y-1">
+                  <span className="text-[10px] font-sans uppercase tracking-widest text-gold font-semibold block">
+                    {s.label}
+                  </span>
+                  <span className="font-serif text-lg sm:text-xl text-cream font-light">
+                    {s.value}
+                  </span>
+                </div>
+              </ScrollReveal>
             ))}
           </div>
         </div>
@@ -89,42 +101,52 @@ export default function DestinationDetailLayout({
                 Destination Presence
               </span>
               <h2 className="font-serif text-3xl sm:text-4xl text-navy font-light">
-                On-Ground Coordination in the Holy City
+                On-Ground Coordination in {destination.name}
               </h2>
-              <div className="space-y-4 text-charcoal/85 text-base sm:text-lg leading-relaxed font-light pt-4">
+              <GoldDivider delay={0.2} />
+              <div className="space-y-4 text-charcoal/85 text-base sm:text-lg leading-relaxed font-light pt-2">
                 {destination.overview.map((p, idx) => (
                   <p key={idx}>{p}</p>
                 ))}
               </div>
             </ScrollReveal>
 
-            {/* Ground Operations List */}
-            <ScrollReveal delay={0.2}>
-              <div className="pt-8 border-t border-navy/10 space-y-6">
+            {/* Local Operational Capabilities with Gold Line separators */}
+            <div className="pt-8 border-t border-navy/10 space-y-6">
+              <ScrollReveal delay={0.2}>
                 <h3 className="font-serif text-2xl text-navy font-normal">
-                  Local Operational Capabilities
+                  Local Operational Infrastructure
                 </h3>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                  {destination.groundOperations.map((op) => (
-                    <div
-                      key={op.title}
-                      className="p-5 bg-white border border-navy/10 shadow-sm space-y-2"
-                    >
-                      <h4 className="font-serif text-lg text-navy font-medium flex items-center gap-2">
-                        <MapPin className="w-4 h-4 text-gold-dark shrink-0" />
-                        <span>{op.title}</span>
-                      </h4>
-                      <p className="text-xs sm:text-sm text-charcoal/75 font-light leading-relaxed">
-                        {op.desc}
-                      </p>
-                    </div>
-                  ))}
-                </div>
+              </ScrollReveal>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                {destination.groundOperations.map((op, oIdx) => (
+                  <motion.div
+                    key={op.title}
+                    initial={{ opacity: 0, y: 25 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true, amount: 0.2 }}
+                    transition={{
+                      duration: isMadinah ? 0.95 : 0.75, // calmer for Madinah
+                      delay: oIdx * 0.12,
+                      ease: [0.22, 1, 0.36, 1],
+                    }}
+                    className="p-5 bg-white border border-navy/10 shadow-sm space-y-2 hover:border-gold/50 transition-colors"
+                  >
+                    <h4 className="font-serif text-lg text-navy font-medium flex items-center gap-2">
+                      <MapPin className="w-4 h-4 text-gold-dark shrink-0" />
+                      <span>{op.title}</span>
+                    </h4>
+                    <p className="text-xs sm:text-sm text-charcoal/75 font-light leading-relaxed">
+                      {op.desc}
+                    </p>
+                  </motion.div>
+                ))}
               </div>
-            </ScrollReveal>
+            </div>
           </div>
 
-          {/* Right Column: In-City Hospitality Zones */}
+          {/* Right Column: Accommodation Zones */}
           <div className="lg:col-span-5 space-y-6">
             <ScrollReveal delay={0.2}>
               <div className="bg-white border border-navy/10 p-6 sm:p-8 shadow-md space-y-6">
@@ -140,9 +162,22 @@ export default function DestinationDetailLayout({
                   </p>
                 </div>
 
-                <div className="space-y-6 border-t border-navy/10 pt-4">
-                  {destination.zones.map((zone) => (
-                    <div key={zone.name} className="space-y-2 pb-4 border-b border-navy/5 last:border-0 last:pb-0">
+                <GoldDivider />
+
+                <div className="space-y-6 pt-2">
+                  {destination.zones.map((zone, zIdx) => (
+                    <motion.div
+                      key={zone.name}
+                      initial={{ opacity: 0, x: 20 }}
+                      whileInView={{ opacity: 1, x: 0 }}
+                      viewport={{ once: true, amount: 0.2 }}
+                      transition={{
+                        duration: isMadinah ? 0.9 : 0.7,
+                        delay: zIdx * 0.14,
+                        ease: [0.22, 1, 0.36, 1],
+                      }}
+                      className="space-y-2 pb-4 border-b border-navy/5 last:border-0 last:pb-0"
+                    >
                       <div className="flex items-center justify-between">
                         <h4 className="font-serif text-lg text-navy font-medium">
                           {zone.name}
@@ -162,7 +197,7 @@ export default function DestinationDetailLayout({
                           </li>
                         ))}
                       </ul>
-                    </div>
+                    </motion.div>
                   ))}
                 </div>
 
@@ -183,42 +218,39 @@ export default function DestinationDetailLayout({
         </div>
       </section>
 
-      {/* Photography Gallery */}
+      {/* Photography Gallery with Smooth Mask Reveals */}
       <section className="py-20 bg-white border-t border-navy/10">
         <div className="max-w-content mx-auto px-4 sm:px-6 lg:px-8">
-          <ScrollReveal>
-            <div className="space-y-2 mb-10 text-center">
-              <span className="text-[10px] font-sans uppercase tracking-widest text-gold-dark font-semibold">
-                Visual Sanctuary
-              </span>
-              <h3 className="font-serif text-3xl sm:text-4xl text-navy font-light">
-                {destination.name} in Focus
-              </h3>
-            </div>
+          <div className="space-y-2 mb-10 text-center">
+            <span className="text-[10px] font-sans uppercase tracking-widest text-gold-dark font-semibold">
+              Visual Sanctuary
+            </span>
+            <TextReveal
+              text={`${destination.name} in Focus`}
+              as="h3"
+              className="font-serif text-3xl sm:text-4xl text-navy font-light justify-center"
+            />
+          </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-              {destination.gallery.map((item, idx) => (
-                <div
-                  key={idx}
-                  className="group relative aspect-[4/3] w-full overflow-hidden bg-navy-950 border border-navy/10 shadow-sm"
-                >
-                  <Image
-                    src={item.url}
-                    alt={item.caption}
-                    fill
-                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
-                    className="object-cover transition-transform duration-700 group-hover:scale-105"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-navy-950/80 via-transparent to-transparent pointer-events-none" />
-                  <div className="absolute bottom-3 left-3 right-3 text-cream">
-                    <p className="text-[11px] font-sans font-light leading-snug">
-                      {item.caption}
-                    </p>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </ScrollReveal>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            {destination.gallery.map((item, idx) => (
+              <div key={idx} className="group flex flex-col space-y-2">
+                <ClipRevealImage
+                  src={item.url}
+                  alt={item.caption}
+                  aspectRatio="aspect-[4/3]"
+                  direction={idx % 2 === 0 ? "bottom-to-top" : "left-to-right"}
+                  delay={idx * 0.15}
+                  duration={isMadinah ? 1.5 : 1.2}
+                  className="shadow-sm border border-navy/10"
+                  imageClassName="hover:scale-108 transition-transform duration-700"
+                />
+                <p className="text-[11px] text-charcoal/70 font-light leading-snug pt-1">
+                  {item.caption}
+                </p>
+              </div>
+            ))}
+          </div>
         </div>
       </section>
     </div>
