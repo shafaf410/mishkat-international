@@ -373,16 +373,14 @@ export default function EnquiryForm() {
                 type="button"
                 key={service}
                 onClick={() => handleServiceToggle(service)}
-                className={`flex items-center gap-3 p-3 text-left border transition-all duration-300 text-xs ${
-                  isChecked
+                className={`flex items-center gap-3 p-3 text-left border transition-all duration-300 text-xs ${isChecked
                     ? "bg-gold/15 border-gold text-cream shadow-sm"
                     : "bg-navy-950/40 border-cream/15 text-cream/70 hover:border-cream/40"
-                }`}
+                  }`}
               >
                 <div
-                  className={`w-4 h-4 border flex items-center justify-center shrink-0 transition-colors ${
-                    isChecked ? "bg-gold border-gold text-navy-950" : "border-cream/30"
-                  }`}
+                  className={`w-4 h-4 border flex items-center justify-center shrink-0 transition-colors ${isChecked ? "bg-gold border-gold text-navy-950" : "border-cream/30"
+                    }`}
                 >
                   {isChecked && <Check className="w-3 h-3 stroke-[3]" />}
                 </div>

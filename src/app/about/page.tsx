@@ -127,12 +127,12 @@ export default function AboutPage() {
                 </div>
               </ScrollReveal>
 
-              <TextReveal
-                text={"A LEGACY OF TRUST.\nA COMMITMENT TO EVERY JOURNEY."}
-                mode="lines"
-                as="h2"
-                className="font-serif text-3xl sm:text-4xl md:text-5xl text-navy font-light leading-tight"
-              />
+              <h2 className="font-serif text-3xl sm:text-4xl md:text-5xl font-normal leading-[1.12]">
+                <span className="block text-[#172D50]">A Legacy of Trust.</span>
+                <span className="block italic text-[#B59155] font-light">
+                  A Commitment to Every Journey.
+                </span>
+              </h2>
 
               <GoldDivider delay={0.2} />
 
@@ -160,8 +160,8 @@ export default function AboutPage() {
             {/* Right: Rectangular clipping mask reveal image */}
             <div className="lg:col-span-6">
               <ClipRevealImage
-                src="https://images.unsplash.com/photo-1565552645632-d725f8bfc19a?q=80&w=1400&auto=format&fit=crop"
-                alt="Holy Kaaba Makkah Ground Presence"
+                src="/images/makkah-clock-tower.jpg"
+                alt="Holy Makkah Clock Tower and Minarets"
                 aspectRatio="aspect-[4/3]"
                 direction="bottom-to-top"
                 className="shadow-2xl border border-navy/10"
