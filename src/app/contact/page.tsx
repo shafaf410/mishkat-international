@@ -22,8 +22,8 @@ export default function ContactPage() {
         <section className="relative py-20 sm:py-28 bg-navy-950 text-cream overflow-hidden">
           <div className="absolute inset-0 z-0">
             <Image
-              src="https://images.unsplash.com/photo-1542838132-92c53300491e?q=80&w=2000&auto=format&fit=crop"
-              alt="Makkah Sanctuary"
+              src="/images/makkah-clock-tower.jpg"
+              alt="Makkah Sanctuary and Clock Tower"
               fill
               priority
               sizes="100vw"

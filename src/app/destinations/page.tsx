@@ -27,7 +27,7 @@ export default function DestinationsPage() {
         <section className="relative py-24 sm:py-36 bg-navy-950 text-cream overflow-hidden">
           <div className="absolute inset-0 z-0">
             <Image
-              src="https://images.unsplash.com/photo-1542838132-92c53300491e?q=80&w=2000&auto=format&fit=crop"
+              src="/images/dest-makkah-kaaba.jpg"
               alt="Two Holy Cities Sanctuary"
               fill
               priority

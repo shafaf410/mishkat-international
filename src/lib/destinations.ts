@@ -102,7 +102,7 @@ export const DESTINATIONS_DATA: Record<string, DestinationDetail> = {
         caption: "Pilgrims in circumambulation around the Holy Kaaba",
       },
       {
-        url: "https://images.unsplash.com/photo-1542838132-92c53300491e?q=80&w=1200&auto=format&fit=crop",
+        url: "/images/makkah-clock-tower.jpg",
         caption: "Abraj Al Bait Clock Tower illuminated over the sanctuary",
       },
       {
@@ -192,7 +192,7 @@ export const DESTINATIONS_DATA: Record<string, DestinationDetail> = {
         caption: "Masjid an-Nabawi Courtyards and Shaded Umbrellas",
       },
       {
-        url: "https://images.unsplash.com/photo-1542838132-92c53300491e?q=80&w=1200&auto=format&fit=crop",
+        url: "/images/dest-madinah-nabawi.jpg",
         caption: "The Blessed Green Dome and Minarets of the Prophet's Mosque",
       },
       {

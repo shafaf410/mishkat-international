@@ -177,8 +177,8 @@ export default function AboutPage() {
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
               <div className="lg:col-span-6">
                 <ClipRevealImage
-                  src="https://images.unsplash.com/photo-1542838132-92c53300491e?q=80&w=1400&auto=format&fit=crop"
-                  alt="Clock Tower and Sanctuary"
+                  src="/images/dest-makkah-kaaba.jpg"
+                  alt="Holy Kaaba and Sacred Colonnade in Makkah"
                   aspectRatio="aspect-[4/3]"
                   direction="left-to-right"
                   className="shadow-xl border border-navy/10"
@@ -220,8 +220,8 @@ export default function AboutPage() {
 
               <div className="lg:col-span-6 order-1 lg:order-2">
                 <ClipRevealImage
-                  src="https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?q=80&w=1400&auto=format&fit=crop"
-                  alt="Modern Transport Fleet Operations"
+                  src="/images/pillar-card-2.jpg"
+                  alt="Basma al Mustaqbal Luxury Ground Transportation Fleet"
                   aspectRatio="aspect-[4/3]"
                   direction="right-to-left"
                   className="shadow-xl border border-navy/10"
