@@ -1,7 +1,6 @@
 import Hero from "@/components/home/Hero";
 import AboutPreview from "@/components/home/AboutPreview";
 import Pillars from "@/components/home/Pillars";
-import DestinationsPreview from "@/components/home/DestinationsPreview";
 import ServicesPreview from "@/components/home/ServicesPreview";
 import GroupPreview from "@/components/home/GroupPreview";
 import WhyMishkat from "@/components/home/WhyMishkat";
@@ -16,7 +15,6 @@ export default function HomePage() {
       <Hero />
       <AboutPreview />
       <Pillars />
-      <DestinationsPreview />
       <ServicesPreview />
       <GroupPreview />
       <WhyMishkat />
@@ -26,4 +24,3 @@ export default function HomePage() {
     </PageTransition>
   );
 }
-
