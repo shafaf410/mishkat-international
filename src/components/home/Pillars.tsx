@@ -76,13 +76,13 @@ export default function Pillars() {
           >
             <div>
               {/* Arched Top Image */}
-              <div className="relative aspect-[16/11] w-full rounded-t-[20px] sm:rounded-t-[24px] lg:rounded-t-[28px] rounded-b-[10px] overflow-hidden bg-navy-950 mb-5 sm:mb-6">
+              <div className="relative aspect-[16/12] w-full rounded-t-full overflow-hidden bg-white mb-5 sm:mb-6">
                 <Image
-                  src="/images/pillar-card-1.jpg"
+                  src="/images/pillar-card-1.png"
                   alt="Pre-Purchased Hotel Inventory - Masjid an-Nabawi"
                   fill
                   unoptimized
-                  className="object-cover group-hover:scale-105 transition-transform duration-700"
+                  className="object-contain object-top group-hover:scale-105 transition-transform duration-700"
                 />
               </div>
 
@@ -124,13 +124,13 @@ export default function Pillars() {
           >
             <div>
               {/* Arched Top Image */}
-              <div className="relative aspect-[16/11] w-full rounded-t-[20px] sm:rounded-t-[24px] lg:rounded-t-[28px] rounded-b-[10px] overflow-hidden bg-navy-950 mb-5 sm:mb-6">
+              <div className="relative aspect-[16/12] w-full rounded-t-full overflow-hidden bg-[#122744] mb-5 sm:mb-6">
                 <Image
-                  src="/images/pillar-card-2.jpg"
+                  src="/images/pillar-card-2.png"
                   alt="Owned & Operated Transport Fleet - Basma al Mustaqbal"
                   fill
                   unoptimized
-                  className="object-cover group-hover:scale-105 transition-transform duration-700"
+                  className="object-contain object-top group-hover:scale-105 transition-transform duration-700"
                 />
               </div>
 
@@ -172,13 +172,13 @@ export default function Pillars() {
           >
             <div>
               {/* Arched Top Image */}
-              <div className="relative aspect-[16/11] w-full rounded-t-[20px] sm:rounded-t-[24px] lg:rounded-t-[28px] rounded-b-[10px] overflow-hidden bg-navy-950 mb-5 sm:mb-6">
+              <div className="relative aspect-[16/12] w-full rounded-t-full overflow-hidden bg-white mb-5 sm:mb-6">
                 <Image
-                  src="/images/pillar-card-3.jpg"
+                  src="/images/pillar-card-3.png"
                   alt="24/7 On-Ground Support - NOMO Operations Team"
                   fill
                   unoptimized
-                  className="object-cover group-hover:scale-105 transition-transform duration-700"
+                  className="object-contain object-top group-hover:scale-105 transition-transform duration-700"
                 />
               </div>
 
