@@ -14,24 +14,20 @@ export default function DestinationsPreview() {
   return (
     <section
       ref={sectionRef}
-      className="relative w-full lg:h-screen min-h-[640px] max-h-[1080px] flex flex-col justify-center items-center py-10 sm:py-12 lg:py-0 overflow-hidden bg-[#FAF6F0] text-[#172D50]"
+      className="relative w-full py-16 sm:py-20 lg:py-28 min-h-screen flex flex-col justify-center items-center overflow-hidden bg-[#FAF6F0] text-[#172D50]"
     >
-      {/* Background Architectural Islamic Arch Contours */}
-      <div className="absolute inset-0 pointer-events-none flex items-center justify-center opacity-30">
-        <svg
-          className="w-full h-full max-w-6xl text-[#B59155]"
-          viewBox="0 0 1000 600"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.2"
-        >
-          {/* Outer Arch */}
-          <path d="M 50 600 C 50 200, 300 50, 500 50 C 700 50, 950 200, 950 600" />
-          {/* Middle Arch */}
-          <path d="M 120 600 C 120 250, 320 110, 500 110 C 680 110, 880 250, 880 600" />
-          {/* Inner Arch */}
-          <path d="M 190 600 C 190 300, 340 170, 500 170 C 660 170, 810 300, 810 600" />
-        </svg>
+      {/* Background Architectural Islamic Arch Wall Texture */}
+      <div className="absolute inset-0 z-0">
+        <Image
+          src="/images/destinations-bg.jpg"
+          alt="Islamic Architectural Sacred Arch Texture"
+          fill
+          priority
+          sizes="100vw"
+          className="object-cover object-center"
+        />
+        {/* Gentle warm tint overlay */}
+        <div className="absolute inset-0 bg-[#FAF6F0]/15 pointer-events-none" />
       </div>
 
       <div className="max-w-content mx-auto px-4 sm:px-6 lg:px-8 w-full flex flex-col items-center relative z-10">
