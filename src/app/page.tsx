@@ -34,8 +34,8 @@ export default function HomePage() {
         id="mishkat-content"
         className={`relative z-20 will-change-transform transition-all duration-1000 ease-[cubic-bezier(0.16,1,0.3,1)] ${
           unlocked
-            ? "opacity-100 translate-y-0 shadow-[0_-25px_60px_rgba(0,0,0,0.25)] pointer-events-auto"
-            : "opacity-0 translate-y-24 pointer-events-none"
+            ? "opacity-100 translate-y-0 shadow-[0_-30px_90px_rgba(0,0,0,0.35)] pointer-events-auto"
+            : "opacity-0 translate-y-28 pointer-events-none"
         }`}
       >
         <AboutPreview />
