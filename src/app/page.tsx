@@ -1,0 +1,49 @@
+"use client";
+
+import { useState, useCallback } from "react";
+import Hero from "@/components/home/Hero";
+import AboutPreview from "@/components/home/AboutPreview";
+import Pillars from "@/components/home/Pillars";
+import ServicesPreview from "@/components/home/ServicesPreview";
+import WhyMishkat from "@/components/home/WhyMishkat";
+import PartnershipTimeline from "@/components/home/PartnershipTimeline";
+import BrandPromise from "@/components/home/BrandPromise";
+import FinalCTA from "@/components/home/FinalCTA";
+import PageTransition from "@/components/animations/PageTransition";
+
+export default function HomePage() {
+  const [unlocked, setUnlocked] = useState(false);
+
+  const handleComplete = useCallback(() => {
+    setUnlocked(true);
+  }, []);
+
+  return (
+    <PageTransition>
+      {/* 
+        Hero Section: 120-frame scroll animation of the Hospitality brand film.
+        Smooth cinematic single-scroll glide.
+      */}
+      <Hero onComplete={handleComplete} isUnlocked={unlocked} />
+
+      {/* 
+        Next Page / Content:
+        Glides smoothly into view with fluid opacity as the video finishes!
+      */}
+      <div
+        id="mishkat-content"
+        className={`transition-opacity duration-1000 ease-out ${
+          unlocked ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"
+        }`}
+      >
+        <AboutPreview />
+        <Pillars />
+        <ServicesPreview />
+        <WhyMishkat />
+        <PartnershipTimeline />
+        <BrandPromise />
+        <FinalCTA />
+      </div>
+    </PageTransition>
+  );
+}
