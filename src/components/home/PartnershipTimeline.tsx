@@ -22,21 +22,21 @@ export default function PartnershipTimeline() {
   return (
     <section
       ref={containerRef}
-      className="py-24 sm:py-32 bg-cream text-navy relative border-t border-navy/5 overflow-hidden"
+      className="py-24 sm:py-32 bg-transparent text-white relative overflow-hidden"
     >
       <div className="max-w-content mx-auto px-4 sm:px-6 lg:px-8">
         <SectionHeading
           label="Seamless Workflow"
           title="A SIMPLE PROCESS. A RELIABLE PARTNERSHIP."
           subtitle="Four clear milestones from initial group briefing to arrival and smooth departure."
-          theme="light"
+          theme="dark"
           align="center"
         />
 
         {/* Timeline Container */}
         <div className="relative mt-16 sm:mt-24">
           {/* Desktop Horizontal Line Background & Animated Gold Fill */}
-          <div className="hidden lg:block absolute top-10 left-16 right-16 h-[2px] bg-navy/15 z-0">
+          <div className="hidden lg:block absolute top-10 left-16 right-16 h-[2px] bg-white/25 z-0">
             <motion.div
               style={{ width: progressWidth }}
               className="h-full bg-gradient-to-r from-gold via-gold-light to-gold shadow-[0_0_8px_rgba(197,164,109,0.5)] origin-left"
@@ -44,7 +44,7 @@ export default function PartnershipTimeline() {
           </div>
 
           {/* Mobile Vertical Line Background & Animated Gold Fill */}
-          <div className="lg:hidden absolute top-8 bottom-8 left-6 w-[2px] bg-navy/15 z-0">
+          <div className="lg:hidden absolute top-8 bottom-8 left-6 w-[2px] bg-white/25 z-0">
             <motion.div
               style={{ height: progressHeight }}
               className="w-full bg-gradient-to-b from-gold via-gold-light to-gold shadow-[0_0_8px_rgba(197,164,109,0.5)] origin-top"
@@ -62,7 +62,7 @@ export default function PartnershipTimeline() {
                   delay: 0.2 + idx * 0.18,
                   ease: [0.22, 1, 0.36, 1],
                 }}
-                className="group flex flex-col h-full bg-white border border-navy/10 p-6 sm:p-7 shadow-sm hover:border-gold hover:shadow-xl transition-all duration-500 relative pl-16 lg:pl-6"
+                className="group flex flex-col h-full bg-white/95 backdrop-blur-md rounded-2xl border border-white/30 p-6 sm:p-7 shadow-lg hover:border-gold hover:shadow-2xl transition-all duration-500 relative pl-16 lg:pl-6"
               >
                 {/* Step Badge with Subtle Scale on View */}
                 <div className="flex items-center justify-between mb-6">
@@ -75,7 +75,7 @@ export default function PartnershipTimeline() {
                       type: "spring",
                       stiffness: 240,
                     }}
-                    className="absolute lg:relative left-2 lg:left-auto top-6 lg:top-auto w-12 h-12 bg-navy text-gold font-mono text-sm font-semibold flex items-center justify-center border border-gold/40 shadow-md group-hover:scale-105 group-hover:border-gold transition-all"
+                    className="absolute lg:relative left-2 lg:left-auto top-6 lg:top-auto w-12 h-12 rounded-lg bg-[#0E1E36] text-gold font-mono text-sm font-semibold flex items-center justify-center border border-gold/40 shadow-md group-hover:scale-105 group-hover:border-gold transition-all"
                   >
                     {step.step}
                   </motion.div>

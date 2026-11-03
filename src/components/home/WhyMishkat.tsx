@@ -11,27 +11,14 @@ export default function WhyMishkat() {
   return (
     <section
       ref={containerRef}
-      className="relative py-20 sm:py-28 bg-[#0A1424] text-cream overflow-hidden border-t border-[#C5A46D]/20"
+      className="relative py-24 sm:py-32 lg:py-40 bg-transparent text-cream overflow-hidden"
     >
-      {/* Background Architectural Atmosphere & Radial Gold Lighting */}
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_70%_45%_at_50%_0%,rgba(197,164,109,0.12),transparent_70%)] pointer-events-none" />
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_60%_35%_at_50%_100%,rgba(197,164,109,0.06),transparent_70%)] pointer-events-none" />
-      
-      {/* Subtle Geometric Lattice Watermark */}
-      <div 
-        className="absolute inset-0 opacity-[0.025] pointer-events-none"
-        style={{
-          backgroundImage: `radial-gradient(circle at 1px 1px, #C5A46D 1px, transparent 0)`,
-          backgroundSize: "36px 36px",
-        }}
-      />
-
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         
         {/* Editorial Section Header */}
         <div className="text-center max-w-4xl mx-auto mb-14 sm:mb-18">
           <ScrollReveal delay={0.1}>
-            <div className="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full border border-[#C5A46D]/30 bg-[#C5A46D]/5 backdrop-blur-md mb-6">
+            <div className="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full border border-[#C5A46D]/40 bg-[#0A1424]/75 backdrop-blur-md mb-6 shadow-md">
               <span className="w-1.5 h-1.5 rounded-full bg-[#C5A46D] animate-pulse" />
               <span className="text-[10px] sm:text-[11px] font-sans font-semibold tracking-[0.25em] uppercase text-[#D4AF37]">
                 THE MISHKAT ADVANTAGE · GROUND LEADERSHIP
@@ -40,16 +27,16 @@ export default function WhyMishkat() {
           </ScrollReveal>
 
           <ScrollReveal delay={0.18}>
-            <h2 className="font-serif text-3xl sm:text-5xl lg:text-6xl font-normal leading-[1.14] tracking-tight text-cream mb-6">
+            <h2 className="font-serif text-3xl sm:text-5xl lg:text-6xl font-normal leading-[1.14] tracking-tight text-white drop-shadow-[0_2px_12px_rgba(0,0,0,0.6)] mb-6">
               YOUR PARTNER ON THE GROUND.
-              <span className="block font-serif text-[#C5A46D] italic font-light mt-2 sm:mt-3">
+              <span className="block font-serif text-[#C5A46D] italic font-light mt-2 sm:mt-3 drop-shadow-[0_2px_10px_rgba(0,0,0,0.5)]">
                 BUILT FROM 15+ YEARS OF FRONTLINE EXCELLENCE.
               </span>
             </h2>
           </ScrollReveal>
 
           <ScrollReveal delay={0.25}>
-            <p className="text-sm sm:text-base md:text-lg font-light leading-relaxed text-cream/75 max-w-3xl mx-auto">
+            <p className="text-sm sm:text-base md:text-lg font-normal leading-relaxed text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.7)] max-w-3xl mx-auto">
               A dedicated Saudi ground management structure built from over a decade and a half of verified frontline leadership serving international travel agencies.
             </p>
           </ScrollReveal>
@@ -65,12 +52,12 @@ export default function WhyMishkat() {
               ].map((stat, idx) => (
                 <div
                   key={idx}
-                  className="px-4 py-3 rounded-xl bg-white/[0.03] border border-[#C5A46D]/20 backdrop-blur-sm text-center"
+                  className="px-4 py-3 rounded-xl bg-white/95 backdrop-blur-md border border-[#C5A46D]/40 text-center shadow-lg hover:shadow-xl transition-all"
                 >
-                  <span className="block font-serif text-lg sm:text-xl text-[#D4AF37] font-semibold tracking-wide">
+                  <span className="block font-serif text-lg sm:text-xl text-[#172D50] font-semibold tracking-wide">
                     {stat.value}
                   </span>
-                  <span className="block text-[9px] sm:text-[10px] font-sans tracking-[0.18em] uppercase text-cream/60 mt-0.5">
+                  <span className="block text-[9px] sm:text-[10px] font-sans tracking-[0.18em] uppercase text-[#A8874E] font-medium mt-0.5">
                     {stat.label}
                   </span>
                 </div>
@@ -81,9 +68,9 @@ export default function WhyMishkat() {
 
         {/* Executive B2B Trust Callout & Partnership Action */}
         <ScrollReveal delay={0.4}>
-          <div className="max-w-5xl mx-auto rounded-[28px] p-8 sm:p-10 lg:p-12 bg-gradient-to-r from-[#11233E] via-[#0E1E36] to-[#11233E] border border-[#C5A46D]/40 shadow-2xl relative overflow-hidden">
+          <div className="max-w-5xl mx-auto rounded-[28px] p-8 sm:p-10 lg:p-12 bg-[#0E1E36]/95 backdrop-blur-md border border-[#C5A46D]/60 shadow-2xl relative overflow-hidden">
             {/* Ambient gold glow */}
-            <div className="absolute top-0 right-0 -mr-16 -mt-16 w-64 h-64 bg-[#C5A46D]/10 rounded-full blur-3xl pointer-events-none" />
+            <div className="absolute top-0 right-0 -mr-16 -mt-16 w-64 h-64 bg-[#C5A46D]/15 rounded-full blur-3xl pointer-events-none" />
 
             <div className="relative z-10 flex flex-col lg:flex-row items-center justify-between gap-8">
               <div className="space-y-3 max-w-2xl text-center lg:text-left">
