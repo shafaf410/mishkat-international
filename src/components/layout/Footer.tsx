@@ -15,19 +15,19 @@ export default function Footer() {
           {/* Col 1: Brand & Positioning */}
           <div className="lg:col-span-4 space-y-6">
             <Link href="/" className="flex items-center gap-3">
-              <div className="relative w-11 h-11 overflow-hidden rounded-sm border border-gold/40 bg-navy-900">
+              <div className="relative w-11 h-11 overflow-hidden rounded-md border border-gold/50 bg-[#011F50] shadow-md">
                 <Image
                   src="/images/logo.png"
                   alt="Mishkat International Logo"
                   fill
-                  className="object-contain p-1"
+                  className="object-contain p-0.5"
                 />
               </div>
               <div className="flex flex-col">
-                <span className="font-serif text-xl tracking-wider text-cream font-medium">
+                <span className="font-serif text-xl tracking-wider text-cream font-medium leading-tight">
                   MISHKAT
                 </span>
-                <span className="text-[9px] font-sans tracking-[0.28em] uppercase text-gold font-light">
+                <span className="text-[9px] font-sans tracking-[0.28em] uppercase text-gold font-light mt-0.5">
                   INTERNATIONAL
                 </span>
               </div>
