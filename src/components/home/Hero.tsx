@@ -187,9 +187,9 @@ export default function Hero({ onComplete, isUnlocked = false }: HeroProps) {
       container.offsetTop + (container.offsetHeight - window.innerHeight);
     const distance = targetScroll - startScroll;
 
-    // Smooth, stately 6.8s cinematic pace: velvety fluid playback
-    const remainingFraction = Math.max(0.15, 1 - scrollProgress);
-    const duration = remainingFraction * 6800;
+    // Natural, fluid single-scroll pace (~2.2s at default scroll speed)
+    const remainingFraction = Math.max(0.2, 1 - scrollProgress);
+    const duration = remainingFraction * 2200;
     const startTime = performance.now();
 
     const step = (now: number) => {
