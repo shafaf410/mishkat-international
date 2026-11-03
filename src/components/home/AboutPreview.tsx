@@ -12,7 +12,7 @@ export default function AboutPreview() {
   return (
     <section
       ref={containerRef}
-      className="relative w-full h-screen min-h-[640px] max-h-[1080px] flex items-center overflow-hidden bg-[#FAF6F0]"
+      className="relative w-full h-screen min-h-[500px] max-h-[1080px] flex items-center overflow-hidden bg-[#FAF6F0] py-6 sm:py-8 lg:py-0"
     >
       {/* High-Resolution 2.5K Panoramic Makkah Clock Tower Photograph */}
       <div className="absolute inset-0 z-0">
@@ -31,7 +31,7 @@ export default function AboutPreview() {
 
       {/* Content Container positioned over the open sky on the left */}
       <div className="relative z-10 max-w-content mx-auto px-6 sm:px-10 lg:px-16 w-full">
-        <div className="max-w-xl lg:max-w-2xl xl:max-w-3xl space-y-6 sm:space-y-8">
+        <div className="max-w-xl lg:max-w-2xl xl:max-w-3xl space-y-4 sm:space-y-5 lg:space-y-6">
           
           {/* Top Label: Gold bar + COMPANY INTRODUCTION (Revealing Animation) */}
           <div className="overflow-hidden">
@@ -46,9 +46,9 @@ export default function AboutPreview() {
                 animate={isInView ? { scaleX: 1 } : { scaleX: 0 }}
                 transition={{ duration: 0.8, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
                 style={{ originX: 0 }}
-                className="w-10 h-[2px] bg-[#B59155] inline-block"
+                className="w-8 sm:w-10 h-[2px] bg-[#B59155] inline-block"
               />
-              <span className="text-[11px] sm:text-xs font-sans font-semibold tracking-[0.25em] uppercase text-[#A8874E]">
+              <span className="text-[10px] sm:text-xs font-sans font-semibold tracking-[0.25em] uppercase text-[#A8874E]">
                 COMPANY INTRODUCTION
               </span>
             </motion.div>
@@ -59,9 +59,9 @@ export default function AboutPreview() {
               Line 2: A Commitment to
               Line 3: Every Journey. (italic gold)
           */}
-          <h2 className="font-serif text-4xl sm:text-6xl lg:text-7xl xl:text-8xl font-normal leading-[1.08] tracking-tight">
+          <h2 className="font-serif text-3xl sm:text-5xl lg:text-6xl xl:text-7xl font-normal leading-[1.06] tracking-tight">
             {/* Line 1 */}
-            <span className="block overflow-hidden py-1">
+            <span className="block overflow-hidden py-0.5">
               <motion.span
                 className="block text-[#172D50]"
                 initial={{ y: "115%", opacity: 0 }}
@@ -73,7 +73,7 @@ export default function AboutPreview() {
             </span>
 
             {/* Line 2 */}
-            <span className="block overflow-hidden py-1">
+            <span className="block overflow-hidden py-0.5">
               <motion.span
                 className="block italic text-[#B59155] font-light"
                 initial={{ y: "115%", opacity: 0 }}
@@ -85,7 +85,7 @@ export default function AboutPreview() {
             </span>
 
             {/* Line 3 */}
-            <span className="block overflow-hidden py-1">
+            <span className="block overflow-hidden py-0.5">
               <motion.span
                 className="block italic text-[#B59155] font-light"
                 initial={{ y: "115%", opacity: 0 }}
@@ -103,25 +103,25 @@ export default function AboutPreview() {
               initial={{ y: "100%", opacity: 0 }}
               animate={isInView ? { y: "0%", opacity: 1 } : { y: "100%", opacity: 0 }}
               transition={{ duration: 0.9, delay: 0.58, ease: [0.16, 1, 0.3, 1] }}
-              className="text-base sm:text-lg lg:text-xl text-[#292929]/90 font-light leading-relaxed max-w-xl"
+              className="text-sm sm:text-base lg:text-lg text-[#292929]/90 font-light leading-relaxed max-w-lg lg:max-w-xl"
             >
               Founded in 2011 and headquartered in Makkah al-Mukarramah, Mishkat International is a Saudi-based Destination Management Company (DMC) specialising in Hajj and Umrah ground handling for travel agencies around the world.
             </motion.p>
           </div>
 
           {/* Gold Horizontal Separator Bar (Extending animation) */}
-          <div className="overflow-hidden py-1">
+          <div className="overflow-hidden py-0.5">
             <motion.div
               initial={{ scaleX: 0 }}
               animate={isInView ? { scaleX: 1 } : { scaleX: 0 }}
               transition={{ duration: 0.8, delay: 0.68, ease: [0.16, 1, 0.3, 1] }}
               style={{ originX: 0 }}
-              className="w-16 h-[2px] bg-[#C5A46D]"
+              className="w-12 sm:w-16 h-[2px] bg-[#C5A46D]"
             />
           </div>
 
           {/* DISCOVER OUR STORY CTA with Animated Underline Reveal */}
-          <div className="overflow-hidden pt-2">
+          <div className="overflow-hidden pt-1 sm:pt-2">
             <motion.div
               initial={{ y: "100%", opacity: 0 }}
               animate={isInView ? { y: "0%", opacity: 1 } : { y: "100%", opacity: 0 }}
@@ -142,7 +142,7 @@ export default function AboutPreview() {
                   animate={isInView ? { scaleX: 1 } : { scaleX: 0 }}
                   transition={{ duration: 0.8, delay: 0.9, ease: [0.16, 1, 0.3, 1] }}
                   style={{ originX: 0 }}
-                  className="w-full h-[2px] bg-[#B59155] mt-1.5 transition-all group-hover:h-[2.5px] group-hover:bg-[#A8874E]"
+                  className="w-full h-[2px] bg-[#B59155] mt-1 transition-all group-hover:h-[2.5px] group-hover:bg-[#A8874E]"
                 />
               </Link>
             </motion.div>
