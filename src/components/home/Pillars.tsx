@@ -13,14 +13,9 @@ export default function Pillars() {
   return (
     <section
       ref={containerRef}
-      className="relative w-full py-16 sm:py-20 lg:py-28 bg-[#F7F2E9]"
+      className="relative w-full py-20 sm:py-28 lg:py-36 bg-transparent"
       id="pillars-section"
     >
-      {/* Subtle decorative background watermark arch */}
-      <div className="absolute inset-0 pointer-events-none opacity-[0.03] flex items-center justify-center">
-        <div className="w-[850px] h-[850px] rounded-full border-[50px] border-[#172D50]" />
-      </div>
-
       <div className="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         {/* =========================================================================
             THE THREE FEATURE BOXES (Razor-Sharp Commercial HD Photography)
