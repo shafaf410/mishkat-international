@@ -176,8 +176,7 @@ export default function Hero({ onComplete, isUnlocked = false }: HeroProps) {
     const container = containerRef.current;
     if (!container) return;
 
-    stopAutoScroll();
-
+    if (isAutoScrollingRef.current) return;
     isAutoScrollingRef.current = true;
     setIsAutoScrolling(true);
     hasTriggeredFirstScrollRef.current = true;
@@ -187,10 +186,30 @@ export default function Hero({ onComplete, isUnlocked = false }: HeroProps) {
       container.offsetTop + (container.offsetHeight - window.innerHeight);
     const distance = targetScroll - startScroll;
 
-    // Natural, fluid single-scroll pace (~2.2s at default scroll speed)
-    const remainingFraction = Math.max(0.2, 1 - scrollProgress);
-    const duration = remainingFraction * 2200;
+    if (distance <= 5) {
+      triggerCompletion();
+      isAutoScrollingRef.current = false;
+      setIsAutoScrolling(false);
+      return;
+    }
+
+    // Natural single-scroll duration (~2000ms / 2.0s)
+    const duration = 2000;
     const startTime = performance.now();
+
+    // Check if smooth scroll instance (Lenis) is running
+    const lenis = typeof window !== "undefined" ? (window as any).__lenis : null;
+    if (lenis && typeof lenis.scrollTo === "function") {
+      lenis.scrollTo(targetScroll, {
+        duration: 2.0,
+        easing: (t: number) => (1 - Math.cos(t * Math.PI)) / 2,
+        onComplete: () => {
+          isAutoScrollingRef.current = false;
+          setIsAutoScrolling(false);
+          triggerCompletion();
+        },
+      });
+    }
 
     const step = (now: number) => {
       if (!isAutoScrollingRef.current) return;
@@ -211,33 +230,50 @@ export default function Hero({ onComplete, isUnlocked = false }: HeroProps) {
         drawFrame(frameIndex);
       }
 
-      // Smooth window scroll
-      window.scrollTo(0, startScroll + distance * easeT);
+      // If Lenis is not driving the scroll, smoothly update window scroll
+      if (!lenis) {
+        window.scrollTo(0, startScroll + distance * easeT);
+      }
 
-      // As animation nears completion (92%), smoothly reveal the next section
-      if (t >= 0.92) {
+      // As animation nears completion (90%), smoothly reveal the next section
+      if (t >= 0.9) {
         triggerCompletion();
       }
 
       if (t < 1) {
         autoScrollRafRef.current = requestAnimationFrame(step);
       } else {
+        if (!lenis) {
+          window.scrollTo(0, targetScroll);
+        }
         isAutoScrollingRef.current = false;
         setIsAutoScrolling(false);
         triggerCompletion();
+        autoScrollRafRef.current = null;
       }
     };
 
     autoScrollRafRef.current = requestAnimationFrame(step);
-  }, [scrollProgress, stopAutoScroll, triggerCompletion, drawFrame]);
+  }, [triggerCompletion, drawFrame]);
+
+  // Clean up RAF on component unmount only
+  useEffect(() => {
+    return () => {
+      if (autoScrollRafRef.current) {
+        cancelAnimationFrame(autoScrollRafRef.current);
+      }
+    };
+  }, []);
 
   // =========================================================================
-  // TRIGGER AUTO-SCROLL ON FIRST SCROLL:
-  // Does NOT auto-scroll automatically on load.
-  // The moment the user makes their FIRST scroll gesture, auto-scroll takes over!
+  // TRIGGER AUTO-SCROLL ON FIRST USER INTERACTION (WHEEL / SWIPE / SCROLL / KEYS):
   // =========================================================================
   useEffect(() => {
     if (hasCompleted || isUnlocked) return;
+
+    if (typeof window !== "undefined" && "scrollRestoration" in window.history) {
+      window.history.scrollRestoration = "manual";
+    }
 
     const triggerOnFirstScroll = () => {
       if (
@@ -251,10 +287,9 @@ export default function Hero({ onComplete, isUnlocked = false }: HeroProps) {
 
     // 1. Wheel event (mouse wheel / trackpad scroll down)
     const onWheel = (e: WheelEvent) => {
-      if (e.deltaY > 1 && !hasCompleted && !isUnlocked) {
-        e.preventDefault();
+      if (e.deltaY > 0 && !hasCompleted && !isUnlocked) {
         triggerOnFirstScroll();
-      } else if (e.deltaY < -15 && isAutoScrollingRef.current) {
+      } else if (e.deltaY < -20 && isAutoScrollingRef.current) {
         stopAutoScroll();
       }
     };
@@ -267,31 +302,40 @@ export default function Hero({ onComplete, isUnlocked = false }: HeroProps) {
     const onTouchMove = (e: TouchEvent) => {
       const diff = touchStartY - e.touches[0].clientY;
       if (diff > 5 && !hasCompleted && !isUnlocked) {
-        e.preventDefault();
         triggerOnFirstScroll();
       }
     };
 
-    // 3. Keyboard / page scroll detection
+    // 3. Keyboard arrow down / space / page down
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (
+        (e.key === "ArrowDown" || e.key === "PageDown" || e.key === " ") &&
+        !hasCompleted &&
+        !isUnlocked
+      ) {
+        triggerOnFirstScroll();
+      }
+    };
+
+    // 4. Fallback native page scroll
     const onScroll = () => {
       if (window.scrollY > 4 && !hasCompleted && !isUnlocked) {
         triggerOnFirstScroll();
       }
     };
 
-    window.addEventListener("wheel", onWheel, { passive: false });
+    window.addEventListener("wheel", onWheel, { passive: true });
     window.addEventListener("touchstart", onTouchStart, { passive: true });
-    window.addEventListener("touchmove", onTouchMove, { passive: false });
+    window.addEventListener("touchmove", onTouchMove, { passive: true });
+    window.addEventListener("keydown", onKeyDown, { passive: true });
     window.addEventListener("scroll", onScroll, { passive: true });
 
     return () => {
       window.removeEventListener("wheel", onWheel);
       window.removeEventListener("touchstart", onTouchStart);
       window.removeEventListener("touchmove", onTouchMove);
+      window.removeEventListener("keydown", onKeyDown);
       window.removeEventListener("scroll", onScroll);
-      if (autoScrollRafRef.current) {
-        cancelAnimationFrame(autoScrollRafRef.current);
-      }
     };
   }, [hasCompleted, isUnlocked, startAutoScroll, stopAutoScroll]);
 
@@ -406,14 +450,19 @@ export default function Hero({ onComplete, isUnlocked = false }: HeroProps) {
           </div>
         </div>
 
-        {/* First Scroll Hint: Only visible before the user scrolls */}
+        {/* First Scroll Hint: Visible before scroll; clickable to play */}
         {!isAutoScrolling && !hasCompleted && scrollProgress < 0.05 && (
-          <div className="absolute bottom-20 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 pointer-events-none text-center">
-            <span className="text-[11px] font-sans tracking-[0.25em] uppercase text-white/80 font-medium drop-shadow-md">
+          <button
+            type="button"
+            onClick={startAutoScroll}
+            className="absolute bottom-20 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 pointer-events-auto cursor-pointer group text-center bg-transparent border-0 p-0 focus:outline-none"
+            aria-label="Scroll or click to play film"
+          >
+            <span className="text-[11px] font-sans tracking-[0.25em] uppercase text-white/80 group-hover:text-[#C5A46D] font-medium drop-shadow-md transition-colors">
               Scroll Down to Play Film
             </span>
-            <ChevronDown className="w-4 h-4 text-[#C5A46D] animate-bounce" />
-          </div>
+            <ChevronDown className="w-4 h-4 text-[#C5A46D] group-hover:translate-y-1 transition-transform animate-bounce" />
+          </button>
         )}
       </div>
     </section>
