@@ -50,9 +50,10 @@ export default function Navbar() {
           <Link href="/" className="flex items-center gap-3 group">
             <div className="relative w-10 h-10 sm:w-11 sm:h-11 overflow-hidden rounded-md border border-gold/50 shadow-md transition-transform duration-300 group-hover:scale-105 bg-[#011F50]">
               <Image
-                src="/images/logo.png"
-                alt="Mishkat International Logo"
+                src="/images/mishkat-arch-emblem.png"
+                alt="Mishkat International Architectural Arch Emblem"
                 fill
+                unoptimized
                 className="object-contain p-0.5"
                 priority
               />

@@ -17,9 +17,10 @@ export default function Footer() {
             <Link href="/" className="flex items-center gap-3">
               <div className="relative w-11 h-11 overflow-hidden rounded-md border border-gold/50 bg-[#011F50] shadow-md">
                 <Image
-                  src="/images/logo.png"
-                  alt="Mishkat International Logo"
+                  src="/images/mishkat-arch-emblem.png"
+                  alt="Mishkat International Architectural Arch Emblem"
                   fill
+                  unoptimized
                   className="object-contain p-0.5"
                 />
               </div>

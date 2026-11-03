@@ -50,7 +50,7 @@ export const metadata: Metadata = {
     siteName: "Mishkat International",
     images: [
       {
-        url: "/images/logo.png",
+        url: "/images/mishkat-arch-emblem.png",
         width: 800,
         height: 800,
         alt: "Mishkat International Logo",
@@ -60,9 +60,9 @@ export const metadata: Metadata = {
     type: "website",
   },
   icons: {
-    icon: "/images/logo.png",
-    shortcut: "/images/logo.png",
-    apple: "/images/logo.png",
+    icon: "/images/mishkat-arch-emblem.png",
+    shortcut: "/images/mishkat-arch-emblem.png",
+    apple: "/images/mishkat-arch-emblem.png",
   },
 };
 
