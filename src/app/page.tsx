@@ -40,7 +40,7 @@ export default function HomePage() {
           The background stays static in the viewport while the 3 Pillar cards and 6 Service cards glide above it!
         */}
         <div className="relative w-full">
-          {/* Static Background Image: Pinned in viewport while scrolling through Pillars & Services */}
+          {/* Static Background Image: 100% pure, natural, and vibrant with NO black overlays */}
           <div className="sticky top-0 w-full h-screen overflow-hidden pointer-events-none -z-10">
             <Image
               src="/images/makkah-twilight-kaaba.jpg"
@@ -51,9 +51,6 @@ export default function HomePage() {
               sizes="100vw"
               className="object-cover object-center"
             />
-            {/* Cinematic dark atmospheric scrim for pristine card & text contrast */}
-            <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/50 to-black/65" />
-            <div className="absolute inset-0 bg-black/25" />
           </div>
 
           {/* Scrolling Content: The 3 Pillar Cards and 6 Service Cards move smoothly ABOVE the static background */}
