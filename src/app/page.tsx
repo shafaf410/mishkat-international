@@ -28,12 +28,14 @@ export default function HomePage() {
 
       {/* 
         Next Page / Content:
-        Glides smoothly into view with fluid opacity as the video finishes!
+        Glides smoothly upward into view with luxury physical easing as the video finishes!
       */}
       <div
         id="mishkat-content"
-        className={`transition-opacity duration-1000 ease-out ${
-          unlocked ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"
+        className={`relative z-20 will-change-transform transition-all duration-1000 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+          unlocked
+            ? "opacity-100 translate-y-0 shadow-[0_-25px_60px_rgba(0,0,0,0.25)] pointer-events-auto"
+            : "opacity-0 translate-y-24 pointer-events-none"
         }`}
       >
         <AboutPreview />

@@ -193,15 +193,15 @@ export default function Hero({ onComplete, isUnlocked = false }: HeroProps) {
       return;
     }
 
-    // Natural single-scroll duration (~2000ms / 2.0s)
-    const duration = 2000;
+    // Slow, stately cinematic duration (4200ms / 4.2s) - luxurious deliberate film pace
+    const duration = 4200;
     const startTime = performance.now();
 
     // Check if smooth scroll instance (Lenis) is running
     const lenis = typeof window !== "undefined" ? (window as any).__lenis : null;
     if (lenis && typeof lenis.scrollTo === "function") {
       lenis.scrollTo(targetScroll, {
-        duration: 2.0,
+        duration: 4.2,
         easing: (t: number) => (1 - Math.cos(t * Math.PI)) / 2,
         onComplete: () => {
           isAutoScrollingRef.current = false;
@@ -235,8 +235,8 @@ export default function Hero({ onComplete, isUnlocked = false }: HeroProps) {
         window.scrollTo(0, startScroll + distance * easeT);
       }
 
-      // As animation nears completion (90%), smoothly reveal the next section
-      if (t >= 0.9) {
+      // As animation nears completion (80%), initiate the silky gliding entrance of the 2nd page
+      if (t >= 0.8) {
         triggerCompletion();
       }
 
@@ -386,8 +386,12 @@ export default function Hero({ onComplete, isUnlocked = false }: HeroProps) {
           </div>
         )}
 
-        {/* Minimal Luxury Scrub & Status Bar (No text blocking the video) */}
-        <div className="absolute bottom-6 left-6 right-6 z-10 flex items-center justify-between pointer-events-none">
+        {/* Minimal Luxury Scrub & Status Bar (Fades out smoothly during the 2nd page glide) */}
+        <div
+          className={`absolute bottom-6 left-6 right-6 z-10 flex items-center justify-between pointer-events-none transition-opacity duration-700 ${
+            scrollProgress > 0.82 || hasCompleted ? "opacity-0 pointer-events-none" : "opacity-100"
+          }`}
+        >
           {/* Progress Indicator */}
           <div className="flex items-center gap-3 bg-black/60 backdrop-blur-md px-3.5 py-2 rounded-full border border-white/10 shadow-lg">
             <div className="w-24 sm:w-36 h-[2px] bg-white/20 rounded-full overflow-hidden">
