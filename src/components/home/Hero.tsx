@@ -185,9 +185,9 @@ export default function Hero({ onComplete, isUnlocked = false }: HeroProps) {
       container.offsetTop + (container.offsetHeight - window.innerHeight);
     const distance = targetScroll - startScroll;
 
-    // Remaining progress distance determines duration
+    // Remaining progress distance determines duration: smooth, brisk 4.2s cinematic pacing
     const remainingFraction = Math.max(0.1, 1 - scrollProgress);
-    const duration = Math.max(2500, remainingFraction * 6200); // ~6.2s total smooth pace
+    const duration = Math.max(2000, remainingFraction * 4200);
     const startTime = performance.now();
 
     const step = (now: number) => {
@@ -234,22 +234,42 @@ export default function Hero({ onComplete, isUnlocked = false }: HeroProps) {
     return () => clearTimeout(timer);
   }, [loaded, hasCompleted, isUnlocked, startAutoScroll]);
 
-  // Cancel auto-scroll on manual user wheel/touch interaction
+  // Auto-scroll on a single scroll:
+  // When user performs a single scroll down anywhere on the hero, smoothly auto-scroll all the way to completion!
   useEffect(() => {
-    const onUserInteraction = () => {
-      if (isAutoScrollingRef.current) {
+    const onWheel = (e: WheelEvent) => {
+      if (e.deltaY > 5 && !hasCompleted && !isUnlocked) {
+        if (!isAutoScrollingRef.current) {
+          startAutoScroll();
+        }
+      } else if (e.deltaY < -15) {
         stopAutoScroll();
       }
     };
 
-    window.addEventListener("wheel", onUserInteraction, { passive: true });
-    window.addEventListener("touchmove", onUserInteraction, { passive: true });
+    let touchStartY = 0;
+    const onTouchStart = (e: TouchEvent) => {
+      touchStartY = e.touches[0].clientY;
+    };
+    const onTouchMove = (e: TouchEvent) => {
+      const diff = touchStartY - e.touches[0].clientY;
+      if (diff > 15 && !hasCompleted && !isUnlocked) {
+        if (!isAutoScrollingRef.current) {
+          startAutoScroll();
+        }
+      }
+    };
+
+    window.addEventListener("wheel", onWheel, { passive: true });
+    window.addEventListener("touchstart", onTouchStart, { passive: true });
+    window.addEventListener("touchmove", onTouchMove, { passive: true });
 
     return () => {
-      window.removeEventListener("wheel", onUserInteraction);
-      window.removeEventListener("touchmove", onUserInteraction);
+      window.removeEventListener("wheel", onWheel);
+      window.removeEventListener("touchstart", onTouchStart);
+      window.removeEventListener("touchmove", onTouchMove);
     };
-  }, [stopAutoScroll]);
+  }, [hasCompleted, isUnlocked, startAutoScroll, stopAutoScroll]);
 
   // Fast forward / Skip directly to content
   const handleSkip = () => {
