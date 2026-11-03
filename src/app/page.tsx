@@ -1,7 +1,8 @@
 "use client";
 
-import { useState, useCallback } from "react";
+import { useState, useCallback, useRef } from "react";
 import Image from "next/image";
+import { motion, useScroll, useTransform } from "framer-motion";
 import Hero from "@/components/home/Hero";
 import AboutPreview from "@/components/home/AboutPreview";
 import Pillars from "@/components/home/Pillars";
@@ -14,10 +15,18 @@ import PageTransition from "@/components/animations/PageTransition";
 
 export default function HomePage() {
   const [unlocked, setUnlocked] = useState(false);
+  const servicesRef = useRef<HTMLDivElement>(null);
 
   const handleComplete = useCallback(() => {
     setUnlocked(true);
   }, []);
+
+  // Smooth scroll-driven black overlay that animatedly appears as user enters ServicesPreview
+  const { scrollYProgress: servicesProgress } = useScroll({
+    target: servicesRef,
+    offset: ["start end", "start 35%"],
+  });
+  const makkahOverlayOpacity = useTransform(servicesProgress, [0, 1], [0, 0.82]);
 
   return (
     <PageTransition>
@@ -38,9 +47,10 @@ export default function HomePage() {
           Section 03 (Pillars) AND Section 04 (ServicesPreview):
           Both sections share the exact same static Kaaba & Royal Clock Tower twilight background!
           The background stays static in the viewport while the 3 Pillar cards and 6 Service cards glide above it!
+          A cinematic black overlay animatedly fades in as the user scrolls into Section 04 (ServicesPreview).
         */}
         <div className="relative w-full">
-          {/* Static Background Image: 100% pure, natural, and vibrant with NO black overlays */}
+          {/* Static Background Image with scroll-animated black overlay */}
           <div className="sticky top-0 w-full h-screen overflow-hidden pointer-events-none -z-10">
             <Image
               src="/images/makkah-twilight-kaaba.jpg"
@@ -51,12 +61,19 @@ export default function HomePage() {
               sizes="100vw"
               className="object-cover object-center"
             />
+            {/* Animated Black Overlay: 0% during Pillars, animatedly darkens to ~82% as ServicesPreview enters */}
+            <motion.div
+              style={{ opacity: makkahOverlayOpacity }}
+              className="absolute inset-0 bg-black pointer-events-none"
+            />
           </div>
 
           {/* Scrolling Content: The 3 Pillar Cards and 6 Service Cards move smoothly ABOVE the static background */}
           <div className="relative -mt-[100vh] z-10">
             <Pillars />
-            <ServicesPreview />
+            <div ref={servicesRef}>
+              <ServicesPreview />
+            </div>
           </div>
         </div>
 

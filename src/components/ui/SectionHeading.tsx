@@ -47,7 +47,7 @@ export default function SectionHeading({
       <h2
         className={cn(
           "font-serif text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-light tracking-tight leading-[1.12]",
-          isDark ? "text-cream" : "text-navy"
+          isDark ? "text-cream drop-shadow-[0_2px_12px_rgba(0,0,0,0.7)]" : "text-navy"
         )}
       >
         {title}
@@ -57,7 +57,7 @@ export default function SectionHeading({
         <p
           className={cn(
             "text-sm sm:text-base md:text-lg font-light leading-relaxed pt-2",
-            isDark ? "text-cream/70" : "text-charcoal/80"
+            isDark ? "text-cream/80 drop-shadow-[0_2px_8px_rgba(0,0,0,0.6)]" : "text-charcoal/80"
           )}
         >
           {subtitle}
