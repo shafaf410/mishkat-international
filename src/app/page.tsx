@@ -22,20 +22,18 @@ export default function HomePage() {
     <PageTransition>
       {/* 
         Hero Section: 120-frame scroll animation of the Hospitality brand film.
-        No text blocking the video.
+        Smooth cinematic single-scroll glide.
       */}
       <Hero onComplete={handleComplete} isUnlocked={unlocked} />
 
       {/* 
         Next Page / Content:
-        Strictly hidden until the video scroll or auto-scroll finishes!
+        Glides smoothly into view with fluid opacity as the video finishes!
       */}
       <div
         id="mishkat-content"
-        className={`transition-all duration-1000 ease-out ${
-          unlocked
-            ? "opacity-100 translate-y-0 block"
-            : "opacity-0 pointer-events-none hidden"
+        className={`transition-opacity duration-1000 ease-out ${
+          unlocked ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"
         }`}
       >
         <AboutPreview />

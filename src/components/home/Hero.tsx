@@ -149,8 +149,8 @@ export default function Hero({ onComplete, isUnlocked = false }: HeroProps) {
         drawFrame(targetFrame);
       }
 
-      // If scroll reaches 98% or more, trigger unlock of next page
-      if (p >= 0.98) {
+      // If scroll reaches 96% or more, unlock and begin gliding into next section
+      if (p >= 0.96) {
         triggerCompletion();
       }
     };
@@ -170,7 +170,7 @@ export default function Hero({ onComplete, isUnlocked = false }: HeroProps) {
     setIsAutoScrolling(false);
   }, []);
 
-  // Programmatic auto-scroll through the entire 120-frame sequence
+  // Programmatic smooth single-scroll glide through the entire 120-frame sequence
   const startAutoScroll = useCallback(() => {
     const container = containerRef.current;
     if (!container) return;
@@ -185,9 +185,9 @@ export default function Hero({ onComplete, isUnlocked = false }: HeroProps) {
       container.offsetTop + (container.offsetHeight - window.innerHeight);
     const distance = targetScroll - startScroll;
 
-    // Remaining progress distance determines duration: smooth, brisk 4.2s cinematic pacing
-    const remainingFraction = Math.max(0.1, 1 - scrollProgress);
-    const duration = Math.max(2000, remainingFraction * 4200);
+    // Smooth, stately 7.5s cinematic pace: ~16 fps, velvety fluid playback
+    const remainingFraction = Math.max(0.15, 1 - scrollProgress);
+    const duration = remainingFraction * 7500;
     const startTime = performance.now();
 
     const step = (now: number) => {
@@ -195,10 +195,27 @@ export default function Hero({ onComplete, isUnlocked = false }: HeroProps) {
 
       const elapsed = now - startTime;
       const t = Math.min(1, elapsed / duration);
-      // Quad ease-in-out
-      const easeT = t < 0.5 ? 2 * t * t : -1 + (4 - 2 * t) * t;
 
+      // Cosine ease: starts gracefully, glides continuously, decelerates like silk
+      const easeT = (1 - Math.cos(t * Math.PI)) / 2;
+
+      // Directly draw frame synchronized with the ease curve
+      const frameIndex = Math.min(
+        TOTAL_FRAMES - 1,
+        Math.floor(easeT * (TOTAL_FRAMES - 1))
+      );
+      if (frameIndex !== currentFrameRef.current) {
+        currentFrameRef.current = frameIndex;
+        drawFrame(frameIndex);
+      }
+
+      // Smooth window scroll
       window.scrollTo(0, startScroll + distance * easeT);
+
+      // As animation nears completion (92%), smoothly reveal the next section
+      if (t >= 0.92) {
+        triggerCompletion();
+      }
 
       if (t < 1) {
         autoScrollRafRef.current = requestAnimationFrame(step);
@@ -206,26 +223,17 @@ export default function Hero({ onComplete, isUnlocked = false }: HeroProps) {
         isAutoScrollingRef.current = false;
         setIsAutoScrolling(false);
         triggerCompletion();
-
-        // Smoothly settle just at the top of the newly unlocked next section
-        setTimeout(() => {
-          const nextSec = document.getElementById("mishkat-content");
-          if (nextSec) {
-            nextSec.scrollIntoView({ behavior: "smooth" });
-          }
-        }, 300);
       }
     };
 
     autoScrollRafRef.current = requestAnimationFrame(step);
-  }, [scrollProgress, stopAutoScroll, triggerCompletion]);
+  }, [scrollProgress, stopAutoScroll, triggerCompletion, drawFrame]);
 
-  // Auto-start auto-scroll upon initial load after a brief 900ms buffer
+  // Auto-start auto-scroll on initial load after a brief 900ms buffer
   useEffect(() => {
     if (!loaded || hasCompleted || isUnlocked) return;
 
     const timer = setTimeout(() => {
-      // Only auto-scroll if user is still at the top
       if (window.scrollY < 80 && !isAutoScrollingRef.current) {
         startAutoScroll();
       }
@@ -234,11 +242,13 @@ export default function Hero({ onComplete, isUnlocked = false }: HeroProps) {
     return () => clearTimeout(timer);
   }, [loaded, hasCompleted, isUnlocked, startAutoScroll]);
 
-  // Auto-scroll on a single scroll:
-  // When user performs a single scroll down anywhere on the hero, smoothly auto-scroll all the way to completion!
+  // Single-scroll trigger:
+  // When user gives a single scroll down anywhere on the hero, smoothly auto-scroll all the way to completion!
   useEffect(() => {
     const onWheel = (e: WheelEvent) => {
+      // If user scrolls down while in the hero track
       if (e.deltaY > 5 && !hasCompleted && !isUnlocked) {
+        e.preventDefault();
         if (!isAutoScrollingRef.current) {
           startAutoScroll();
         }
@@ -254,20 +264,24 @@ export default function Hero({ onComplete, isUnlocked = false }: HeroProps) {
     const onTouchMove = (e: TouchEvent) => {
       const diff = touchStartY - e.touches[0].clientY;
       if (diff > 15 && !hasCompleted && !isUnlocked) {
+        e.preventDefault();
         if (!isAutoScrollingRef.current) {
           startAutoScroll();
         }
       }
     };
 
-    window.addEventListener("wheel", onWheel, { passive: true });
+    window.addEventListener("wheel", onWheel, { passive: false });
     window.addEventListener("touchstart", onTouchStart, { passive: true });
-    window.addEventListener("touchmove", onTouchMove, { passive: true });
+    window.addEventListener("touchmove", onTouchMove, { passive: false });
 
     return () => {
       window.removeEventListener("wheel", onWheel);
       window.removeEventListener("touchstart", onTouchStart);
       window.removeEventListener("touchmove", onTouchMove);
+      if (autoScrollRafRef.current) {
+        cancelAnimationFrame(autoScrollRafRef.current);
+      }
     };
   }, [hasCompleted, isUnlocked, startAutoScroll, stopAutoScroll]);
 
@@ -281,13 +295,6 @@ export default function Hero({ onComplete, isUnlocked = false }: HeroProps) {
       container.offsetTop + (container.offsetHeight - window.innerHeight);
     window.scrollTo({ top: targetScroll, behavior: "smooth" });
     triggerCompletion();
-
-    setTimeout(() => {
-      const nextSec = document.getElementById("mishkat-content");
-      if (nextSec) {
-        nextSec.scrollIntoView({ behavior: "smooth" });
-      }
-    }, 250);
   };
 
   // Replay the film from start
