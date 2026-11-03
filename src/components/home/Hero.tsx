@@ -1,53 +1,31 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useCallback } from "react";
+import { ChevronDown, Play, Pause, RotateCcw, FastForward } from "lucide-react";
 
 const TOTAL_FRAMES = 120;
 
-export default function Hero() {
-  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+interface HeroProps {
+  onComplete?: () => void;
+  isUnlocked?: boolean;
+}
+
+export default function Hero({ onComplete, isUnlocked = false }: HeroProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const [loaded, setLoaded] = useState(false);
+  const [scrollProgress, setScrollProgress] = useState(0);
+  const [isAutoScrolling, setIsAutoScrolling] = useState(false);
+  const [hasCompleted, setHasCompleted] = useState(isUnlocked);
+
   const framesRef = useRef<HTMLImageElement[]>([]);
   const currentFrameRef = useRef(0);
-  const requestRef = useRef<number | null>(null);
-  const lastTimeRef = useRef<number>(0);
-  const isUserScrollingRef = useRef(false);
-  const scrollTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const autoScrollRafRef = useRef<number | null>(null);
+  const isAutoScrollingRef = useRef(false);
+  const hasTriggeredCompleteRef = useRef(isUnlocked);
 
-  // Preload all 120 video frames
-  useEffect(() => {
-    let loadedCount = 0;
-    const images: HTMLImageElement[] = [];
-
-    for (let i = 1; i <= TOTAL_FRAMES; i++) {
-      const img = new window.Image();
-      const numStr = String(i).padStart(3, "0");
-      img.src = `/frames/frame_${numStr}.jpg`;
-
-      img.onload = () => {
-        loadedCount++;
-        if (loadedCount === 1) {
-          // Immediately render first frame
-          drawFrame(0);
-        }
-        if (loadedCount >= 15) {
-          setLoaded(true);
-        }
-      };
-      images.push(img);
-    }
-    framesRef.current = images;
-
-    return () => {
-      images.forEach((img) => {
-        img.onload = null;
-      });
-    };
-  }, []);
-
-  // High-performance canvas drawing with object-fit: cover math
-  const drawFrame = (frameIndex: number) => {
+  // High-performance canvas drawing with aspect ratio cover math
+  const drawFrame = useCallback((frameIndex: number) => {
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext("2d");
@@ -59,7 +37,6 @@ export default function Hero() {
     const canvasWidth = canvas.width;
     const canvasHeight = canvas.height;
 
-    // Aspect ratio calculation to cover entire screen cleanly
     const imgRatio = img.naturalWidth / img.naturalHeight;
     const canvasRatio = canvasWidth / canvasHeight;
 
@@ -81,105 +58,316 @@ export default function Hero() {
     }
 
     ctx.drawImage(img, renderX, renderY, renderW, renderH);
-  };
+  }, []);
 
-  // Handle responsive canvas sizing with device pixel ratio
+  // Preload all 120 frames of the Hospitality brand film
   useEffect(() => {
-    const updateSize = () => {
+    let loadedCount = 0;
+    const images: HTMLImageElement[] = [];
+
+    for (let i = 1; i <= TOTAL_FRAMES; i++) {
+      const img = new window.Image();
+      const numStr = String(i).padStart(3, "0");
+      img.src = `/frames/frame_${numStr}.jpg`;
+
+      img.onload = () => {
+        loadedCount++;
+        if (loadedCount === 1) {
+          drawFrame(0);
+        }
+        if (loadedCount >= 15 && !loaded) {
+          setLoaded(true);
+        }
+      };
+      images.push(img);
+    }
+    framesRef.current = images;
+
+    return () => {
+      images.forEach((img) => {
+        img.onload = null;
+      });
+    };
+  }, [drawFrame, loaded]);
+
+  // Responsive canvas resizing with DPR
+  useEffect(() => {
+    const handleResize = () => {
       const canvas = canvasRef.current;
-      const container = containerRef.current;
-      if (!canvas || !container) return;
+      if (!canvas) return;
 
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const rect = container.getBoundingClientRect();
+      const width = window.innerWidth;
+      const height = window.innerHeight;
 
-      canvas.width = rect.width * dpr;
-      canvas.height = rect.height * dpr;
+      canvas.width = width * dpr;
+      canvas.height = height * dpr;
 
       drawFrame(Math.floor(currentFrameRef.current));
     };
 
-    updateSize();
-    window.addEventListener("resize", updateSize);
-    return () => window.removeEventListener("resize", updateSize);
-  }, []);
+    handleResize();
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
+  }, [drawFrame]);
 
-  // Continuous smooth 24fps video playback loop
-  useEffect(() => {
-    const targetFps = 24;
-    const frameInterval = 1000 / targetFps;
-
-    const animateLoop = (timestamp: number) => {
-      if (!lastTimeRef.current) lastTimeRef.current = timestamp;
-      const elapsed = timestamp - lastTimeRef.current;
-
-      if (!isUserScrollingRef.current && elapsed >= frameInterval) {
-        lastTimeRef.current = timestamp - (elapsed % frameInterval);
-        currentFrameRef.current = (currentFrameRef.current + 1) % TOTAL_FRAMES;
-        drawFrame(Math.floor(currentFrameRef.current));
+  // Handle completion trigger
+  const triggerCompletion = useCallback(() => {
+    if (!hasTriggeredCompleteRef.current) {
+      hasTriggeredCompleteRef.current = true;
+      setHasCompleted(true);
+      if (onComplete) {
+        onComplete();
       }
+    }
+  }, [onComplete]);
 
-      requestRef.current = requestAnimationFrame(animateLoop);
-    };
-
-    requestRef.current = requestAnimationFrame(animateLoop);
-
-    return () => {
-      if (requestRef.current) {
-        cancelAnimationFrame(requestRef.current);
-      }
-    };
-  }, []);
-
-  // Smooth scroll scrubbing: scrubbing frames proportionally as user scrolls
+  // Scroll handler: scrubs through 120 frames strictly within the pinned track
   useEffect(() => {
     const handleScroll = () => {
-      isUserScrollingRef.current = true;
-      if (scrollTimeoutRef.current) clearTimeout(scrollTimeoutRef.current);
+      const container = containerRef.current;
+      if (!container) return;
 
-      const scrollY = window.scrollY;
-      const heroHeight = window.innerHeight;
+      const rect = container.getBoundingClientRect();
+      const totalScrollable = container.offsetHeight - window.innerHeight;
 
-      if (scrollY <= heroHeight) {
-        const progress = Math.min(1, Math.max(0, scrollY / heroHeight));
-        const targetFrame = Math.min(
-          TOTAL_FRAMES - 1,
-          Math.floor(progress * (TOTAL_FRAMES - 1))
-        );
+      if (totalScrollable <= 0) return;
+
+      // Distance scrolled into container
+      const scrolled = -rect.top;
+      const p = Math.min(1, Math.max(0, scrolled / totalScrollable));
+
+      setScrollProgress(p);
+
+      const targetFrame = Math.min(
+        TOTAL_FRAMES - 1,
+        Math.floor(p * (TOTAL_FRAMES - 1))
+      );
+
+      if (targetFrame !== currentFrameRef.current) {
         currentFrameRef.current = targetFrame;
         drawFrame(targetFrame);
       }
 
-      scrollTimeoutRef.current = setTimeout(() => {
-        isUserScrollingRef.current = false;
-      }, 250);
+      // If scroll reaches 98% or more, trigger unlock of next page
+      if (p >= 0.98) {
+        triggerCompletion();
+      }
     };
 
     window.addEventListener("scroll", handleScroll, { passive: true });
-    return () => {
-      window.removeEventListener("scroll", handleScroll);
-      if (scrollTimeoutRef.current) clearTimeout(scrollTimeoutRef.current);
-    };
+    handleScroll();
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, [drawFrame, triggerCompletion]);
+
+  // Stop auto-scroll if running
+  const stopAutoScroll = useCallback(() => {
+    if (autoScrollRafRef.current) {
+      cancelAnimationFrame(autoScrollRafRef.current);
+      autoScrollRafRef.current = null;
+    }
+    isAutoScrollingRef.current = false;
+    setIsAutoScrolling(false);
   }, []);
+
+  // Programmatic auto-scroll through the entire 120-frame sequence
+  const startAutoScroll = useCallback(() => {
+    const container = containerRef.current;
+    if (!container) return;
+
+    stopAutoScroll();
+
+    isAutoScrollingRef.current = true;
+    setIsAutoScrolling(true);
+
+    const startScroll = window.scrollY;
+    const targetScroll =
+      container.offsetTop + (container.offsetHeight - window.innerHeight);
+    const distance = targetScroll - startScroll;
+
+    // Remaining progress distance determines duration
+    const remainingFraction = Math.max(0.1, 1 - scrollProgress);
+    const duration = Math.max(2500, remainingFraction * 6200); // ~6.2s total smooth pace
+    const startTime = performance.now();
+
+    const step = (now: number) => {
+      if (!isAutoScrollingRef.current) return;
+
+      const elapsed = now - startTime;
+      const t = Math.min(1, elapsed / duration);
+      // Quad ease-in-out
+      const easeT = t < 0.5 ? 2 * t * t : -1 + (4 - 2 * t) * t;
+
+      window.scrollTo(0, startScroll + distance * easeT);
+
+      if (t < 1) {
+        autoScrollRafRef.current = requestAnimationFrame(step);
+      } else {
+        isAutoScrollingRef.current = false;
+        setIsAutoScrolling(false);
+        triggerCompletion();
+
+        // Smoothly settle just at the top of the newly unlocked next section
+        setTimeout(() => {
+          const nextSec = document.getElementById("mishkat-content");
+          if (nextSec) {
+            nextSec.scrollIntoView({ behavior: "smooth" });
+          }
+        }, 300);
+      }
+    };
+
+    autoScrollRafRef.current = requestAnimationFrame(step);
+  }, [scrollProgress, stopAutoScroll, triggerCompletion]);
+
+  // Auto-start auto-scroll upon initial load after a brief 900ms buffer
+  useEffect(() => {
+    if (!loaded || hasCompleted || isUnlocked) return;
+
+    const timer = setTimeout(() => {
+      // Only auto-scroll if user is still at the top
+      if (window.scrollY < 80 && !isAutoScrollingRef.current) {
+        startAutoScroll();
+      }
+    }, 900);
+
+    return () => clearTimeout(timer);
+  }, [loaded, hasCompleted, isUnlocked, startAutoScroll]);
+
+  // Cancel auto-scroll on manual user wheel/touch interaction
+  useEffect(() => {
+    const onUserInteraction = () => {
+      if (isAutoScrollingRef.current) {
+        stopAutoScroll();
+      }
+    };
+
+    window.addEventListener("wheel", onUserInteraction, { passive: true });
+    window.addEventListener("touchmove", onUserInteraction, { passive: true });
+
+    return () => {
+      window.removeEventListener("wheel", onUserInteraction);
+      window.removeEventListener("touchmove", onUserInteraction);
+    };
+  }, [stopAutoScroll]);
+
+  // Fast forward / Skip directly to content
+  const handleSkip = () => {
+    stopAutoScroll();
+    const container = containerRef.current;
+    if (!container) return;
+
+    const targetScroll =
+      container.offsetTop + (container.offsetHeight - window.innerHeight);
+    window.scrollTo({ top: targetScroll, behavior: "smooth" });
+    triggerCompletion();
+
+    setTimeout(() => {
+      const nextSec = document.getElementById("mishkat-content");
+      if (nextSec) {
+        nextSec.scrollIntoView({ behavior: "smooth" });
+      }
+    }, 250);
+  };
+
+  // Replay the film from start
+  const handleReplay = () => {
+    stopAutoScroll();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    setTimeout(() => {
+      startAutoScroll();
+    }, 600);
+  };
 
   return (
     <section
       ref={containerRef}
-      className="relative w-full h-screen overflow-hidden bg-black flex items-center justify-center"
-      aria-label="Cinematic Hospitality Video"
+      className="relative w-full h-[260vh] bg-black select-none"
+      aria-label="Cinematic Hospitality Film Hero"
     >
-      {/* 120-Frame Canvas Player - No Text in Front */}
-      <canvas
-        ref={canvasRef}
-        className="w-full h-full object-cover block cursor-default"
-      />
+      {/* Pinned Sticky Viewport: Remains fixed in view while scrubbing through all 120 frames */}
+      <div className="sticky top-0 w-full h-screen overflow-hidden bg-black flex items-center justify-center">
+        <canvas
+          ref={canvasRef}
+          className="w-full h-full object-cover block cursor-default"
+        />
 
-      {/* Minimal Graceful Initial Loading State */}
-      {!loaded && (
-        <div className="absolute inset-0 flex items-center justify-center bg-black z-20 transition-opacity duration-700">
-          <div className="w-8 h-8 rounded-full border-2 border-gold/30 border-t-gold animate-spin" />
+        {/* Minimal Initial Spinner */}
+        {!loaded && (
+          <div className="absolute inset-0 flex items-center justify-center bg-black z-20 transition-opacity duration-700">
+            <div className="flex flex-col items-center gap-3">
+              <div className="w-9 h-9 rounded-full border-2 border-[#C5A46D]/20 border-t-[#C5A46D] animate-spin" />
+              <span className="text-[10px] uppercase font-sans tracking-[0.25em] text-[#C5A46D]/80">
+                Loading Film
+              </span>
+            </div>
+          </div>
+        )}
+
+        {/* Minimal Luxury Scrub & Status Bar (No text blocking the video) */}
+        <div className="absolute bottom-6 left-6 right-6 z-10 flex items-center justify-between pointer-events-none">
+          {/* Progress Indicator */}
+          <div className="flex items-center gap-3 bg-black/60 backdrop-blur-md px-3.5 py-2 rounded-full border border-white/10 shadow-lg">
+            <div className="w-24 sm:w-36 h-[2px] bg-white/20 rounded-full overflow-hidden">
+              <div
+                className="h-full bg-gradient-to-r from-[#C5A46D] to-[#E2CE9A] transition-all duration-75"
+                style={{ width: `${Math.round(scrollProgress * 100)}%` }}
+              />
+            </div>
+            <span className="text-[10px] font-mono text-[#D4AF37] tracking-wider min-w-[28px]">
+              {Math.round(scrollProgress * 100)}%
+            </span>
+          </div>
+
+          {/* Action Controls */}
+          <div className="pointer-events-auto flex items-center gap-2">
+            {!hasCompleted ? (
+              <>
+                {isAutoScrolling ? (
+                  <button
+                    onClick={stopAutoScroll}
+                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-black/70 hover:bg-black/90 border border-[#C5A46D]/40 text-[10px] font-sans font-semibold tracking-widest text-[#D4AF37] uppercase backdrop-blur-md transition-all hover:scale-105 shadow-md"
+                  >
+                    <Pause className="w-2.5 h-2.5 fill-current" />
+                    <span className="hidden sm:inline">PAUSE</span>
+                  </button>
+                ) : (
+                  <button
+                    onClick={startAutoScroll}
+                    className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#C5A46D]/90 hover:bg-[#C5A46D] text-black text-[10px] font-sans font-bold tracking-widest uppercase backdrop-blur-md transition-all hover:scale-105 shadow-lg"
+                  >
+                    <Play className="w-2.5 h-2.5 fill-current" />
+                    <span>AUTO PLAY FILM</span>
+                  </button>
+                )}
+
+                <button
+                  onClick={handleSkip}
+                  className="flex items-center gap-1 px-3 py-1.5 rounded-full bg-black/50 hover:bg-black/80 border border-white/15 text-[10px] font-sans tracking-widest text-cream/70 hover:text-white uppercase backdrop-blur-md transition-all"
+                  title="Unlock and jump to content"
+                >
+                  <FastForward className="w-2.5 h-2.5" />
+                  <span className="hidden sm:inline">SKIP</span>
+                </button>
+              </>
+            ) : (
+              <div className="flex items-center gap-2">
+                <button
+                  onClick={handleReplay}
+                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-black/60 hover:bg-black/90 border border-white/20 text-[10px] font-sans tracking-widest text-cream/80 hover:text-white uppercase backdrop-blur-md transition-all hover:scale-105"
+                >
+                  <RotateCcw className="w-2.5 h-2.5" />
+                  <span>REPLAY FILM</span>
+                </button>
+                <div className="hidden sm:flex items-center gap-1 px-3 py-1.5 rounded-full bg-[#C5A46D]/20 border border-[#C5A46D]/40 text-[10px] font-sans tracking-widest text-[#D4AF37] uppercase backdrop-blur-md">
+                  <span>SCROLL DOWN</span>
+                  <ChevronDown className="w-3 h-3 animate-bounce" />
+                </div>
+              </div>
+            )}
+          </div>
         </div>
-      )}
+      </div>
     </section>
   );
 }
