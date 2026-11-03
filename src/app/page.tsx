@@ -35,11 +35,12 @@ export default function HomePage() {
         <AboutPreview />
 
         {/* 
-          Section 03: Operational Foundation (Pillars)
-          Static Kaaba & Royal Clock Tower twilight background with the 3 cards moving above it!
+          Section 03 (Pillars) AND Section 04 (ServicesPreview):
+          Both sections share the exact same static Kaaba & Royal Clock Tower twilight background!
+          The background stays static in the viewport while the 3 Pillar cards and 6 Service cards glide above it!
         */}
         <div className="relative w-full">
-          {/* Static Background Image: Pinned in viewport while scrolling through Pillars */}
+          {/* Static Background Image: Pinned in viewport while scrolling through Pillars & Services */}
           <div className="sticky top-0 w-full h-screen overflow-hidden pointer-events-none -z-10">
             <Image
               src="/images/makkah-twilight-kaaba.jpg"
@@ -50,20 +51,20 @@ export default function HomePage() {
               sizes="100vw"
               className="object-cover object-center"
             />
-            {/* Cinematic dark atmospheric scrim for pristine card contrast */}
-            <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/45 to-black/60" />
-            <div className="absolute inset-0 bg-black/20" />
+            {/* Cinematic dark atmospheric scrim for pristine card & text contrast */}
+            <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/50 to-black/65" />
+            <div className="absolute inset-0 bg-black/25" />
           </div>
 
-          {/* Scrolling Content: The 3 Cards move smoothly ABOVE the static background */}
+          {/* Scrolling Content: The 3 Pillar Cards and 6 Service Cards move smoothly ABOVE the static background */}
           <div className="relative -mt-[100vh] z-10">
             <Pillars />
+            <ServicesPreview />
           </div>
         </div>
 
-        {/* Subsequent Sections (Services, Why Mishkat, Timeline, etc.) */}
+        {/* Subsequent Sections (Why Mishkat, Timeline, etc.) */}
         <div className="relative z-10 bg-[#FAF6F0]">
-          <ServicesPreview />
           <WhyMishkat />
           <PartnershipTimeline />
           <BrandPromise />
