@@ -15,7 +15,6 @@ export default function Hero({ onComplete, isUnlocked = false }: HeroProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const [loaded, setLoaded] = useState(false);
   const [scrollProgress, setScrollProgress] = useState(0);
-  const [exitProgress, setExitProgress] = useState(0);
   const [isAutoScrolling, setIsAutoScrolling] = useState(false);
   const [hasCompleted, setHasCompleted] = useState(isUnlocked);
 
@@ -141,10 +140,6 @@ export default function Hero({ onComplete, isUnlocked = false }: HeroProps) {
 
       setScrollProgress(p);
 
-      // Exit progress: as scroll glides past the film end into Section 02
-      const exitP = Math.min(1, Math.max(0, (scrolled - totalScrollable) / window.innerHeight));
-      setExitProgress(exitP);
-
       const targetFrame = Math.min(
         TOTAL_FRAMES - 1,
         Math.floor(p * (TOTAL_FRAMES - 1))
@@ -198,8 +193,8 @@ export default function Hero({ onComplete, isUnlocked = false }: HeroProps) {
       return;
     }
 
-    // Pacing: film scrubs gracefully, then smoothly glides through into Section 02 (~4.6s total)
-    const duration = 4600;
+    // Pacing: film scrubs gracefully, then smoothly glides Section 02 up over the video (~4.2s total)
+    const duration = 4200;
     const startTime = performance.now();
 
     const filmEndScroll =
@@ -209,7 +204,7 @@ export default function Hero({ onComplete, isUnlocked = false }: HeroProps) {
     const lenis = typeof window !== "undefined" ? (window as any).__lenis : null;
     if (lenis && typeof lenis.scrollTo === "function") {
       lenis.scrollTo(targetScroll, {
-        duration: 4.6,
+        duration: 4.2,
         easing: (t: number) => (1 - Math.cos(t * Math.PI)) / 2,
         onComplete: () => {
           isAutoScrollingRef.current = false;
@@ -243,20 +238,13 @@ export default function Hero({ onComplete, isUnlocked = false }: HeroProps) {
         drawFrame(frameIndex);
       }
 
-      // Calculate exit progress as scroll glides past the film into Section 02
-      const exitP = Math.min(
-        1,
-        Math.max(0, (currentY - filmEndScroll) / window.innerHeight)
-      );
-      setExitProgress(exitP);
-
       // If Lenis is not driving the scroll, smoothly update window scroll
       if (!lenis) {
         window.scrollTo(0, currentY);
       }
 
-      // Unlock Section 02 as the film completes so Section 02 glides up into place
-      if (filmProgress >= 0.88 || t >= 0.65) {
+      // Unlock Section 02 as the film completes
+      if (filmProgress >= 0.95 || t >= 0.75) {
         triggerCompletion();
       }
 
@@ -388,30 +376,14 @@ export default function Hero({ onComplete, isUnlocked = false }: HeroProps) {
   return (
     <section
       ref={containerRef}
-      className="relative w-full h-[260vh] bg-black select-none"
+      className="relative w-full h-[220vh] bg-black select-none z-0"
       aria-label="Cinematic Hospitality Film Hero"
     >
       {/* Pinned Sticky Viewport: Remains fixed in view while scrubbing through all 120 frames */}
       <div className="sticky top-0 w-full h-screen overflow-hidden bg-black flex items-center justify-center">
         <canvas
           ref={canvasRef}
-          className="w-full h-full object-cover block cursor-default transition-all duration-200 ease-out"
-          style={{
-            transform:
-              exitProgress > 0
-                ? `scale(${1 - exitProgress * 0.05}) translateY(${-exitProgress * 24}px)`
-                : "none",
-            filter:
-              exitProgress > 0
-                ? `brightness(${1 - exitProgress * 0.35})`
-                : "none",
-          }}
-        />
-
-        {/* Soft atmospheric gradient wash that glides seamlessly into Section 02 (#FAF6F0) */}
-        <div
-          className="absolute inset-x-0 bottom-0 h-56 bg-gradient-to-t from-[#FAF6F0] via-[#FAF6F0]/40 to-transparent pointer-events-none transition-opacity duration-500"
-          style={{ opacity: exitProgress > 0.04 ? exitProgress : 0 }}
+          className="w-full h-full object-cover block cursor-default"
         />
 
         {/* Minimal Initial Spinner */}
@@ -426,10 +398,10 @@ export default function Hero({ onComplete, isUnlocked = false }: HeroProps) {
           </div>
         )}
 
-        {/* Minimal Luxury Scrub & Status Bar (Fades out smoothly during the 2nd page glide) */}
+        {/* Minimal Luxury Scrub & Status Bar (Fades out cleanly as Section 02 glides up) */}
         <div
-          className={`absolute bottom-6 left-6 right-6 z-10 flex items-center justify-between pointer-events-none transition-opacity duration-700 ${
-            scrollProgress > 0.82 || hasCompleted ? "opacity-0 pointer-events-none" : "opacity-100"
+          className={`absolute bottom-6 left-6 right-6 z-10 flex items-center justify-between pointer-events-none transition-opacity duration-500 ${
+            scrollProgress >= 0.95 || hasCompleted ? "opacity-0 pointer-events-none" : "opacity-100"
           }`}
         >
           {/* Progress Indicator */}

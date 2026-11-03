@@ -27,16 +27,13 @@ export default function HomePage() {
       <Hero onComplete={handleComplete} isUnlocked={unlocked} />
 
       {/* 
-        Next Page / Content:
-        Glides smoothly upward into view with luxury physical easing as the video finishes!
+        Section 02 and Subsequent Content:
+        Elevated on z-10 with a luxury shadow, seamlessly sliding up over
+        the pinned video in a continuous architectural curtain glide!
       */}
       <div
         id="mishkat-content"
-        className={`relative z-20 will-change-transform transition-all duration-1000 ease-[cubic-bezier(0.16,1,0.3,1)] ${
-          unlocked
-            ? "opacity-100 translate-y-0 shadow-[0_-30px_90px_rgba(0,0,0,0.35)] pointer-events-auto"
-            : "opacity-0 translate-y-28 pointer-events-none"
-        }`}
+        className="relative z-10 bg-[#FAF6F0] shadow-[0_-20px_60px_rgba(0,0,0,0.5)]"
       >
         <AboutPreview />
         <Pillars />
