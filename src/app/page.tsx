@@ -2,7 +2,6 @@ import Hero from "@/components/home/Hero";
 import AboutPreview from "@/components/home/AboutPreview";
 import Pillars from "@/components/home/Pillars";
 import ServicesPreview from "@/components/home/ServicesPreview";
-import GroupPreview from "@/components/home/GroupPreview";
 import WhyMishkat from "@/components/home/WhyMishkat";
 import PartnershipTimeline from "@/components/home/PartnershipTimeline";
 import BrandPromise from "@/components/home/BrandPromise";
@@ -16,7 +15,6 @@ export default function HomePage() {
       <AboutPreview />
       <Pillars />
       <ServicesPreview />
-      <GroupPreview />
       <WhyMishkat />
       <PartnershipTimeline />
       <BrandPromise />
