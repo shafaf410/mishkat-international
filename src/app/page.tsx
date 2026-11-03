@@ -81,9 +81,10 @@ export default function HomePage() {
           Section 05 (Why Mishkat) AND Section 06 (Partnership Timeline):
           Both sections share the exact same static Madinah Masjid an-Nabawi Umbrellas sunset background!
           The background stays static in the viewport while the Ground Leadership cards and Partnership Timeline glide above it!
+          Includes a deep black overlay so all leadership statements, authority metrics, and workflow stages are 100% legible.
         */}
         <div className="relative w-full">
-          {/* Static Background Image: 100% pure, natural, and vibrant with NO black overlays */}
+          {/* Static Background Image with black overlay */}
           <div className="sticky top-0 w-full h-screen overflow-hidden pointer-events-none -z-10">
             <Image
               src="/images/madinah-nabawi-umbrellas.jpg"
@@ -94,6 +95,8 @@ export default function HomePage() {
               sizes="100vw"
               className="object-cover object-center"
             />
+            {/* Black overlay for maximum contrast and high-end editorial legibility */}
+            <div className="absolute inset-0 bg-black/75 pointer-events-none" />
           </div>
 
           {/* Scrolling Content: WhyMishkat and PartnershipTimeline move smoothly ABOVE the static background */}
