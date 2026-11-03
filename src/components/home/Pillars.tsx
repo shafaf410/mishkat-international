@@ -13,7 +13,7 @@ export default function Pillars() {
   return (
     <section
       ref={containerRef}
-      className="relative w-full py-20 sm:py-28 lg:py-36 bg-transparent"
+      className="relative w-full min-h-screen py-24 sm:py-32 lg:py-40 flex items-center justify-center bg-transparent"
       id="pillars-section"
     >
       <div className="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
