@@ -40,30 +40,6 @@ export default function WhyMishkat() {
               A dedicated Saudi ground management structure built from over a decade and a half of verified frontline leadership serving international travel agencies.
             </p>
           </ScrollReveal>
-
-          {/* Quick Authority Badges Strip */}
-          <ScrollReveal delay={0.32}>
-            <div className="mt-10 grid grid-cols-2 md:grid-cols-4 gap-3 max-w-4xl mx-auto">
-              {[
-                { label: "FOUNDED IN MAKKAH", value: "EST. 2011" },
-                { label: "PEAK HAJJ & RAMADAN", value: "15+ YEARS" },
-                { label: "DIRECT TRANSPORT FLEET", value: "100% OWNED" },
-                { label: "DISPATCH COMMAND", value: "24/7 SUPPORT" },
-              ].map((stat, idx) => (
-                <div
-                  key={idx}
-                  className="px-4 py-3 rounded-xl bg-white/95 backdrop-blur-md border border-[#C5A46D]/40 text-center shadow-lg hover:shadow-xl transition-all"
-                >
-                  <span className="block font-serif text-lg sm:text-xl text-[#172D50] font-semibold tracking-wide">
-                    {stat.value}
-                  </span>
-                  <span className="block text-[9px] sm:text-[10px] font-sans tracking-[0.18em] uppercase text-[#A8874E] font-medium mt-0.5">
-                    {stat.label}
-                  </span>
-                </div>
-              ))}
-            </div>
-          </ScrollReveal>
         </div>
 
         {/* Executive B2B Trust Callout & Partnership Action */}
