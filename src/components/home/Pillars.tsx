@@ -32,7 +32,7 @@ export default function Pillars() {
               delay: 0.1,
               ease: [0.16, 1, 0.3, 1],
             }}
-            className="group flex flex-col justify-between rounded-[26px] sm:rounded-[30px] bg-white border border-[#E8DFC8] shadow-lg hover:shadow-2xl p-5 sm:p-6 lg:p-7 transition-all duration-500 hover:-translate-y-2"
+            className="group flex flex-col justify-between rounded-[26px] sm:rounded-[30px] bg-gradient-to-b from-[#FAF4EB] via-[#F4E9D8] to-[#EFE2CE] border border-[#D5BE97] shadow-xl hover:shadow-2xl p-5 sm:p-6 lg:p-7 transition-all duration-500 hover:-translate-y-2"
           >
             <div>
               {/* Arched Top Image (Razor-Sharp HD Architectural Photography of Masjid an-Nabawi) */}
@@ -48,18 +48,18 @@ export default function Pillars() {
               </div>
 
               {/* Number & Divider */}
-              <div className="flex items-center gap-2 text-xs font-sans font-bold text-[#A8874E] tracking-wider mb-2">
+              <div className="flex items-center gap-2 text-xs font-sans font-bold text-[#9E7734] tracking-wider mb-2">
                 <span>01</span>
                 <span className="w-7 h-[1.5px] bg-[#B59155] inline-block" />
               </div>
 
               {/* Title */}
-              <h3 className="font-serif text-xl sm:text-2xl text-[#172D50] font-normal leading-snug mb-2.5 group-hover:text-[#A8874E] transition-colors">
+              <h3 className="font-serif text-xl sm:text-2xl text-[#172D50] font-normal leading-snug mb-2.5 group-hover:text-[#9E7734] transition-colors">
                 Pre-Purchased<br /> Hotel Inventory
               </h3>
 
               {/* Description */}
-              <p className="text-xs sm:text-sm text-[#555555] font-light leading-relaxed line-clamp-3 mb-6">
+              <p className="text-xs sm:text-sm text-[#4D4233] font-light leading-relaxed line-clamp-3 mb-6">
                 Pre-secured room blocks in Makkah and Madinah across Haram-adjacent, mid-tier and value categories.
               </p>
             </div>
@@ -68,7 +68,7 @@ export default function Pillars() {
             <div className="pt-1 flex justify-start">
               <Link
                 href="/services/hotel-bookings"
-                className="w-10 h-10 sm:w-11 sm:h-11 rounded-full border border-[#C5A46D]/60 flex items-center justify-center text-[#172D50] group-hover:bg-[#C5A46D] group-hover:text-white group-hover:border-[#C5A46D] transition-all duration-300"
+                className="w-10 h-10 sm:w-11 sm:h-11 rounded-full border border-[#B59155] flex items-center justify-center text-[#172D50] group-hover:bg-[#B59155] group-hover:text-white group-hover:border-[#B59155] transition-all duration-300"
                 aria-label="Explore Pre-Purchased Hotel Inventory"
               >
                 <ArrowRight className="w-4 h-4 stroke-[1.75] transition-transform duration-300 group-hover:translate-x-0.5" />
@@ -85,7 +85,7 @@ export default function Pillars() {
               delay: 0.22,
               ease: [0.16, 1, 0.3, 1],
             }}
-            className="group flex flex-col justify-between rounded-[26px] sm:rounded-[30px] bg-[#122744] border border-[#C5A46D]/60 shadow-2xl p-5 sm:p-6 lg:p-7 text-white hover:shadow-2xl transition-all duration-500 hover:-translate-y-4"
+            className="group flex flex-col justify-between rounded-[26px] sm:rounded-[30px] bg-gradient-to-b from-[#11233B] via-[#0D1B2E] to-[#102035] border-2 border-[#D1933B]/80 shadow-2xl p-5 sm:p-6 lg:p-7 text-white hover:shadow-2xl transition-all duration-500 hover:-translate-y-4"
           >
             <div>
               {/* Arched Top Image (Razor-Sharp HD Commercial Transport Coach Photography) */}
@@ -101,18 +101,18 @@ export default function Pillars() {
               </div>
 
               {/* Number & Divider */}
-              <div className="flex items-center gap-2 text-xs font-sans font-bold text-[#C5A46D] tracking-wider mb-2">
+              <div className="flex items-center gap-2 text-xs font-sans font-bold text-[#E0BC68] tracking-wider mb-2">
                 <span>02</span>
-                <span className="w-7 h-[1.5px] bg-[#C5A46D] inline-block" />
+                <span className="w-7 h-[1.5px] bg-[#D1933B] inline-block" />
               </div>
 
               {/* Title */}
-              <h3 className="font-serif text-xl sm:text-2xl text-white font-normal leading-snug mb-2.5 group-hover:text-[#C5A46D] transition-colors">
+              <h3 className="font-serif text-xl sm:text-2xl text-white font-normal leading-snug mb-2.5 group-hover:text-[#E0BC68] transition-colors">
                 Owned & Operated<br /> Transport Fleet
               </h3>
 
               {/* Description */}
-              <p className="text-xs sm:text-sm text-cream/80 font-light leading-relaxed line-clamp-3 mb-6">
+              <p className="text-xs sm:text-sm text-[#F4E9D8]/85 font-light leading-relaxed line-clamp-3 mb-6">
                 Through our group transport company Basma al Mustaqbal, we coordinate airport transfers and Ziyarat coaches.
               </p>
             </div>
@@ -121,7 +121,7 @@ export default function Pillars() {
             <div className="pt-1 flex justify-start">
               <Link
                 href="/services/transportation"
-                className="w-10 h-10 sm:w-11 sm:h-11 rounded-full border border-[#C5A46D]/70 flex items-center justify-center text-[#C5A46D] group-hover:bg-[#C5A46D] group-hover:text-[#122744] transition-all duration-300"
+                className="w-10 h-10 sm:w-11 sm:h-11 rounded-full border border-[#D1933B]/70 flex items-center justify-center text-[#E0BC68] group-hover:bg-[#D1933B] group-hover:text-[#0D1B2E] transition-all duration-300"
                 aria-label="Explore Ground Transportation Fleet"
               >
                 <ArrowRight className="w-4 h-4 stroke-[1.75] transition-transform duration-300 group-hover:translate-x-0.5" />
@@ -138,7 +138,7 @@ export default function Pillars() {
               delay: 0.35,
               ease: [0.16, 1, 0.3, 1],
             }}
-            className="group flex flex-col justify-between rounded-[26px] sm:rounded-[30px] bg-white border border-[#E8DFC8] shadow-lg hover:shadow-2xl p-5 sm:p-6 lg:p-7 transition-all duration-500 hover:-translate-y-2"
+            className="group flex flex-col justify-between rounded-[26px] sm:rounded-[30px] bg-gradient-to-b from-[#FAF4EB] via-[#F4E9D8] to-[#EFE2CE] border border-[#D5BE97] shadow-xl hover:shadow-2xl p-5 sm:p-6 lg:p-7 transition-all duration-500 hover:-translate-y-2"
           >
             <div>
               {/* Arched Top Image (Razor-Sharp HD Saudi Operations Command Center Photography) */}
@@ -154,18 +154,18 @@ export default function Pillars() {
               </div>
 
               {/* Number & Divider */}
-              <div className="flex items-center gap-2 text-xs font-sans font-bold text-[#A8874E] tracking-wider mb-2">
+              <div className="flex items-center gap-2 text-xs font-sans font-bold text-[#9E7734] tracking-wider mb-2">
                 <span>03</span>
                 <span className="w-7 h-[1.5px] bg-[#B59155] inline-block" />
               </div>
 
               {/* Title */}
-              <h3 className="font-serif text-xl sm:text-2xl text-[#172D50] font-normal leading-snug mb-2.5 group-hover:text-[#A8874E] transition-colors">
+              <h3 className="font-serif text-xl sm:text-2xl text-[#172D50] font-normal leading-snug mb-2.5 group-hover:text-[#9E7734] transition-colors">
                 24/7 On-Ground<br /> Support
               </h3>
 
               {/* Description */}
-              <p className="text-xs sm:text-sm text-[#555555] font-light leading-relaxed line-clamp-3 mb-6">
+              <p className="text-xs sm:text-sm text-[#4D4233] font-light leading-relaxed line-clamp-3 mb-6">
                 A multilingual ground team in Saudi Arabia supported by NOMO Travel Solutions, coordinating bookings around the clock.
               </p>
             </div>
@@ -174,7 +174,7 @@ export default function Pillars() {
             <div className="pt-1 flex justify-start">
               <Link
                 href="/about"
-                className="w-10 h-10 sm:w-11 sm:h-11 rounded-full border border-[#C5A46D]/60 flex items-center justify-center text-[#172D50] group-hover:bg-[#C5A46D] group-hover:text-white group-hover:border-[#C5A46D] transition-all duration-300"
+                className="w-10 h-10 sm:w-11 sm:h-11 rounded-full border border-[#B59155] flex items-center justify-center text-[#172D50] group-hover:bg-[#B59155] group-hover:text-white group-hover:border-[#B59155] transition-all duration-300"
                 aria-label="Learn about On-Ground Support"
               >
                 <ArrowRight className="w-4 h-4 stroke-[1.75] transition-transform duration-300 group-hover:translate-x-0.5" />
