@@ -3,6 +3,7 @@ import { Cormorant_Garamond, Inter } from "next/font/google";
 import "./globals.css";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
+import FloatingWhatsApp from "@/components/ui/FloatingWhatsApp";
 import SmoothScroll from "@/components/animations/SmoothScroll";
 import { SITE_CONFIG } from "@/lib/constants";
 
@@ -78,6 +79,7 @@ export default function RootLayout({
           <Navbar />
           <main className="flex-1 w-full">{children}</main>
           <Footer />
+          <FloatingWhatsApp />
         </SmoothScroll>
       </body>
     </html>
