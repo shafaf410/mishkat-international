@@ -130,13 +130,13 @@ export default function Hero({ onComplete, isUnlocked = false }: HeroProps) {
       if (!container) return;
 
       const rect = container.getBoundingClientRect();
-      const totalScrollable = container.offsetHeight - window.innerHeight;
+      const scrubDistance = window.innerHeight * 1.2;
 
-      if (totalScrollable <= 0) return;
+      if (scrubDistance <= 0) return;
 
       // Distance scrolled into container
       const scrolled = -rect.top;
-      const p = Math.min(1, Math.max(0, scrolled / totalScrollable));
+      const p = Math.min(1, Math.max(0, scrolled / scrubDistance));
 
       setScrollProgress(p);
 
@@ -183,9 +183,8 @@ export default function Hero({ onComplete, isUnlocked = false }: HeroProps) {
 
     const startScroll = window.scrollY;
     // Glides through the film and stops exactly at the final brand logo frame
-    const filmEndScroll =
-      container.offsetTop + (container.offsetHeight - window.innerHeight);
-    const targetScroll = filmEndScroll;
+    const scrubDistance = window.innerHeight * 1.2;
+    const targetScroll = container.offsetTop + scrubDistance;
     const distance = targetScroll - startScroll;
 
     if (distance <= 5) {
@@ -230,7 +229,7 @@ export default function Hero({ onComplete, isUnlocked = false }: HeroProps) {
       // Calculate frame index based on film track travel (0 to 1 across distance)
       const filmProgress = Math.min(
         1,
-        Math.max(0, (currentY - container.offsetTop) / ((container.offsetHeight - window.innerHeight) || 1))
+        Math.max(0, (currentY - container.offsetTop) / (scrubDistance || 1))
       );
       const frameIndex = Math.min(
         TOTAL_FRAMES - 1,
@@ -358,7 +357,8 @@ export default function Hero({ onComplete, isUnlocked = false }: HeroProps) {
     const container = containerRef.current;
     if (!container) return;
 
-    const targetScroll = container.offsetTop + container.offsetHeight;
+    const scrubDistance = window.innerHeight * 1.2;
+    const targetScroll = container.offsetTop + scrubDistance + window.innerHeight;
     const lenis = typeof window !== "undefined" ? (window as any).__lenis : null;
     if (lenis && typeof lenis.scrollTo === "function") {
       lenis.scrollTo(targetScroll, { duration: 1.2 });
@@ -383,7 +383,7 @@ export default function Hero({ onComplete, isUnlocked = false }: HeroProps) {
   return (
     <section
       ref={containerRef}
-      className="relative w-full h-[220vh] bg-black select-none z-0"
+      className="relative w-full h-[320vh] bg-black select-none z-0"
       aria-label="Cinematic Hospitality Film Hero"
     >
       {/* Pinned Sticky Viewport: Remains fixed in view while scrubbing through all 120 frames */}
