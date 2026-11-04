@@ -45,7 +45,7 @@ export default function HomePage() {
 
         {/* 
           Section 03 (Pillars) AND Section 04 (ServicesPreview):
-          Both sections share the exact same static Kaaba & Royal Clock Tower twilight background!
+          Both sections share the exact same static Kaaba under marble arch night background!
           The background stays static in the viewport while the 3 Pillar cards and 6 Service cards glide above it!
           A cinematic black overlay animatedly fades in as the user scrolls into Section 04 (ServicesPreview).
         */}
@@ -53,8 +53,8 @@ export default function HomePage() {
           {/* Static Background Image with scroll-animated black overlay */}
           <div className="sticky top-0 w-full h-screen overflow-hidden pointer-events-none -z-10">
             <Image
-              src="/images/makkah-twilight-kaaba.jpg"
-              alt="Makkah Holy Kaaba and Royal Clock Tower at Twilight"
+              src="/images/makkah-kaaba-arch-night.jpg"
+              alt="Makkah Holy Kaaba and Minarets Framed by Marble Arch at Night"
               fill
               priority
               unoptimized
@@ -79,7 +79,7 @@ export default function HomePage() {
 
         {/* 
           Section 05 (Why Mishkat) AND Section 06 (Partnership Timeline):
-          Both sections share the exact same static Madinah Masjid an-Nabawi Umbrellas sunset background!
+          Both sections share the static Madinah Masjid an-Nabawi Umbrellas & Green Dome background!
           The background stays static in the viewport while the Ground Leadership cards and Partnership Timeline glide above it!
           Includes a deep black overlay so all leadership statements, authority metrics, and workflow stages are 100% legible.
         */}
@@ -87,8 +87,8 @@ export default function HomePage() {
           {/* Static Background Image with black overlay */}
           <div className="sticky top-0 w-full h-screen overflow-hidden pointer-events-none -z-10">
             <Image
-              src="/images/madinah-nabawi-umbrellas.jpg"
-              alt="Madinah Masjid an-Nabawi Giant Architectural Umbrellas at Sunset"
+              src="/images/madinah-nabawi-greendome.jpg"
+              alt="Madinah Masjid an-Nabawi Umbrellas with Green Dome and Minarets"
               fill
               priority
               unoptimized
