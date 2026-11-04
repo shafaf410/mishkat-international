@@ -115,21 +115,35 @@ export default function AboutPage() {
           </div>
         </div>
 
-        {/* Company Introduction with Rectangular Clipping Mask Image */}
-        <section className="py-20 sm:py-32 max-w-content mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
-            {/* Left: Heading line-by-line & staggered narrative */}
-            <div className="lg:col-span-6 space-y-6">
+        {/* Full-Page Company Introduction with Full-Bleed Clock Tower Panorama */}
+        <section className="relative w-full min-h-[680px] lg:min-h-[780px] flex items-center overflow-hidden bg-[#FAF6F0] py-20 sm:py-28 lg:py-32">
+          {/* Complete Full-Page Background: High-Resolution Panoramic Makkah Clock Tower */}
+          <div className="absolute inset-0 z-0">
+            <Image
+              src="/images/makkah-clock-tower.jpg"
+              alt="Holy Makkah Clock Tower and Minarets in Morning Light"
+              fill
+              priority
+              sizes="100vw"
+              className="object-cover object-[85%_top] sm:object-[82%_top] lg:object-[86%_top] xl:object-right-top"
+            />
+            {/* Atmospheric gradient wash: ensures text is 100% visible and high-contrast on left/center */}
+            <div className="absolute inset-0 bg-gradient-to-r from-[#FAF6F0] via-[#FAF6F0]/95 via-45% md:via-55% lg:via-60% to-[#FAF6F0]/20 lg:to-transparent" />
+          </div>
+
+          {/* Foreground Editorial Content positioned over the open sky */}
+          <div className="relative z-10 max-w-content mx-auto px-4 sm:px-6 lg:px-8 w-full">
+            <div className="max-w-2xl lg:max-w-3xl space-y-6">
               <ScrollReveal>
-                <div className="flex items-center gap-3 text-[11px] font-sans font-semibold tracking-widest uppercase text-gold-dark mb-2">
-                  <span className="w-6 h-[1px] bg-gold-dark" />
+                <div className="flex items-center gap-3 text-[11px] font-sans font-semibold tracking-widest uppercase text-[#A8874E] mb-2">
+                  <span className="w-8 sm:w-10 h-[2px] bg-[#B59155] inline-block" />
                   <span>The Company Identity</span>
                 </div>
               </ScrollReveal>
 
-              <h2 className="font-serif text-3xl sm:text-4xl md:text-5xl font-normal leading-[1.12]">
+              <h2 className="font-serif text-3xl sm:text-5xl lg:text-6xl font-normal leading-[1.08] tracking-tight">
                 <span className="block text-[#172D50]">A Legacy of Trust.</span>
-                <span className="block italic text-[#B59155] font-light">
+                <span className="block italic text-[#B59155] font-light mt-1">
                   A Commitment to Every Journey.
                 </span>
               </h2>
@@ -137,7 +151,7 @@ export default function AboutPage() {
               <GoldDivider delay={0.2} />
 
               <ScrollReveal delay={0.25}>
-                <div className="space-y-4 text-charcoal/85 text-base sm:text-lg leading-relaxed font-light">
+                <div className="space-y-4 text-[#292929]/90 text-base sm:text-lg leading-relaxed font-light">
                   <p>
                     Headquartered in Makkah al-Mukarramah since 2011, Mishkat International operates as a premier Destination Management Company (DMC) serving travel agencies and tour operators across the United Kingdom, Europe, North America, Southeast Asia, South Asia, and the Middle East.
                   </p>
@@ -148,24 +162,13 @@ export default function AboutPage() {
               </ScrollReveal>
 
               <ScrollReveal delay={0.35}>
-                <div className="p-5 bg-white border-l-2 border-gold text-sm text-navy shadow-sm mt-4">
-                  <strong className="block text-xs uppercase tracking-widest text-gold-dark mb-1 font-medium">
+                <div className="p-5 bg-white/90 backdrop-blur-md border-l-4 border-[#B59155] text-sm text-[#172D50] shadow-lg mt-6 rounded-r-xl max-w-xl">
+                  <strong className="block text-xs uppercase tracking-widest text-[#A8874E] mb-1 font-semibold">
                     The Mishkat Principle
                   </strong>
                   &ldquo;We don&apos;t sell to pilgrims directly. We exist to make your agency look great.&rdquo;
                 </div>
               </ScrollReveal>
-            </div>
-
-            {/* Right: Rectangular clipping mask reveal image */}
-            <div className="lg:col-span-6">
-              <ClipRevealImage
-                src="/images/makkah-clock-tower.jpg"
-                alt="Holy Makkah Clock Tower and Minarets"
-                aspectRatio="aspect-[4/3]"
-                direction="bottom-to-top"
-                className="shadow-2xl border border-navy/10"
-              />
             </div>
           </div>
         </section>
