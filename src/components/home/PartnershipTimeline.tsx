@@ -28,7 +28,6 @@ export default function PartnershipTimeline() {
         <SectionHeading
           label="Seamless Workflow"
           title="A SIMPLE PROCESS. A RELIABLE PARTNERSHIP."
-          subtitle="Four clear milestones from initial group briefing to arrival and smooth departure."
           theme="dark"
           align="center"
         />
