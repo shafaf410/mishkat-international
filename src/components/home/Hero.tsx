@@ -25,18 +25,34 @@ export default function Hero({ onComplete, isUnlocked = false }: HeroProps) {
   const hasTriggeredCompleteRef = useRef(isUnlocked);
   const hasTriggeredFirstScrollRef = useRef(false);
 
-  // High-performance canvas drawing with aspect ratio cover math
+  // High-performance canvas drawing with aspect ratio cover math & fallback
   const drawFrame = useCallback((frameIndex: number) => {
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
-    const img = framesRef.current[frameIndex];
+    let img = framesRef.current[frameIndex];
+    if (!img || !img.complete || img.naturalWidth === 0) {
+      // Gracefully fall back to nearest loaded frame so canvas never stays blank
+      for (let offset = 1; offset < TOTAL_FRAMES; offset++) {
+        const prev = framesRef.current[frameIndex - offset];
+        if (prev && prev.complete && prev.naturalWidth > 0) {
+          img = prev;
+          break;
+        }
+        const next = framesRef.current[frameIndex + offset];
+        if (next && next.complete && next.naturalWidth > 0) {
+          img = next;
+          break;
+        }
+      }
+    }
     if (!img || !img.complete || img.naturalWidth === 0) return;
 
     const canvasWidth = canvas.width;
     const canvasHeight = canvas.height;
+    if (canvasWidth === 0 || canvasHeight === 0) return;
 
     const imgRatio = img.naturalWidth / img.naturalHeight;
     const canvasRatio = canvasWidth / canvasHeight;
@@ -61,8 +77,9 @@ export default function Hero({ onComplete, isUnlocked = false }: HeroProps) {
     ctx.drawImage(img, renderX, renderY, renderW, renderH);
   }, []);
 
-  // Preload all 120 frames of the Hospitality brand film
+  // Preload all 120 frames of the Hospitality brand film with instant draw on load
   useEffect(() => {
+    let isMounted = true;
     let loadedCount = 0;
     const images: HTMLImageElement[] = [];
 
@@ -72,24 +89,50 @@ export default function Hero({ onComplete, isUnlocked = false }: HeroProps) {
       img.src = `/frames/frame_${numStr}.jpg`;
 
       img.onload = () => {
+        if (!isMounted) return;
         loadedCount++;
-        if (loadedCount === 1) {
-          drawFrame(0);
+
+        // If this is frame 1 (or current active frame), paint immediately!
+        if (i === 1 || i - 1 === Math.floor(currentFrameRef.current)) {
+          drawFrame(Math.floor(currentFrameRef.current));
         }
-        if (loadedCount >= 10 && !loaded) {
+
+        // Also if frame 0 is already complete and hasn't been drawn, paint it
+        if (images[0]?.complete && images[0]?.naturalWidth > 0) {
+          drawFrame(Math.floor(currentFrameRef.current));
+        }
+
+        if (loadedCount >= 3) {
           setLoaded(true);
         }
       };
+
+      img.onerror = () => {
+        if (!isMounted) return;
+        loadedCount++;
+        if (loadedCount >= 3) {
+          setLoaded(true);
+        }
+      };
+
       images.push(img);
     }
     framesRef.current = images;
 
+    // Check if frame 0 was already cached in browser memory
+    if (images[0]?.complete && images[0]?.naturalWidth > 0) {
+      drawFrame(0);
+      setLoaded(true);
+    }
+
     return () => {
+      isMounted = false;
       images.forEach((img) => {
         img.onload = null;
+        img.onerror = null;
       });
     };
-  }, [drawFrame, loaded]);
+  }, [drawFrame]);
 
   // Responsive canvas resizing with DPR
   useEffect(() => {
@@ -101,8 +144,10 @@ export default function Hero({ onComplete, isUnlocked = false }: HeroProps) {
       const width = window.innerWidth;
       const height = window.innerHeight;
 
-      canvas.width = width * dpr;
-      canvas.height = height * dpr;
+      if (width === 0 || height === 0) return;
+
+      canvas.width = Math.round(width * dpr);
+      canvas.height = Math.round(height * dpr);
 
       drawFrame(Math.floor(currentFrameRef.current));
     };
@@ -388,9 +433,17 @@ export default function Hero({ onComplete, isUnlocked = false }: HeroProps) {
     >
       {/* Pinned Sticky Viewport: Remains fixed in view while scrubbing through all 120 frames */}
       <div className="sticky top-0 w-full h-screen overflow-hidden bg-black flex items-center justify-center">
+        {/* Instant Native Poster: Renders frame 001 immediately so screen is NEVER blank */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/frames/frame_001.jpg"
+          alt="Mishkat Hospitality Brand Film"
+          className="absolute inset-0 w-full h-full object-cover pointer-events-none"
+        />
+
         <canvas
           ref={canvasRef}
-          className="w-full h-full object-cover block cursor-default"
+          className="relative w-full h-full object-cover block cursor-default z-[1]"
         />
 
         {/* Minimal Initial Spinner */}
