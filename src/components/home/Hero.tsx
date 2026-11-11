@@ -214,6 +214,11 @@ export default function Hero({ onComplete, isUnlocked = false }: HeroProps) {
     }
     isAutoScrollingRef.current = false;
     setIsAutoScrolling(false);
+
+    const lenis = typeof window !== "undefined" ? (window as any).__lenis : null;
+    if (lenis && typeof lenis.start === "function") {
+      lenis.start();
+    }
   }, []);
 
   // Programmatic smooth single-scroll glide through the entire 120-frame sequence
@@ -225,6 +230,12 @@ export default function Hero({ onComplete, isUnlocked = false }: HeroProps) {
     isAutoScrollingRef.current = true;
     setIsAutoScrolling(true);
     hasTriggeredFirstScrollRef.current = true;
+
+    // Temporarily pause Lenis so incoming wheel momentum during user's scroll doesn't abort the glide
+    const lenis = typeof window !== "undefined" ? (window as any).__lenis : null;
+    if (lenis && typeof lenis.stop === "function") {
+      lenis.stop();
+    }
 
     const startScroll = window.scrollY;
     // Glides through the film and stops exactly at the final brand logo frame
@@ -238,28 +249,15 @@ export default function Hero({ onComplete, isUnlocked = false }: HeroProps) {
       setIsAutoScrolling(false);
       currentFrameRef.current = TOTAL_FRAMES - 1;
       drawFrame(TOTAL_FRAMES - 1);
+      if (lenis && typeof lenis.start === "function") {
+        lenis.start();
+      }
       return;
     }
 
-    // Pacing: film scrubs gracefully, decelerating right on the final emblem frame (~3.6s total)
-    const duration = 3600;
+    // Pacing: film scrubs gracefully, decelerating right on the final emblem frame (~3.2s total)
+    const duration = 3200;
     const startTime = performance.now();
-
-    // Check if smooth scroll instance (Lenis) is running
-    const lenis = typeof window !== "undefined" ? (window as any).__lenis : null;
-    if (lenis && typeof lenis.scrollTo === "function") {
-      lenis.scrollTo(targetScroll, {
-        duration: 3.6,
-        easing: (t: number) => (1 - Math.cos(t * Math.PI)) / 2,
-        onComplete: () => {
-          isAutoScrollingRef.current = false;
-          setIsAutoScrolling(false);
-          triggerCompletion();
-          currentFrameRef.current = TOTAL_FRAMES - 1;
-          drawFrame(TOTAL_FRAMES - 1);
-        },
-      });
-    }
 
     const step = (now: number) => {
       if (!isAutoScrollingRef.current) return;
@@ -271,38 +269,48 @@ export default function Hero({ onComplete, isUnlocked = false }: HeroProps) {
       const easeT = (1 - Math.cos(t * Math.PI)) / 2;
       const currentY = startScroll + distance * easeT;
 
+      // Smoothly update actual window scroll
+      window.scrollTo(0, currentY);
+
+      // Keep Lenis synced with current position
+      if (lenis && typeof lenis.scrollTo === "function") {
+        lenis.scrollTo(currentY, { immediate: true, force: true });
+      }
+
       // Calculate frame index based on film track travel (0 to 1 across distance)
       const filmProgress = Math.min(
         1,
         Math.max(0, (currentY - container.offsetTop) / (scrubDistance || 1))
       );
+      setScrollProgress(filmProgress);
+
       const frameIndex = Math.min(
         TOTAL_FRAMES - 1,
         Math.floor(filmProgress * (TOTAL_FRAMES - 1))
       );
-      if (frameIndex !== currentFrameRef.current) {
-        currentFrameRef.current = frameIndex;
-        drawFrame(frameIndex);
-      }
-
-      // If Lenis is not driving the scroll, smoothly update window scroll
-      if (!lenis) {
-        window.scrollTo(0, currentY);
-      }
+      currentFrameRef.current = frameIndex;
+      drawFrame(frameIndex);
 
       // Unlock Section 02 as the film completes
-      if (filmProgress >= 0.95 || t >= 0.85) {
+      if (filmProgress >= 0.95 || t >= 0.88) {
         triggerCompletion();
       }
 
       if (t < 1) {
         autoScrollRafRef.current = requestAnimationFrame(step);
       } else {
-        if (!lenis) {
-          window.scrollTo(0, targetScroll);
+        window.scrollTo(0, targetScroll);
+        if (lenis) {
+          if (typeof lenis.scrollTo === "function") {
+            lenis.scrollTo(targetScroll, { immediate: true, force: true });
+          }
+          if (typeof lenis.start === "function") {
+            lenis.start();
+          }
         }
         currentFrameRef.current = TOTAL_FRAMES - 1;
         drawFrame(TOTAL_FRAMES - 1);
+        setScrollProgress(1);
         isAutoScrollingRef.current = false;
         setIsAutoScrolling(false);
         triggerCompletion();
@@ -319,7 +327,18 @@ export default function Hero({ onComplete, isUnlocked = false }: HeroProps) {
       if (autoScrollRafRef.current) {
         cancelAnimationFrame(autoScrollRafRef.current);
       }
+      const lenis = typeof window !== "undefined" ? (window as any).__lenis : null;
+      if (lenis && typeof lenis.start === "function") {
+        lenis.start();
+      }
     };
+  }, []);
+
+  // Ensure scroll starts from top on initial mount
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      window.scrollTo(0, 0);
+    }
   }, []);
 
   // =========================================================================
@@ -346,7 +365,7 @@ export default function Hero({ onComplete, isUnlocked = false }: HeroProps) {
     const onWheel = (e: WheelEvent) => {
       if (e.deltaY > 0 && !hasCompleted && !isUnlocked) {
         triggerOnFirstScroll();
-      } else if (e.deltaY < -20 && isAutoScrollingRef.current) {
+      } else if (e.deltaY < -60 && isAutoScrollingRef.current) {
         stopAutoScroll();
       }
     };
@@ -376,7 +395,7 @@ export default function Hero({ onComplete, isUnlocked = false }: HeroProps) {
 
     // 4. Fallback native page scroll
     const onScroll = () => {
-      if (window.scrollY > 4 && !hasCompleted && !isUnlocked) {
+      if (window.scrollY > 2 && !hasCompleted && !isUnlocked && !isAutoScrollingRef.current) {
         triggerOnFirstScroll();
       }
     };
