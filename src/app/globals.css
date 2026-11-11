@@ -25,10 +25,14 @@
     -moz-osx-font-smoothing: grayscale;
   }
 
+  html,
+  body {
+    overflow-x: clip;
+  }
+
   body {
     background-color: #F7F1E6;
     color: #292929;
-    overflow-x: hidden;
     min-height: 100vh;
   }
 
@@ -69,10 +73,6 @@ html.lenis, html.lenis body {
 
 .lenis.lenis-smooth [data-lenis-prevent] {
   overscroll-behavior: contain;
-}
-
-.lenis.lenis-stopped {
-  overflow: hidden;
 }
 
 .lenis.lenis-scrolling iframe {
