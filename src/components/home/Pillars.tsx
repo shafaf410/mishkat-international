@@ -1,10 +1,10 @@
 "use client";
 
-import { useState, useRef } from "react";
+import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { ArrowRight, Sparkles } from "lucide-react";
-import { motion, AnimatePresence, useScroll, useMotionValueEvent } from "framer-motion";
+import { motion, useScroll, useTransform, useMotionValueEvent } from "framer-motion";
 
 interface PillarItem {
   id: number;
@@ -19,8 +19,6 @@ interface PillarItem {
   isHeroCard?: boolean;
   iconSrc: string;
   iconAlt: string;
-  iconWidth: number;
-  iconHeight: number;
 }
 
 const PILLARS_DATA: PillarItem[] = [
@@ -37,8 +35,6 @@ const PILLARS_DATA: PillarItem[] = [
     isHeroCard: false,
     iconSrc: "/images/pillar-icon-hotel.png",
     iconAlt: "Pre-Purchased Hotel Inventory Palace Icon",
-    iconWidth: 224,
-    iconHeight: 170,
   },
   {
     id: 2,
@@ -53,8 +49,6 @@ const PILLARS_DATA: PillarItem[] = [
     isHeroCard: true,
     iconSrc: "/images/pillar-icon-bus.png",
     iconAlt: "Owned Transport Fleet Bus Icon",
-    iconWidth: 255,
-    iconHeight: 169,
   },
   {
     id: 3,
@@ -69,277 +63,338 @@ const PILLARS_DATA: PillarItem[] = [
     isHeroCard: false,
     iconSrc: "/images/pillar-icon-support.png",
     iconAlt: "24/7 On-Ground Support Operations Headset Icon",
-    iconWidth: 195,
-    iconHeight: 190,
   },
 ];
 
 export default function Pillars() {
   const containerRef = useRef<HTMLDivElement>(null);
+  const [windowWidth, setWindowWidth] = useState(1200);
+  const [scrollProgress, setScrollProgress] = useState(0);
 
-  // Manual override toggle state for each card: [card1, card2, card3]
-  const [manualOverride, setManualOverride] = useState<boolean[] | null>(null);
-  const [scrollStage, setScrollStage] = useState(0);
+  useEffect(() => {
+    const handleResize = () => setWindowWidth(window.innerWidth);
+    handleResize();
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
+  }, []);
 
-  // Scroll tracking to trigger staged expansion smoothly
+  const isMobile = windowWidth < 768;
+  const isTablet = windowWidth >= 768 && windowWidth < 1024;
+
+  // Track scroll position within this 280vh runway
   const { scrollYProgress } = useScroll({
     target: containerRef,
-    offset: ["start 75%", "center 35%"],
+    offset: ["start start", "end end"],
   });
 
   useMotionValueEvent(scrollYProgress, "change", (latest) => {
-    // If user has manually clicked cards, manual state holds until reset or major scroll change
-    if (manualOverride !== null) return;
-
-    if (latest < 0.2) {
-      setScrollStage(0); // Stage 0: Show ONLY icons side by side
-    } else if (latest < 0.48) {
-      setScrollStage(1); // Stage 1: Card 1 expands; Cards 2 & 3 show only icons
-    } else if (latest < 0.78) {
-      setScrollStage(2); // Stage 2: Cards 1 & 2 expand; Card 3 shows only icon
-    } else {
-      setScrollStage(3); // Stage 3: All 3 cards fully visible
-    }
+    setScrollProgress(latest);
   });
 
-  // Calculate whether card at index i is currently expanded
-  const isCardExpanded = (index: number) => {
-    if (manualOverride !== null) {
-      return manualOverride[index];
+  // Smooth continuous scroll progression for each card
+  // Card 1 grows smoothly from 0.06 to 0.34
+  const p1 = useTransform(scrollYProgress, [0.06, 0.34], [0, 1], { clamp: true });
+  // Card 2 grows smoothly from 0.36 to 0.64
+  const p2 = useTransform(scrollYProgress, [0.36, 0.64], [0, 1], { clamp: true });
+  // Card 3 grows smoothly from 0.66 to 0.94
+  const p3 = useTransform(scrollYProgress, [0.66, 0.94], [0, 1], { clamp: true });
+
+  // Desktop Target Dimensions
+  // When compact: 135px width x 135px height (shows ONLY the icon)
+  // When expanded: 320px width x 540px height (Card 2: 330px x 560px)
+  const compactW = isMobile ? "100%" : isTablet ? 120 : 135;
+  const expandedW1 = isMobile ? "100%" : isTablet ? 220 : 320;
+  const expandedW2 = isMobile ? "100%" : isTablet ? 230 : 335;
+  const expandedW3 = isMobile ? "100%" : isTablet ? 220 : 320;
+
+  const compactH = isMobile ? 100 : isTablet ? 120 : 135;
+  const expandedH1 = isMobile ? 480 : isTablet ? 500 : 540;
+  const expandedH2 = isMobile ? 500 : isTablet ? 520 : 565;
+  const expandedH3 = isMobile ? 480 : isTablet ? 500 : 540;
+
+  // Real-time continuous width & height driven directly by scroll (like the reference video!)
+  const width1 = useTransform(p1, (v) =>
+    isMobile ? "100%" : typeof compactW === "number" ? compactW + v * ((expandedW1 as number) - compactW) : 135
+  );
+  const height1 = useTransform(p1, (v) => compactH + v * (expandedH1 - compactH));
+
+  const width2 = useTransform(p2, (v) =>
+    isMobile ? "100%" : typeof compactW === "number" ? compactW + v * ((expandedW2 as number) - compactW) : 135
+  );
+  const height2 = useTransform(p2, (v) => compactH + v * (expandedH2 - compactH));
+
+  const width3 = useTransform(p3, (v) =>
+    isMobile ? "100%" : typeof compactW === "number" ? compactW + v * ((expandedW3 as number) - compactW) : 135
+  );
+  const height3 = useTransform(p3, (v) => compactH + v * (expandedH3 - compactH));
+
+  // Opacities & Content Transitions
+  // Compact icon fades out as growth begins (0 -> 0.25)
+  const compactOpacity1 = useTransform(p1, [0, 0.22], [1, 0], { clamp: true });
+  const compactScale1 = useTransform(p1, [0, 0.22], [1, 0.85], { clamp: true });
+
+  const compactOpacity2 = useTransform(p2, [0, 0.22], [1, 0], { clamp: true });
+  const compactScale2 = useTransform(p2, [0, 0.22], [1, 0.85], { clamp: true });
+
+  const compactOpacity3 = useTransform(p3, [0, 0.22], [1, 0], { clamp: true });
+  const compactScale3 = useTransform(p3, [0, 0.22], [1, 0.85], { clamp: true });
+
+  // Expanded box content smoothly fades in and glides up as the box grows (0.15 -> 0.45)
+  const expandedOpacity1 = useTransform(p1, [0.15, 0.45], [0, 1], { clamp: true });
+  const expandedY1 = useTransform(p1, [0.15, 0.45], [20, 0], { clamp: true });
+
+  const expandedOpacity2 = useTransform(p2, [0.15, 0.45], [0, 1], { clamp: true });
+  const expandedY2 = useTransform(p2, [0.15, 0.45], [20, 0], { clamp: true });
+
+  const expandedOpacity3 = useTransform(p3, [0.15, 0.45], [0, 1], { clamp: true });
+  const expandedY3 = useTransform(p3, [0.15, 0.45], [20, 0], { clamp: true });
+
+  // Scroll to exact stage helper
+  const scrollToStage = (stageProgress: number) => {
+    if (!containerRef.current) return;
+    const rect = containerRef.current.getBoundingClientRect();
+    const scrollTop = window.pageYOffset || document.documentElement.scrollTop;
+    const scrollableDistance = containerRef.current.offsetHeight - window.innerHeight;
+    const targetTop = scrollTop + rect.top + Math.max(0, scrollableDistance * stageProgress);
+
+    const lenis = typeof window !== "undefined" ? (window as any).__lenis : null;
+    if (lenis && typeof lenis.scrollTo === "function") {
+      lenis.scrollTo(targetTop, { duration: 1.3 });
+    } else {
+      window.scrollTo({ top: targetTop, behavior: "smooth" });
     }
-    return scrollStage > index;
   };
 
-  // Toggle card on click
-  const handleCardClick = (index: number) => {
-    setManualOverride((prev) => {
-      const current =
-        prev !== null
-          ? [...prev]
-          : [scrollStage > 0, scrollStage > 1, scrollStage > 2];
-      current[index] = !current[index];
-      return current;
-    });
-  };
+  const allExpanded = scrollProgress > 0.85;
 
-  // Expand all cards helper
-  const handleExpandAll = () => {
-    setManualOverride([true, true, true]);
-  };
-
-  // Reset to compact helper (show only icons)
-  const handleReset = () => {
-    setManualOverride([false, false, false]);
-    setScrollStage(0);
-  };
-
-  const allExpanded = isCardExpanded(0) && isCardExpanded(1) && isCardExpanded(2);
+  const cardConfigs = [
+    {
+      item: PILLARS_DATA[0],
+      width: width1,
+      height: height1,
+      compactOpacity: compactOpacity1,
+      compactScale: compactScale1,
+      expandedOpacity: expandedOpacity1,
+      expandedY: expandedY1,
+      targetProgress: 0.34,
+    },
+    {
+      item: PILLARS_DATA[1],
+      width: width2,
+      height: height2,
+      compactOpacity: compactOpacity2,
+      compactScale: compactScale2,
+      expandedOpacity: expandedOpacity2,
+      expandedY: expandedY2,
+      targetProgress: 0.64,
+    },
+    {
+      item: PILLARS_DATA[2],
+      width: width3,
+      height: height3,
+      compactOpacity: compactOpacity3,
+      compactScale: compactScale3,
+      expandedOpacity: expandedOpacity3,
+      expandedY: expandedY3,
+      targetProgress: 0.94,
+    },
+  ];
 
   return (
     <section
       ref={containerRef}
-      className="relative w-full min-h-[110vh] py-24 sm:py-32 lg:py-40 flex flex-col items-center justify-center bg-transparent"
+      className="relative w-full h-[280vh] bg-transparent"
       id="pillars-section"
     >
-      <div className="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-        
-        {/* Section Header & Interactive Scroll Indicator */}
-        <div className="text-center mb-10 sm:mb-14">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-black/40 border border-[#D5BE97]/30 text-[11px] font-sans uppercase tracking-[0.22em] text-[#E0BC68] backdrop-blur-md mb-4 shadow-sm">
-            <Sparkles className="w-3 h-3 text-[#D1933B]" />
-            <span>Core Ground Infrastructure</span>
-          </div>
+      {/* Sticky Viewport Stage: stays pinned while user scrolls through the 280vh runway */}
+      <div className="sticky top-0 h-screen w-full flex flex-col items-center justify-center overflow-hidden px-4 sm:px-6 lg:px-8 pointer-events-auto">
+        <div className="max-w-6xl w-full mx-auto flex flex-col items-center relative z-10">
           
-          <h2 className="font-serif text-3xl sm:text-4xl lg:text-5xl font-normal text-white drop-shadow-md mb-3">
-            Built from Frontline Excellence
-          </h2>
-          
-          <p className="text-xs sm:text-sm text-cream/70 font-light max-w-xl mx-auto flex items-center justify-center gap-2">
-            <span>Scroll to expand each operational pillar from foundation into full capability</span>
-          </p>
+          {/* Section Header & Interactive Scroll Indicator */}
+          <div className="text-center mb-6 sm:mb-8 shrink-0">
+            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-black/40 border border-[#D5BE97]/30 text-[11px] font-sans uppercase tracking-[0.22em] text-[#E0BC68] backdrop-blur-md mb-3 shadow-sm">
+              <Sparkles className="w-3 h-3 text-[#D1933B]" />
+              <span>Core Ground Infrastructure</span>
+            </div>
+            
+            <h2 className="font-serif text-3xl sm:text-4xl lg:text-5xl font-normal text-white drop-shadow-md mb-2">
+              Built from Frontline Excellence
+            </h2>
+            
+            <p className="text-xs sm:text-sm text-cream/75 font-light max-w-xl mx-auto flex items-center justify-center gap-2">
+              <span>Scroll to smoothly grow each operational pillar into full capability</span>
+            </p>
 
-          {/* Quick Interactive Stage Pills */}
-          <div className="mt-4 flex items-center justify-center gap-2">
-            <button
-              onClick={() => (allExpanded ? handleReset() : handleExpandAll())}
-              className="text-[10px] font-sans font-semibold tracking-widest uppercase px-3.5 py-1.5 rounded-full bg-white/10 hover:bg-[#B59155]/30 border border-white/15 text-cream hover:text-white transition-all backdrop-blur-sm shadow-sm"
-            >
-              {allExpanded ? "COLLAPSE TO ICONS" : "EXPAND ALL PILLARS"}
-            </button>
-          </div>
-        </div>
-
-        {/* =========================================================================
-            THE THREE INTERACTIVE PILLAR CARDS (Shows ONLY Icons First -> Scroll Expands Boxes & Texts)
-            Matches the reference video animation with spring layout physics
-           ========================================================================= */}
-        <div className="flex flex-wrap md:flex-nowrap items-end justify-center gap-5 sm:gap-6 lg:gap-7 max-w-5xl mx-auto w-full transition-all duration-500">
-          {PILLARS_DATA.map((pillar, idx) => {
-            const expanded = isCardExpanded(idx);
-            const { isHeroCard } = pillar;
-
-            return (
-              <motion.div
-                key={pillar.id}
-                layout
-                transition={{
-                  layout: { type: "spring", stiffness: 220, damping: 26 },
-                }}
-                onClick={() => (!expanded ? handleCardClick(idx) : undefined)}
-                className={`group relative flex flex-col justify-between overflow-hidden cursor-pointer select-none transition-all duration-500 ${
-                  expanded
-                    ? `w-full md:flex-1 md:min-w-[280px] md:max-w-[360px] min-h-[530px] sm:min-h-[550px] p-5 sm:p-6 lg:p-7 shadow-2xl rounded-[26px] sm:rounded-[30px] ${
-                        isHeroCard
-                          ? "bg-gradient-to-b from-[#11233B] via-[#0D1B2E] to-[#102035] border-2 border-[#D1933B]/80 text-white md:-translate-y-4"
-                          : "bg-gradient-to-b from-[#FAF4EB] via-[#F4E9D8] to-[#EFE2CE] border border-[#D5BE97] text-[#172D50]"
-                      }`
-                    : `w-[130px] h-[130px] sm:w-[150px] sm:h-[150px] lg:w-[160px] lg:h-[160px] shrink-0 p-3 sm:p-4 rounded-[26px] sm:rounded-[30px] shadow-xl hover:shadow-2xl hover:scale-105 ${
-                        isHeroCard
-                          ? "bg-gradient-to-b from-[#FAF4EB] via-[#F4E9D8] to-[#EFE2CE] border-2 border-[#D1933B] shadow-[#D1933B]/20"
-                          : "bg-gradient-to-b from-[#FAF4EB] via-[#F4E9D8] to-[#EFE2CE] border border-[#D5BE97]/90"
-                      }`
-                }`}
+            {/* Quick Interactive Stage Pills */}
+            <div className="mt-3.5 flex items-center justify-center gap-2">
+              <button
+                type="button"
+                onClick={() => (allExpanded ? scrollToStage(0.0) : scrollToStage(0.96))}
+                className="text-[10px] font-sans font-semibold tracking-widest uppercase px-3.5 py-1.5 rounded-full bg-white/10 hover:bg-[#B59155]/30 border border-white/15 text-cream hover:text-white transition-all backdrop-blur-sm shadow-sm cursor-pointer"
               >
-                <AnimatePresence mode="wait">
-                  {!expanded ? (
-                    /* -------------------------------------------------------------
-                       COMPACT STATE: SHOWS ONLY THE BESPOKE ICON
-                       Clean, uncluttered, luxury presentation with zero distracting text
-                       ------------------------------------------------------------- */
-                    <motion.div
-                      key="compact-icon"
-                      initial={{ opacity: 0, scale: 0.88 }}
-                      animate={{ opacity: 1, scale: 1 }}
-                      exit={{ opacity: 0, scale: 0.88 }}
-                      transition={{ duration: 0.28, ease: "easeInOut" }}
-                      className="w-full h-full flex items-center justify-center relative"
-                    >
-                      <div className="relative w-full h-full flex items-center justify-center p-2 group-hover:scale-110 transition-transform duration-300">
+                {allExpanded ? "COLLAPSE TO ICONS" : "EXPAND ALL PILLARS"}
+              </button>
+            </div>
+          </div>
+
+          {/* =========================================================================
+              THE THREE INTERACTIVE PILLAR CARDS (Continuous Scroll Growth like the Video)
+              Bottom-anchored (items-end): Small icon tiles smoothly grow upwards with scroll!
+             ========================================================================= */}
+          <div className="flex flex-col md:flex-row items-center md:items-end justify-center gap-4 sm:gap-5 lg:gap-6 max-w-5xl mx-auto w-full">
+            {cardConfigs.map((cfg, idx) => {
+              const { item, width, height, compactOpacity, compactScale, expandedOpacity, expandedY, targetProgress } = cfg;
+              const { isHeroCard } = item;
+
+              return (
+                <motion.div
+                  key={item.id}
+                  style={{
+                    width,
+                    height,
+                  }}
+                  onClick={() => scrollToStage(targetProgress)}
+                  className={`group relative flex flex-col justify-between overflow-hidden cursor-pointer select-none transition-shadow duration-300 ${
+                    isHeroCard
+                      ? "rounded-[26px] sm:rounded-[30px] bg-gradient-to-b from-[#11233B] via-[#0D1B2E] to-[#102035] border-2 border-[#D1933B] text-white shadow-2xl hover:border-[#F2C779]"
+                      : "rounded-[26px] sm:rounded-[30px] bg-gradient-to-b from-[#FAF4EB] via-[#F4E9D8] to-[#EFE2CE] border border-[#D5BE97] text-[#172D50] shadow-xl hover:shadow-2xl"
+                  }`}
+                >
+                  {/* -------------------------------------------------------------
+                      1. COMPACT STATE: SHOWS ONLY THE BESPOKE ICON
+                      Centered, clean, uncluttered with zero text
+                      ------------------------------------------------------------- */}
+                  <motion.div
+                    style={{
+                      opacity: compactOpacity,
+                      scale: compactScale,
+                    }}
+                    className="absolute inset-0 flex items-center justify-center p-3 pointer-events-none z-10"
+                  >
+                    <div className="relative w-full h-full flex items-center justify-center group-hover:scale-105 transition-transform duration-300">
+                      <Image
+                        src={item.iconSrc}
+                        alt={item.iconAlt}
+                        width={idx === 1 ? 100 : idx === 0 ? 85 : 75}
+                        height={idx === 1 ? 70 : idx === 0 ? 70 : 75}
+                        className="object-contain filter drop-shadow-sm select-none"
+                        priority
+                      />
+                    </div>
+                  </motion.div>
+
+                  {/* -------------------------------------------------------------
+                      2. EXPANDED STATE: Revealed smoothly as the box grows with scroll
+                      Full architectural card with arched HD photo & typography
+                      ------------------------------------------------------------- */}
+                  <motion.div
+                    style={{
+                      opacity: expandedOpacity,
+                      y: expandedY,
+                    }}
+                    className="w-full h-full flex flex-col justify-between p-4 sm:p-5 lg:p-6 overflow-hidden relative z-20"
+                  >
+                    <div>
+                      {/* Arched Top Image (Razor-Sharp HD Commercial Photography) */}
+                      <div
+                        className={`relative aspect-[16/11] w-full rounded-t-[90px] sm:rounded-t-[110px] overflow-hidden mb-3.5 sm:mb-4 shadow-inner ${
+                          isHeroCard ? "bg-[#0E1D33]" : "bg-[#0E1D33]/5"
+                        }`}
+                      >
                         <Image
-                          src={pillar.iconSrc}
-                          alt={pillar.iconAlt}
-                          width={idx === 1 ? 110 : idx === 0 ? 95 : 85}
-                          height={idx === 1 ? 75 : idx === 0 ? 75 : 85}
-                          className="object-contain filter drop-shadow-sm select-none pointer-events-none"
+                          src={item.image}
+                          alt={item.alt}
+                          fill
                           priority
+                          sizes="(max-width: 768px) 100vw, (max-width: 1200px) 33vw, 360px"
+                          className="object-cover object-center group-hover:scale-105 transition-transform duration-700"
                         />
                       </div>
-                    </motion.div>
-                  ) : (
-                    /* -------------------------------------------------------------
-                       EXPANDED STATE: Full architectural box with HD photography & texts
-                       ------------------------------------------------------------- */
-                    <motion.div
-                      key="expanded-box"
-                      initial={{ opacity: 0, y: 15 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, y: -10 }}
-                      transition={{ duration: 0.45, ease: "easeOut" }}
-                      className="w-full h-full flex flex-col justify-between"
-                    >
-                      <div>
-                        {/* Arched Top Image (Razor-Sharp HD Commercial Photography) */}
+
+                      {/* Number & Divider & Bespoke Icon Badge */}
+                      <div className="flex items-center justify-between mb-2">
                         <div
-                          className={`relative aspect-[16/11] w-full rounded-t-[100px] sm:rounded-t-[120px] overflow-hidden mb-5 sm:mb-6 shadow-inner ${
-                            isHeroCard ? "bg-[#0E1D33]" : "bg-[#0E1D33]/5"
-                          }`}
-                        >
-                          <Image
-                            src={pillar.image}
-                            alt={pillar.alt}
-                            fill
-                            priority
-                            sizes="(max-width: 768px) 100vw, (max-width: 1200px) 33vw, 360px"
-                            className="object-cover object-center group-hover:scale-105 transition-transform duration-700"
-                          />
-                        </div>
-
-                        {/* Number & Divider & Bespoke Icon Badge */}
-                        <div className="flex items-center justify-between mb-2">
-                          <div
-                            className={`flex items-center gap-2 text-xs font-sans font-bold tracking-wider ${
-                              isHeroCard ? "text-[#E0BC68]" : "text-[#9E7734]"
-                            }`}
-                          >
-                            <span>{pillar.num}</span>
-                            <span
-                              className={`w-7 h-[1.5px] inline-block ${
-                                isHeroCard ? "bg-[#D1933B]" : "bg-[#B59155]"
-                              }`}
-                            />
-                            <span className="text-[10px] tracking-widest uppercase opacity-75">
-                              {pillar.tag}
-                            </span>
-                          </div>
-
-                          {/* Bespoke Icon Watermark in Expanded View */}
-                          <div className="w-8 h-8 relative opacity-85 shrink-0">
-                            <Image
-                              src={pillar.iconSrc}
-                              alt=""
-                              fill
-                              className="object-contain"
-                            />
-                          </div>
-                        </div>
-
-                        {/* Full Serif Title */}
-                        <h3
-                          className={`font-serif text-xl sm:text-2xl font-normal leading-snug mb-2.5 transition-colors ${
-                            isHeroCard
-                              ? "text-white group-hover:text-[#E0BC68]"
-                              : "text-[#172D50] group-hover:text-[#9E7734]"
-                          }`}
-                        >
-                          {pillar.fullTitle}
-                        </h3>
-
-                        {/* Editorial Description */}
-                        <p
-                          className={`text-xs sm:text-sm font-light leading-relaxed mb-6 ${
-                            isHeroCard ? "text-[#F4E9D8]/85" : "text-[#4D4233]"
-                          }`}
-                        >
-                          {pillar.desc}
-                        </p>
-                      </div>
-
-                      {/* Arrow Action Circle & Collapse toggle */}
-                      <div className="pt-1 flex items-center justify-between">
-                        <Link
-                          href={pillar.href}
-                          onClick={(e) => e.stopPropagation()}
-                          className={`w-10 h-10 sm:w-11 sm:h-11 rounded-full border flex items-center justify-center transition-all duration-300 ${
-                            isHeroCard
-                              ? "border-[#D1933B]/70 text-[#E0BC68] hover:bg-[#D1933B] hover:text-[#0D1B2E]"
-                              : "border-[#B59155] text-[#172D50] hover:bg-[#B59155] hover:text-white hover:border-[#B59155]"
-                          }`}
-                          aria-label={pillar.linkText}
-                        >
-                          <ArrowRight className="w-4 h-4 stroke-[1.75] transition-transform duration-300 group-hover:translate-x-0.5" />
-                        </Link>
-
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            handleCardClick(idx);
-                          }}
-                          className={`text-[10px] font-sans tracking-widest uppercase opacity-60 hover:opacity-100 transition-opacity ${
+                          className={`flex items-center gap-2 text-xs font-sans font-bold tracking-wider ${
                             isHeroCard ? "text-[#E0BC68]" : "text-[#9E7734]"
                           }`}
                         >
-                          Collapse
-                        </button>
-                      </div>
-                    </motion.div>
-                  )}
-                </AnimatePresence>
-              </motion.div>
-            );
-          })}
-        </div>
+                          <span>{item.num}</span>
+                          <span
+                            className={`w-6 h-[1.5px] inline-block ${
+                              isHeroCard ? "bg-[#D1933B]" : "bg-[#B59155]"
+                            }`}
+                          />
+                          <span className="text-[10px] tracking-widest uppercase opacity-75">
+                            {item.tag}
+                          </span>
+                        </div>
 
+                        {/* Bespoke Icon Watermark in Expanded View */}
+                        <div className="w-7 h-7 relative opacity-85 shrink-0">
+                          <Image
+                            src={item.iconSrc}
+                            alt=""
+                            fill
+                            className="object-contain"
+                          />
+                        </div>
+                      </div>
+
+                      {/* Full Serif Title */}
+                      <h3
+                        className={`font-serif text-lg sm:text-xl font-normal leading-snug mb-2 transition-colors ${
+                          isHeroCard
+                            ? "text-white group-hover:text-[#E0BC68]"
+                            : "text-[#172D50] group-hover:text-[#9E7734]"
+                        }`}
+                      >
+                        {item.fullTitle}
+                      </h3>
+
+                      {/* Editorial Description */}
+                      <p
+                        className={`text-xs sm:text-[13px] font-light leading-relaxed mb-4 line-clamp-3 sm:line-clamp-none ${
+                          isHeroCard ? "text-[#F4E9D8]/85" : "text-[#4D4233]"
+                        }`}
+                      >
+                        {item.desc}
+                      </p>
+                    </div>
+
+                    {/* Arrow Action Circle */}
+                    <div className="pt-1 flex items-center justify-between shrink-0">
+                      <Link
+                        href={item.href}
+                        onClick={(e) => e.stopPropagation()}
+                        className={`w-9 h-9 sm:w-10 sm:h-10 rounded-full border flex items-center justify-center transition-all duration-300 ${
+                          isHeroCard
+                            ? "border-[#D1933B]/70 text-[#E0BC68] hover:bg-[#D1933B] hover:text-[#0D1B2E]"
+                            : "border-[#B59155] text-[#172D50] hover:bg-[#B59155] hover:text-white hover:border-[#B59155]"
+                        }`}
+                        aria-label={item.linkText}
+                      >
+                        <ArrowRight className="w-4 h-4 stroke-[1.75] transition-transform duration-300 group-hover:translate-x-0.5" />
+                      </Link>
+
+                      <span
+                        className={`text-[10px] font-sans tracking-widest uppercase opacity-60 ${
+                          isHeroCard ? "text-[#E0BC68]" : "text-[#9E7734]"
+                        }`}
+                      >
+                        {isHeroCard
+                          ? "Basma Fleet"
+                          : idx === 0
+                          ? "Makkah Inventory"
+                          : "24/7 Operations"}
+                      </span>
+                    </div>
+                  </motion.div>
+                </motion.div>
+              );
+            })}
+          </div>
+
+        </div>
       </div>
     </section>
   );
