@@ -3,7 +3,7 @@
 import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { ArrowRight, Sparkles } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { motion, useScroll, useTransform, useMotionValueEvent } from "framer-motion";
 
 interface PillarItem {
@@ -95,15 +95,15 @@ export default function Pillars() {
   const p = useTransform(scrollYProgress, [0.08, 0.84], [0, 1], { clamp: true });
 
   // Dimensions: Calibrated so full curvy lower shape and action button are 100% visible on any viewport
-  const compactW = isMobile ? "100%" : isTablet ? 120 : 135;
-  const expandedW1 = isMobile ? "100%" : isTablet ? 225 : 315;
-  const expandedW2 = isMobile ? "100%" : isTablet ? 235 : 330;
-  const expandedW3 = isMobile ? "100%" : isTablet ? 225 : 315;
+  const compactW = isMobile ? "100%" : isTablet ? 120 : 140;
+  const expandedW1 = isMobile ? "100%" : isTablet ? 230 : 320;
+  const expandedW2 = isMobile ? "100%" : isTablet ? 240 : 335;
+  const expandedW3 = isMobile ? "100%" : isTablet ? 230 : 320;
 
-  const compactH = isMobile ? 110 : isTablet ? 115 : 130;
-  const expandedH1 = isMobile ? 425 : isTablet ? 430 : 445;
-  const expandedH2 = isMobile ? 445 : isTablet ? 450 : 465;
-  const expandedH3 = isMobile ? 425 : isTablet ? 430 : 445;
+  const compactH = isMobile ? 110 : isTablet ? 120 : 140;
+  const expandedH1 = isMobile ? 435 : isTablet ? 445 : 465;
+  const expandedH2 = isMobile ? 455 : isTablet ? 465 : 485;
+  const expandedH3 = isMobile ? 435 : isTablet ? 445 : 465;
 
   // Real-time continuous width & height driven directly by scroll
   const width1 = useTransform(p, (v) =>
@@ -170,44 +170,18 @@ export default function Pillars() {
       className="relative w-full h-[280vh] bg-transparent"
       id="pillars-section"
     >
-      {/* Sticky Viewport Stage: Pinned in screen with overflow-visible so lower curves are never clipped */}
+      {/* Sticky Viewport Stage: Centered in screen with no header texts */}
       <div className="sticky top-0 h-screen w-full flex flex-col items-center justify-center px-4 sm:px-6 lg:px-8 pointer-events-auto">
-        <div className="max-w-6xl w-full mx-auto flex flex-col items-center relative z-10">
+        <div className="max-w-5xl w-full mx-auto flex flex-col items-center justify-center relative z-10">
           
-          {/* Section Header */}
-          <div className="text-center mb-4 sm:mb-5 shrink-0">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-black/40 border border-[#D5BE97]/30 text-[10px] font-sans uppercase tracking-[0.22em] text-[#E0BC68] backdrop-blur-md mb-2 shadow-sm">
-              <Sparkles className="w-3 h-3 text-[#D1933B]" />
-              <span>Core Ground Infrastructure</span>
-            </div>
-            
-            <h2 className="font-serif text-2xl sm:text-3xl lg:text-4xl font-normal text-white drop-shadow-md mb-1.5">
-              Built from Frontline Excellence
-            </h2>
-            
-            <p className="text-xs sm:text-sm text-cream/75 font-light max-w-xl mx-auto flex items-center justify-center gap-2">
-              <span>Scroll to smoothly grow the operational pillars together into full capability</span>
-            </p>
-
-            {/* Quick Interactive Stage Pills */}
-            <div className="mt-2.5 flex items-center justify-center gap-2">
-              <button
-                type="button"
-                onClick={() => (allExpanded ? scrollToProgress(0.0) : scrollToProgress(0.92))}
-                className="text-[9.5px] font-sans font-semibold tracking-widest uppercase px-3 py-1 rounded-full bg-white/10 hover:bg-[#B59155]/30 border border-white/15 text-cream hover:text-white transition-all backdrop-blur-sm shadow-sm cursor-pointer"
-              >
-                {allExpanded ? "COLLAPSE TO ICONS" : "EXPAND ALL PILLARS"}
-              </button>
-            </div>
-          </div>
-
           {/* =========================================================================
               THE THREE INTERACTIVE PILLAR CARDS
-              - Grow together slowly as you scroll
-              - Curvy shape on the lower side of the box (rounded-b-[48px] to rounded-b-[56px])
-              - Bottom-anchored (items-end)
+              - Initially display purely as bespoke icons
+              - Grow together slowly into full capability as you scroll
+              - Curvy shape on the lower side of the box
+              - Anchored at bottom
              ========================================================================= */}
-          <div className="flex flex-col md:flex-row items-center md:items-end justify-center gap-4 sm:gap-5 lg:gap-6 max-w-5xl mx-auto w-full">
+          <div className="flex flex-col md:flex-row items-center md:items-end justify-center gap-4 sm:gap-6 lg:gap-8 max-w-5xl mx-auto w-full">
             {cardConfigs.map((cfg, idx) => {
               const { item, width, height } = cfg;
               const { isHeroCard } = item;
