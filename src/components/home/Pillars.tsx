@@ -81,7 +81,7 @@ export default function Pillars() {
   const isMobile = windowWidth < 768;
   const isTablet = windowWidth >= 768 && windowWidth < 1024;
 
-  // Track scroll position within this 280vh runway
+  // Track scroll position within this 300vh runway
   const { scrollYProgress } = useScroll({
     target: containerRef,
     offset: ["start start", "end end"],
@@ -91,128 +91,97 @@ export default function Pillars() {
     setScrollProgress(latest);
   });
 
-  // Smooth continuous scroll progression for each card
-  // Card 1 grows smoothly from 0.06 to 0.34
-  const p1 = useTransform(scrollYProgress, [0.06, 0.34], [0, 1], { clamp: true });
-  // Card 2 grows smoothly from 0.36 to 0.64
-  const p2 = useTransform(scrollYProgress, [0.36, 0.64], [0, 1], { clamp: true });
-  // Card 3 grows smoothly from 0.66 to 0.94
-  const p3 = useTransform(scrollYProgress, [0.66, 0.94], [0, 1], { clamp: true });
+  // ALL THREE CARDS GROW TOGETHER SLOWLY!
+  // Single unified progression from 0.08 to 0.84 (broad, slow, luxurious scroll runway)
+  const p = useTransform(scrollYProgress, [0.08, 0.84], [0, 1], { clamp: true });
 
-  // Desktop Target Dimensions
-  // When compact: 135px width x 135px height (shows ONLY the icon)
-  // When expanded: 320px width x 540px height (Card 2: 330px x 560px)
-  const compactW = isMobile ? "100%" : isTablet ? 120 : 135;
-  const expandedW1 = isMobile ? "100%" : isTablet ? 220 : 320;
-  const expandedW2 = isMobile ? "100%" : isTablet ? 230 : 335;
-  const expandedW3 = isMobile ? "100%" : isTablet ? 220 : 320;
+  // Dimensions
+  // When compact: 140px width x 140px height (shows ONLY the bespoke icons)
+  // When expanded: 320px width x 505px height (Card 2: 335px x 525px with curvy lower sides)
+  const compactW = isMobile ? "100%" : isTablet ? 120 : 140;
+  const expandedW1 = isMobile ? "100%" : isTablet ? 225 : 320;
+  const expandedW2 = isMobile ? "100%" : isTablet ? 235 : 335;
+  const expandedW3 = isMobile ? "100%" : isTablet ? 225 : 320;
 
-  const compactH = isMobile ? 100 : isTablet ? 120 : 135;
-  const expandedH1 = isMobile ? 480 : isTablet ? 500 : 540;
-  const expandedH2 = isMobile ? 500 : isTablet ? 520 : 565;
-  const expandedH3 = isMobile ? 480 : isTablet ? 500 : 540;
+  const compactH = isMobile ? 110 : isTablet ? 120 : 140;
+  const expandedH1 = isMobile ? 470 : isTablet ? 490 : 505;
+  const expandedH2 = isMobile ? 490 : isTablet ? 510 : 525;
+  const expandedH3 = isMobile ? 470 : isTablet ? 490 : 505;
 
-  // Real-time continuous width & height driven directly by scroll (like the reference video!)
-  const width1 = useTransform(p1, (v) =>
-    isMobile ? "100%" : typeof compactW === "number" ? compactW + v * ((expandedW1 as number) - compactW) : 135
+  // ALL THREE GROW SIMULTANEOUSLY AND SLOWLY WITH SCROLL
+  const width1 = useTransform(p, (v) =>
+    isMobile ? "100%" : typeof compactW === "number" ? compactW + v * ((expandedW1 as number) - compactW) : 140
   );
-  const height1 = useTransform(p1, (v) => compactH + v * (expandedH1 - compactH));
+  const height1 = useTransform(p, (v) => compactH + v * (expandedH1 - compactH));
 
-  const width2 = useTransform(p2, (v) =>
-    isMobile ? "100%" : typeof compactW === "number" ? compactW + v * ((expandedW2 as number) - compactW) : 135
+  const width2 = useTransform(p, (v) =>
+    isMobile ? "100%" : typeof compactW === "number" ? compactW + v * ((expandedW2 as number) - compactW) : 140
   );
-  const height2 = useTransform(p2, (v) => compactH + v * (expandedH2 - compactH));
+  const height2 = useTransform(p, (v) => compactH + v * (expandedH2 - compactH));
 
-  const width3 = useTransform(p3, (v) =>
-    isMobile ? "100%" : typeof compactW === "number" ? compactW + v * ((expandedW3 as number) - compactW) : 135
+  const width3 = useTransform(p, (v) =>
+    isMobile ? "100%" : typeof compactW === "number" ? compactW + v * ((expandedW3 as number) - compactW) : 140
   );
-  const height3 = useTransform(p3, (v) => compactH + v * (expandedH3 - compactH));
+  const height3 = useTransform(p, (v) => compactH + v * (expandedH3 - compactH));
 
-  // Opacities & Content Transitions
-  // Compact icon fades out as growth begins (0 -> 0.25)
-  const compactOpacity1 = useTransform(p1, [0, 0.22], [1, 0], { clamp: true });
-  const compactScale1 = useTransform(p1, [0, 0.22], [1, 0.85], { clamp: true });
+  // Opacities & Content Transitions (Synchronized together!)
+  // Compact icons fade smoothly out as the cards expand (0.0 -> 0.24)
+  const compactOpacity = useTransform(p, [0, 0.24], [1, 0], { clamp: true });
+  const compactScale = useTransform(p, [0, 0.24], [1, 0.88], { clamp: true });
 
-  const compactOpacity2 = useTransform(p2, [0, 0.22], [1, 0], { clamp: true });
-  const compactScale2 = useTransform(p2, [0, 0.22], [1, 0.85], { clamp: true });
+  // Expanded box contents fade in and glide up together (0.18 -> 0.52)
+  const expandedOpacity = useTransform(p, [0.18, 0.52], [0, 1], { clamp: true });
+  const expandedY = useTransform(p, [0.18, 0.52], [20, 0], { clamp: true });
 
-  const compactOpacity3 = useTransform(p3, [0, 0.22], [1, 0], { clamp: true });
-  const compactScale3 = useTransform(p3, [0, 0.22], [1, 0.85], { clamp: true });
-
-  // Expanded box content smoothly fades in and glides up as the box grows (0.15 -> 0.45)
-  const expandedOpacity1 = useTransform(p1, [0.15, 0.45], [0, 1], { clamp: true });
-  const expandedY1 = useTransform(p1, [0.15, 0.45], [20, 0], { clamp: true });
-
-  const expandedOpacity2 = useTransform(p2, [0.15, 0.45], [0, 1], { clamp: true });
-  const expandedY2 = useTransform(p2, [0.15, 0.45], [20, 0], { clamp: true });
-
-  const expandedOpacity3 = useTransform(p3, [0.15, 0.45], [0, 1], { clamp: true });
-  const expandedY3 = useTransform(p3, [0.15, 0.45], [20, 0], { clamp: true });
-
-  // Scroll to exact stage helper
-  const scrollToStage = (stageProgress: number) => {
+  // Scroll helper
+  const scrollToProgress = (targetProg: number) => {
     if (!containerRef.current) return;
     const rect = containerRef.current.getBoundingClientRect();
     const scrollTop = window.pageYOffset || document.documentElement.scrollTop;
     const scrollableDistance = containerRef.current.offsetHeight - window.innerHeight;
-    const targetTop = scrollTop + rect.top + Math.max(0, scrollableDistance * stageProgress);
+    const targetTop = scrollTop + rect.top + Math.max(0, scrollableDistance * targetProg);
 
     const lenis = typeof window !== "undefined" ? (window as any).__lenis : null;
     if (lenis && typeof lenis.scrollTo === "function") {
-      lenis.scrollTo(targetTop, { duration: 1.3 });
+      lenis.scrollTo(targetTop, { duration: 1.4 });
     } else {
       window.scrollTo({ top: targetTop, behavior: "smooth" });
     }
   };
 
-  const allExpanded = scrollProgress > 0.85;
+  const allExpanded = scrollProgress > 0.82;
 
   const cardConfigs = [
     {
       item: PILLARS_DATA[0],
       width: width1,
       height: height1,
-      compactOpacity: compactOpacity1,
-      compactScale: compactScale1,
-      expandedOpacity: expandedOpacity1,
-      expandedY: expandedY1,
-      targetProgress: 0.34,
     },
     {
       item: PILLARS_DATA[1],
       width: width2,
       height: height2,
-      compactOpacity: compactOpacity2,
-      compactScale: compactScale2,
-      expandedOpacity: expandedOpacity2,
-      expandedY: expandedY2,
-      targetProgress: 0.64,
     },
     {
       item: PILLARS_DATA[2],
       width: width3,
       height: height3,
-      compactOpacity: compactOpacity3,
-      compactScale: compactScale3,
-      expandedOpacity: expandedOpacity3,
-      expandedY: expandedY3,
-      targetProgress: 0.94,
     },
   ];
 
   return (
     <section
       ref={containerRef}
-      className="relative w-full h-[280vh] bg-transparent"
+      className="relative w-full h-[300vh] bg-transparent"
       id="pillars-section"
     >
-      {/* Sticky Viewport Stage: stays pinned while user scrolls through the 280vh runway */}
+      {/* Sticky Viewport Stage: Pinned in screen while user scrolls through the 300vh runway */}
       <div className="sticky top-0 h-screen w-full flex flex-col items-center justify-center overflow-hidden px-4 sm:px-6 lg:px-8 pointer-events-auto">
         <div className="max-w-6xl w-full mx-auto flex flex-col items-center relative z-10">
           
           {/* Section Header & Interactive Scroll Indicator */}
-          <div className="text-center mb-6 sm:mb-8 shrink-0">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-black/40 border border-[#D5BE97]/30 text-[11px] font-sans uppercase tracking-[0.22em] text-[#E0BC68] backdrop-blur-md mb-3 shadow-sm">
+          <div className="text-center mb-5 sm:mb-7 shrink-0">
+            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-black/40 border border-[#D5BE97]/30 text-[11px] font-sans uppercase tracking-[0.22em] text-[#E0BC68] backdrop-blur-md mb-2.5 shadow-sm">
               <Sparkles className="w-3 h-3 text-[#D1933B]" />
               <span>Core Ground Infrastructure</span>
             </div>
@@ -222,14 +191,14 @@ export default function Pillars() {
             </h2>
             
             <p className="text-xs sm:text-sm text-cream/75 font-light max-w-xl mx-auto flex items-center justify-center gap-2">
-              <span>Scroll to smoothly grow each operational pillar into full capability</span>
+              <span>Scroll to smoothly grow the operational pillars together into full capability</span>
             </p>
 
             {/* Quick Interactive Stage Pills */}
-            <div className="mt-3.5 flex items-center justify-center gap-2">
+            <div className="mt-3 flex items-center justify-center gap-2">
               <button
                 type="button"
-                onClick={() => (allExpanded ? scrollToStage(0.0) : scrollToStage(0.96))}
+                onClick={() => (allExpanded ? scrollToProgress(0.0) : scrollToProgress(0.92))}
                 className="text-[10px] font-sans font-semibold tracking-widest uppercase px-3.5 py-1.5 rounded-full bg-white/10 hover:bg-[#B59155]/30 border border-white/15 text-cream hover:text-white transition-all backdrop-blur-sm shadow-sm cursor-pointer"
               >
                 {allExpanded ? "COLLAPSE TO ICONS" : "EXPAND ALL PILLARS"}
@@ -238,12 +207,14 @@ export default function Pillars() {
           </div>
 
           {/* =========================================================================
-              THE THREE INTERACTIVE PILLAR CARDS (Continuous Scroll Growth like the Video)
-              Bottom-anchored (items-end): Small icon tiles smoothly grow upwards with scroll!
+              THE THREE INTERACTIVE PILLAR CARDS
+              - Grow together slowly as you scroll
+              - Curvy shape on the lower side of the box (rounded-b-[44px] to rounded-b-[54px])
+              - Bottom-anchored (items-end)
              ========================================================================= */}
           <div className="flex flex-col md:flex-row items-center md:items-end justify-center gap-4 sm:gap-5 lg:gap-6 max-w-5xl mx-auto w-full">
             {cardConfigs.map((cfg, idx) => {
-              const { item, width, height, compactOpacity, compactScale, expandedOpacity, expandedY, targetProgress } = cfg;
+              const { item, width, height } = cfg;
               const { isHeroCard } = item;
 
               return (
@@ -253,11 +224,11 @@ export default function Pillars() {
                     width,
                     height,
                   }}
-                  onClick={() => scrollToStage(targetProgress)}
-                  className={`group relative flex flex-col justify-between overflow-hidden cursor-pointer select-none transition-shadow duration-300 ${
+                  onClick={() => scrollToProgress(allExpanded ? 0.0 : 0.88)}
+                  className={`group relative flex flex-col justify-between overflow-hidden cursor-pointer select-none transition-shadow duration-300 rounded-[30px] sm:rounded-[36px] lg:rounded-[40px] rounded-b-[42px] sm:rounded-b-[48px] lg:rounded-b-[54px] ${
                     isHeroCard
-                      ? "rounded-[26px] sm:rounded-[30px] bg-gradient-to-b from-[#11233B] via-[#0D1B2E] to-[#102035] border-2 border-[#D1933B] text-white shadow-2xl hover:border-[#F2C779]"
-                      : "rounded-[26px] sm:rounded-[30px] bg-gradient-to-b from-[#FAF4EB] via-[#F4E9D8] to-[#EFE2CE] border border-[#D5BE97] text-[#172D50] shadow-xl hover:shadow-2xl"
+                      ? "bg-gradient-to-b from-[#11233B] via-[#0D1B2E] to-[#102035] border-2 border-[#D1933B] text-white shadow-2xl hover:border-[#F2C779]"
+                      : "bg-gradient-to-b from-[#FAF4EB] via-[#F4E9D8] to-[#EFE2CE] border border-[#D5BE97] text-[#172D50] shadow-xl hover:shadow-2xl"
                   }`}
                 >
                   {/* -------------------------------------------------------------
@@ -284,7 +255,7 @@ export default function Pillars() {
                   </motion.div>
 
                   {/* -------------------------------------------------------------
-                      2. EXPANDED STATE: Revealed smoothly as the box grows with scroll
+                      2. EXPANDED STATE: Grows together with curvy lower shape
                       Full architectural card with arched HD photo & typography
                       ------------------------------------------------------------- */}
                   <motion.div
@@ -292,12 +263,12 @@ export default function Pillars() {
                       opacity: expandedOpacity,
                       y: expandedY,
                     }}
-                    className="w-full h-full flex flex-col justify-between p-4 sm:p-5 lg:p-6 overflow-hidden relative z-20"
+                    className="w-full h-full flex flex-col justify-between p-4 sm:p-5 pb-5 sm:pb-6 overflow-hidden relative z-20"
                   >
                     <div>
-                      {/* Arched Top Image (Razor-Sharp HD Commercial Photography) */}
+                      {/* Arched Top Image */}
                       <div
-                        className={`relative aspect-[16/11] w-full rounded-t-[90px] sm:rounded-t-[110px] overflow-hidden mb-3.5 sm:mb-4 shadow-inner ${
+                        className={`relative aspect-[16/10] w-full rounded-t-[80px] sm:rounded-t-[100px] overflow-hidden mb-3 shadow-inner ${
                           isHeroCard ? "bg-[#0E1D33]" : "bg-[#0E1D33]/5"
                         }`}
                       >
@@ -312,7 +283,7 @@ export default function Pillars() {
                       </div>
 
                       {/* Number & Divider & Bespoke Icon Badge */}
-                      <div className="flex items-center justify-between mb-2">
+                      <div className="flex items-center justify-between mb-1.5">
                         <div
                           className={`flex items-center gap-2 text-xs font-sans font-bold tracking-wider ${
                             isHeroCard ? "text-[#E0BC68]" : "text-[#9E7734]"
@@ -342,7 +313,7 @@ export default function Pillars() {
 
                       {/* Full Serif Title */}
                       <h3
-                        className={`font-serif text-lg sm:text-xl font-normal leading-snug mb-2 transition-colors ${
+                        className={`font-serif text-lg sm:text-[19px] font-normal leading-snug mb-1.5 transition-colors ${
                           isHeroCard
                             ? "text-white group-hover:text-[#E0BC68]"
                             : "text-[#172D50] group-hover:text-[#9E7734]"
@@ -353,7 +324,7 @@ export default function Pillars() {
 
                       {/* Editorial Description */}
                       <p
-                        className={`text-xs sm:text-[13px] font-light leading-relaxed mb-4 line-clamp-3 sm:line-clamp-none ${
+                        className={`text-xs sm:text-[12.5px] font-light leading-relaxed mb-3 line-clamp-3 ${
                           isHeroCard ? "text-[#F4E9D8]/85" : "text-[#4D4233]"
                         }`}
                       >
@@ -361,12 +332,12 @@ export default function Pillars() {
                       </p>
                     </div>
 
-                    {/* Arrow Action Circle */}
+                    {/* Arrow Action Circle & Lower Curvy Accents */}
                     <div className="pt-1 flex items-center justify-between shrink-0">
                       <Link
                         href={item.href}
                         onClick={(e) => e.stopPropagation()}
-                        className={`w-9 h-9 sm:w-10 sm:h-10 rounded-full border flex items-center justify-center transition-all duration-300 ${
+                        className={`w-9 h-9 sm:w-10 sm:h-10 rounded-full border flex items-center justify-center transition-all duration-300 shadow-sm ${
                           isHeroCard
                             ? "border-[#D1933B]/70 text-[#E0BC68] hover:bg-[#D1933B] hover:text-[#0D1B2E]"
                             : "border-[#B59155] text-[#172D50] hover:bg-[#B59155] hover:text-white hover:border-[#B59155]"
@@ -377,7 +348,7 @@ export default function Pillars() {
                       </Link>
 
                       <span
-                        className={`text-[10px] font-sans tracking-widest uppercase opacity-60 ${
+                        className={`text-[10px] font-sans font-medium tracking-widest uppercase opacity-70 ${
                           isHeroCard ? "text-[#E0BC68]" : "text-[#9E7734]"
                         }`}
                       >
