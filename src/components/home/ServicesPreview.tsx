@@ -13,10 +13,9 @@ interface ServiceItem {
   desc: string;
   tags: string[];
   isDark: boolean;
-  arrowType: "circle-right" | "square-up-right";
 }
 
-// SET 1: 01, 02, 03
+// SET 1: Cards 01, 02, 03 (Cream, Navy, Cream)
 const SET_1_SERVICES: ServiceItem[] = [
   {
     slug: "umrah-packages",
@@ -26,7 +25,6 @@ const SET_1_SERVICES: ServiceItem[] = [
     desc: "Custom-built itineraries across economy, standard, and VIP tiers — inclusive of visa, accommodation, transport, meals, and ziyarat.",
     tags: ["Economy to VIP", "Full Ground Logistics", "Custom Itineraries"],
     isDark: false,
-    arrowType: "square-up-right",
   },
   {
     slug: "visa-processing",
@@ -36,7 +34,6 @@ const SET_1_SERVICES: ServiceItem[] = [
     desc: "Fast, reliable visa coordination through approved channels with full documentation support and proactive status monitoring for your agency.",
     tags: ["Ministry Liaison", "Pre-Audit Check", "Real-Time Tracking"],
     isDark: true,
-    arrowType: "circle-right",
   },
   {
     slug: "hotel-bookings",
@@ -46,11 +43,10 @@ const SET_1_SERVICES: ServiceItem[] = [
     desc: "Pre-blocked inventory across categories — from Haram-adjacent luxury towers to value-tier properties in Aziziyah, Misfalah, and Markaziyah.",
     tags: ["Pre-Purchased Blocks", "Haram Proximity", "B2B Price Lock"],
     isDark: false,
-    arrowType: "square-up-right",
   },
 ];
 
-// SET 2: 04, 05, 06 (Interchanges colors & cards: Dark, Light, Dark)
+// SET 2: Cards 04, 05, 06 (Interchanging colors: Navy, Cream, Navy)
 const SET_2_SERVICES: ServiceItem[] = [
   {
     slug: "transportation",
@@ -60,7 +56,6 @@ const SET_2_SERVICES: ServiceItem[] = [
     desc: "Owned modern bus fleet and private VIP vehicles coordinating airport transfers, intercity shuttles, and scheduled Ziyarat journeys.",
     tags: ["Dedicated Fleet", "Intercity Shuttles", "Licensed Chauffeurs"],
     isDark: true,
-    arrowType: "circle-right",
   },
   {
     slug: "ziyarat",
@@ -70,7 +65,6 @@ const SET_2_SERVICES: ServiceItem[] = [
     desc: "Knowledgeable, multilingual spiritual guides conducting organized visits to sacred and historical sites in Makkah and Madinah.",
     tags: ["Multilingual Guides", "AC Luxury Coaches", "Sacred Sites"],
     isDark: false,
-    arrowType: "square-up-right",
   },
   {
     slug: "group-vip",
@@ -80,7 +74,6 @@ const SET_2_SERVICES: ServiceItem[] = [
     desc: "High-discretion executive services including private airport lounge reception, luxury sedan transfers, and dedicated protocol leads.",
     tags: ["Private Terminals", "Executive Sedans", "Dedicated Protocol"],
     isDark: true,
-    arrowType: "circle-right",
   },
 ];
 
@@ -96,7 +89,7 @@ export default function ServicesPreview() {
     return () => window.removeEventListener("resize", handleResize);
   }, []);
 
-  // Track scroll position within this 240vh runway
+  // Track scroll position within this 200vh runway
   const { scrollYProgress } = useScroll({
     target: containerRef,
     offset: ["start start", "end end"],
@@ -112,23 +105,25 @@ export default function ServicesPreview() {
 
   // =========================================================================
   // INTERCHANGING ANIMATION PHYSICS:
-  // As user scrolls through the midpoint (0.35 -> 0.65):
-  // - Set 1 slides up and out (-100% y, opacity 1 -> 0)
-  // - Set 2 slides up from below into position (100% y -> 0, opacity 0 -> 1)
-  // - Slot 1 interchanges: Cream (01) -> Navy (04)
-  // - Slot 2 interchanges: Navy (02) -> Cream (05)
-  // - Slot 3 interchanges: Cream (03) -> Navy (06)
+  // Both sets are FULL SIZE cards (no growing height).
+  // As user scrolls past midpoint (0.35 -> 0.65):
+  // - Set 1 glides up and fades out
+  // - Set 2 glides up from below into the exact same 3 positions
+  // - Colors interchange:
+  //     Slot 1: Cream (01)  -> Navy (04)
+  //     Slot 2: Navy (02)   -> Cream (05)
+  //     Slot 3: Cream (03)  -> Navy (06)
   // =========================================================================
 
-  // Set 1 Motion Transforms
-  const set1Y = useTransform(scrollYProgress, [0.35, 0.58], ["0%", "-115%"], { clamp: true });
-  const set1Opacity = useTransform(scrollYProgress, [0.35, 0.52], [1, 0], { clamp: true });
-  const set1Scale = useTransform(scrollYProgress, [0.35, 0.58], [1, 0.94], { clamp: true });
+  // Set 1 Transforms
+  const set1Y = useTransform(scrollYProgress, [0.35, 0.60], ["0%", "-115%"], { clamp: true });
+  const set1Opacity = useTransform(scrollYProgress, [0.35, 0.54], [1, 0], { clamp: true });
+  const set1Scale = useTransform(scrollYProgress, [0.35, 0.60], [1, 0.94], { clamp: true });
 
-  // Set 2 Motion Transforms
-  const set2Y = useTransform(scrollYProgress, [0.42, 0.65], ["115%", "0%"], { clamp: true });
-  const set2Opacity = useTransform(scrollYProgress, [0.48, 0.65], [0, 1], { clamp: true });
-  const set2Scale = useTransform(scrollYProgress, [0.42, 0.65], [0.94, 1], { clamp: true });
+  // Set 2 Transforms
+  const set2Y = useTransform(scrollYProgress, [0.40, 0.65], ["115%", "0%"], { clamp: true });
+  const set2Opacity = useTransform(scrollYProgress, [0.46, 0.65], [0, 1], { clamp: true });
+  const set2Scale = useTransform(scrollYProgress, [0.40, 0.65], [0.94, 1], { clamp: true });
 
   // Scroll to stage helper
   const scrollToSet = (setNumber: 1 | 2) => {
@@ -148,7 +143,7 @@ export default function ServicesPreview() {
   };
 
   const renderCard = (service: ServiceItem) => {
-    const { isDark, arrowType } = service;
+    const { isDark } = service;
 
     return (
       <Link
@@ -160,7 +155,7 @@ export default function ServicesPreview() {
             : "bg-gradient-to-b from-[#FAF4EB] via-[#F4E9D8] to-[#EFE2CE] border border-[#D5BE97] text-[#172D50] shadow-xl hover:border-[#B59155] hover:shadow-2xl"
         }`}
       >
-        {/* Top Row: Number on Left, Custom Arrow Button on Right */}
+        {/* Top Row: Number on Left, Custom Arrow Button with Video Hover State on Right */}
         <div>
           <div className="flex items-center justify-between mb-4">
             <span
@@ -171,21 +166,24 @@ export default function ServicesPreview() {
               {service.num}
             </span>
 
-            {arrowType === "circle-right" ? (
-              <div className="w-8 h-8 rounded-full bg-[#D1933B] text-[#0D1B2E] flex items-center justify-center transition-all duration-300 group-hover:scale-110 group-hover:bg-[#F2C779] shadow-md">
-                <ArrowRight className="w-4 h-4 stroke-[2.2] transition-transform duration-300 group-hover:translate-x-0.5" />
-              </div>
-            ) : (
+            {/* Interactive Morphing Arrow: Transforms into filled gold circle on hover */}
+            <div className="relative w-8 h-8">
+              {/* Default Arrow Button */}
               <div
-                className={`w-8 h-8 rounded-xl border flex items-center justify-center transition-all duration-300 group-hover:scale-105 ${
+                className={`absolute inset-0 rounded-xl border flex items-center justify-center transition-all duration-300 group-hover:opacity-0 group-hover:scale-75 ${
                   isDark
-                    ? "border-white/20 bg-white/5 text-white group-hover:bg-[#D1933B] group-hover:text-[#0D1B2E] group-hover:border-[#D1933B]"
-                    : "border-black/10 bg-black/5 text-[#172D50] group-hover:bg-[#172D50] group-hover:text-white group-hover:border-[#172D50]"
+                    ? "border-white/20 bg-white/5 text-white"
+                    : "border-black/10 bg-black/5 text-[#172D50]"
                 }`}
               >
-                <ArrowUpRight className="w-4 h-4 stroke-[2] transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                <ArrowUpRight className="w-4 h-4 stroke-[2]" />
               </div>
-            )}
+
+              {/* Hovered State: Filled Gold Circle with Right Arrow (from reference video) */}
+              <div className="absolute inset-0 rounded-full bg-[#D1933B] text-[#0D1B2E] flex items-center justify-center transition-all duration-300 opacity-0 scale-75 group-hover:opacity-100 group-hover:scale-100 shadow-lg shadow-[#D1933B]/30">
+                <ArrowRight className="w-4 h-4 stroke-[2.4] transition-transform duration-300 group-hover:translate-x-0.5" />
+              </div>
+            </div>
           </div>
 
           {/* Subtitle / Category Kicker */}
@@ -240,7 +238,7 @@ export default function ServicesPreview() {
   return (
     <section
       ref={containerRef}
-      className={`relative w-full ${isMobile ? "py-24" : "h-[240vh]"} bg-transparent text-white`}
+      className={`relative w-full ${isMobile ? "py-24" : "h-[200vh]"} bg-transparent text-white`}
       id="services-preview-section"
     >
       {/* Pinned Viewport Container for desktop */}
