@@ -4,7 +4,7 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import Image from "next/image";
-import { ChevronDown, Menu, X, ArrowUpRight } from "lucide-react";
+import { ChevronDown, Menu, X, ArrowUpRight, ArrowRight } from "lucide-react";
 import { NAV_LINKS, SITE_CONFIG } from "@/lib/constants";
 import { cn } from "@/lib/utils";
 import Button from "../ui/Button";
@@ -98,39 +98,66 @@ export default function Navbar() {
                       )}
                     </Link>
 
-                    {/* Luxury Submenu Dropdown */}
+                    {/* Luxury Submenu Dropdown - Solid 100% Opaque High-Contrast Card */}
                     <div
                       className={cn(
-                        "absolute top-full left-1/2 -translate-x-1/2 pt-3 w-80 transition-all duration-300 pointer-events-none group-hover:pointer-events-auto",
+                        "absolute top-full left-1/2 -translate-x-1/2 pt-2.5 w-[380px] transition-all duration-300 pointer-events-none group-hover:pointer-events-auto z-50",
                         activeDropdown === item.label
                           ? "opacity-100 translate-y-0"
                           : "opacity-0 -translate-y-2 pointer-events-none"
                       )}
                     >
-                      <div className="bg-navy-950/98 backdrop-blur-md border border-gold/30 shadow-2xl p-3 space-y-1">
-                        {item.submenu.map((sub) => {
-                          const isSubActive = pathname === sub.href;
-                          return (
-                            <Link
-                              key={sub.href}
-                              href={sub.href}
-                              className={cn(
-                                "block p-2.5 transition-colors group/item",
-                                isSubActive
-                                  ? "bg-navy-800 text-gold"
-                                  : "hover:bg-navy-900 text-cream/90 hover:text-gold"
-                              )}
-                            >
-                              <div className="text-xs font-medium tracking-wide flex items-center justify-between">
-                                <span>{sub.label}</span>
-                                <ArrowUpRight className="w-3 h-3 opacity-0 group-hover/item:opacity-100 transition-opacity text-gold" />
-                              </div>
-                              <p className="text-[10px] text-cream/50 mt-0.5 line-clamp-1 font-light">
-                                {sub.desc}
-                              </p>
-                            </Link>
-                          );
-                        })}
+                      <div className="bg-[#0A1424] border-2 border-[#D1933B]/70 shadow-[0_25px_60px_-10px_rgba(0,0,0,0.95),0_0_25px_rgba(209,147,59,0.25)] rounded-2xl overflow-hidden">
+                        {/* Gold Accent Top Bar */}
+                        <div className="h-1 w-full bg-gradient-to-r from-[#B59155]/20 via-[#D1933B] to-[#B59155]/20" />
+
+                        {/* Dropdown Header Category */}
+                        <div className="px-4 py-2.5 bg-[#060D18] flex items-center justify-between border-b border-white/10">
+                          <span className="text-[10px] font-sans font-bold uppercase tracking-[0.25em] text-[#E0BC68]">
+                            {item.label === "Services" ? "B2B Ground Handling Solutions" : "Holy Cities Portfolios"}
+                          </span>
+                          <span className="text-[10px] font-sans font-medium text-white/50 tracking-wider">
+                            {item.submenu.length} {item.label}
+                          </span>
+                        </div>
+
+                        {/* Submenu Item Links */}
+                        <div className="p-2 space-y-1 bg-[#0A1424]">
+                          {item.submenu.map((sub) => {
+                            const isSubActive = pathname === sub.href;
+                            return (
+                              <Link
+                                key={sub.href}
+                                href={sub.href}
+                                className={cn(
+                                  "block px-3.5 py-2.5 rounded-xl transition-all duration-200 group/item border-l-2",
+                                  isSubActive
+                                    ? "bg-[#132542] border-[#D1933B] text-white"
+                                    : "border-transparent hover:border-[#D1933B] hover:bg-[#12223B]"
+                                )}
+                              >
+                                <div className="text-sm font-serif font-bold tracking-wide flex items-center justify-between text-white group-hover/item:text-[#F2C779] transition-colors">
+                                  <span>{sub.label}</span>
+                                  <ArrowUpRight className="w-4 h-4 text-[#D1933B] opacity-0 group-hover/item:opacity-100 transition-all duration-200 group-hover/item:translate-x-0.5 group-hover/item:-translate-y-0.5 shrink-0" />
+                                </div>
+                                <p className="text-xs text-[#EAE2D5] group-hover/item:text-white mt-0.5 font-light leading-snug transition-colors">
+                                  {sub.desc}
+                                </p>
+                              </Link>
+                            );
+                          })}
+                        </div>
+
+                        {/* Dropdown Footer Action */}
+                        <div className="px-4 py-2.5 bg-[#060D18] border-t border-white/10 text-center">
+                          <Link
+                            href={item.href}
+                            className="inline-flex items-center gap-1.5 text-[11px] font-sans uppercase tracking-[0.22em] font-semibold text-[#D1933B] hover:text-[#F2C779] transition-colors"
+                          >
+                            <span>Explore Full {item.label} Portfolio</span>
+                            <ArrowRight className="w-3.5 h-3.5 stroke-[2]" />
+                          </Link>
+                        </div>
                       </div>
                     </div>
                   </div>
