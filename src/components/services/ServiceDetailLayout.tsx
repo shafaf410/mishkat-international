@@ -7,7 +7,6 @@ import { motion } from "framer-motion";
 import { ServiceDetail } from "@/lib/services";
 import ScrollReveal from "../animations/ScrollReveal";
 import TextReveal from "../animations/TextReveal";
-import ClipRevealImage from "../animations/ClipRevealImage";
 import GoldDivider from "../animations/GoldDivider";
 import Button from "../ui/Button";
 
@@ -163,35 +162,6 @@ export default function ServiceDetailLayout({ service }: ServiceDetailLayoutProp
                 </div>
               </div>
             </ScrollReveal>
-
-            {/* Operational Visuals with Clipping Masks & Parallax */}
-            <div className="space-y-4 pt-6 border-t border-navy/10">
-              <ScrollReveal>
-                <div className="flex items-center justify-between mb-2">
-                  <h3 className="font-serif text-xl sm:text-2xl text-navy font-normal">
-                    Operational Visuals
-                  </h3>
-                  <span className="text-[10px] uppercase font-sans tracking-widest text-gold-dark font-medium">
-                    Verified Photography
-                  </span>
-                </div>
-              </ScrollReveal>
-
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                {service.gallery.map((imgUrl, gIdx) => (
-                  <ClipRevealImage
-                    key={gIdx}
-                    src={imgUrl}
-                    alt={`${service.title} visual ${gIdx + 1}`}
-                    aspectRatio="aspect-[4/3]"
-                    direction={gIdx % 2 === 0 ? "left-to-right" : "bottom-to-top"}
-                    delay={gIdx * 0.15}
-                    className="shadow-md border border-navy/10"
-                    imageClassName="hover:scale-108 transition-transform duration-700"
-                  />
-                ))}
-              </div>
-            </div>
           </div>
 
           {/* Right Sidebar: Specifications & Action */}
