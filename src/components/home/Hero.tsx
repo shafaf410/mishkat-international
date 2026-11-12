@@ -32,6 +32,9 @@ export default function Hero({ onComplete, isUnlocked = false }: HeroProps) {
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = "high";
+
     let img = framesRef.current[frameIndex];
     if (!img || !img.complete || img.naturalWidth === 0) {
       // Gracefully fall back to nearest loaded frame so canvas never stays blank
