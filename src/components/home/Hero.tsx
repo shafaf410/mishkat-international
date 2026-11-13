@@ -35,6 +35,12 @@ export default function Hero({ onComplete, isUnlocked = false }: HeroProps) {
     ctx.imageSmoothingEnabled = true;
     ctx.imageSmoothingQuality = "high";
 
+    const canvasWidth = canvas.width;
+    const canvasHeight = canvas.height;
+    if (canvasWidth === 0 || canvasHeight === 0) return;
+
+    ctx.clearRect(0, 0, canvasWidth, canvasHeight);
+
     let img = framesRef.current[frameIndex];
     if (!img || !img.complete || img.naturalWidth === 0) {
       // Gracefully fall back to nearest loaded frame so canvas never stays blank
@@ -53,10 +59,6 @@ export default function Hero({ onComplete, isUnlocked = false }: HeroProps) {
     }
     if (!img || !img.complete || img.naturalWidth === 0) return;
 
-    const canvasWidth = canvas.width;
-    const canvasHeight = canvas.height;
-    if (canvasWidth === 0 || canvasHeight === 0) return;
-
     const imgRatio = img.naturalWidth / img.naturalHeight;
     const canvasRatio = canvasWidth / canvasHeight;
 
@@ -65,16 +67,19 @@ export default function Hero({ onComplete, isUnlocked = false }: HeroProps) {
     let renderX = 0;
     let renderY = 0;
 
+    // Zero-crop Contain math: 100% of the video frame is completely visible without any cropping
     if (canvasRatio > imgRatio) {
-      renderW = canvasWidth;
-      renderH = canvasWidth / imgRatio;
-      renderX = 0;
-      renderY = (canvasHeight - renderH) / 2;
-    } else {
+      // Screen is wider than video (laptop/desktop): fit height, center horizontally
       renderH = canvasHeight;
       renderW = canvasHeight * imgRatio;
       renderX = (canvasWidth - renderW) / 2;
       renderY = 0;
+    } else {
+      // Screen is taller than video (mobile/tablet): fit width, center vertically
+      renderW = canvasWidth;
+      renderH = canvasWidth / imgRatio;
+      renderX = 0;
+      renderY = (canvasHeight - renderH) / 2;
     }
 
     ctx.drawImage(img, renderX, renderY, renderW, renderH);
@@ -89,7 +94,7 @@ export default function Hero({ onComplete, isUnlocked = false }: HeroProps) {
     for (let i = 1; i <= TOTAL_FRAMES; i++) {
       const img = new window.Image();
       const numStr = String(i).padStart(3, "0");
-      img.src = `/frames/frame_${numStr}.jpg`;
+      img.src = `/frames/frame_${numStr}.jpg?v=2`;
 
       img.onload = () => {
         if (!isMounted) return;
@@ -428,14 +433,14 @@ export default function Hero({ onComplete, isUnlocked = false }: HeroProps) {
         {/* Instant Native Poster: Renders frame 001 immediately so screen is NEVER blank */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
-          src="/frames/frame_001.jpg"
+          src="/frames/frame_001.jpg?v=2"
           alt="Mishkat Hospitality Brand Film"
-          className="absolute inset-0 w-full h-full object-cover pointer-events-none"
+          className="absolute inset-0 w-full h-full object-contain pointer-events-none"
         />
 
         <canvas
           ref={canvasRef}
-          className="relative w-full h-full object-cover block cursor-default z-[1]"
+          className="relative w-full h-full object-contain block cursor-default z-[1]"
         />
 
         {/* Minimal Initial Spinner */}
