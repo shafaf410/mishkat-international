@@ -67,19 +67,17 @@ export default function Hero({ onComplete, isUnlocked = false }: HeroProps) {
     let renderX = 0;
     let renderY = 0;
 
-    // Zero-crop Contain math: 100% of the video frame is completely visible without any cropping
+    // Full-bleed edge-to-edge cover math: completely eliminates black bars on both sides
     if (canvasRatio > imgRatio) {
-      // Screen is wider than video (laptop/desktop): fit height, center horizontally
-      renderH = canvasHeight;
-      renderW = canvasHeight * imgRatio;
-      renderX = (canvasWidth - renderW) / 2;
-      renderY = 0;
-    } else {
-      // Screen is taller than video (mobile/tablet): fit width, center vertically
       renderW = canvasWidth;
       renderH = canvasWidth / imgRatio;
       renderX = 0;
       renderY = (canvasHeight - renderH) / 2;
+    } else {
+      renderH = canvasHeight;
+      renderW = canvasHeight * imgRatio;
+      renderX = (canvasWidth - renderW) / 2;
+      renderY = 0;
     }
 
     ctx.drawImage(img, renderX, renderY, renderW, renderH);
@@ -435,12 +433,12 @@ export default function Hero({ onComplete, isUnlocked = false }: HeroProps) {
         <img
           src="/frames/frame_001.jpg?v=2"
           alt="Mishkat Hospitality Brand Film"
-          className="absolute inset-0 w-full h-full object-contain pointer-events-none"
+          className="absolute inset-0 w-full h-full object-cover pointer-events-none"
         />
 
         <canvas
           ref={canvasRef}
-          className="relative w-full h-full object-contain block cursor-default z-[1]"
+          className="relative w-full h-full object-cover block cursor-default z-[1]"
         />
 
         {/* Minimal Initial Spinner */}
