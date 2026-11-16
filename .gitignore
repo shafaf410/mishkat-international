@@ -27,6 +27,10 @@ yarn-error.log*
 
 # local video sources in root
 /*.mp4
+/*.png
+
+# user documents
+*.pdf
 
 # vercel
 .vercel
