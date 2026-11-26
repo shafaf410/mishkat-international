@@ -4,7 +4,7 @@ import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { ArrowRight } from "lucide-react";
-import { motion, useScroll, useTransform, useMotionValueEvent } from "framer-motion";
+import { motion, useMotionValue, useTransform } from "framer-motion";
 
 interface PillarItem {
   id: number;
@@ -81,18 +81,41 @@ export default function Pillars() {
   const isMobile = windowWidth < 768;
   const isTablet = windowWidth >= 768 && windowWidth < 1024;
 
-  // Track scroll position within this 280vh runway
-  const { scrollYProgress } = useScroll({
-    target: containerRef,
-    offset: ["start start", "end end"],
-  });
+  const scrollProgressMotion = useMotionValue(0);
 
-  useMotionValueEvent(scrollYProgress, "change", (latest) => {
-    setScrollProgress(latest);
-  });
+  useEffect(() => {
+    const handleScroll = () => {
+      if (!containerRef.current) return;
+      const rect = containerRef.current.getBoundingClientRect();
+      const scrollableDistance = rect.height - window.innerHeight;
+      if (scrollableDistance <= 0) return;
+
+      const current = -rect.top;
+      const raw = Math.min(1, Math.max(0, current / scrollableDistance));
+      scrollProgressMotion.set(raw);
+      setScrollProgress(raw);
+    };
+
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    window.addEventListener("resize", handleScroll, { passive: true });
+    handleScroll();
+
+    const lenis = typeof window !== "undefined" ? (window as any).__lenis : null;
+    if (lenis && typeof lenis.on === "function") {
+      lenis.on("scroll", handleScroll);
+    }
+
+    return () => {
+      window.removeEventListener("scroll", handleScroll);
+      window.removeEventListener("resize", handleScroll);
+      if (lenis && typeof lenis.off === "function") {
+        lenis.off("scroll", handleScroll);
+      }
+    };
+  }, [scrollProgressMotion]);
 
   // ALL THREE CARDS GROW TOGETHER SLOWLY
-  const p = useTransform(scrollYProgress, [0.08, 0.84], [0, 1], { clamp: true });
+  const p = useTransform(scrollProgressMotion, [0.08, 0.84], [0, 1], { clamp: true });
 
   // Dimensions: Calibrated so full curvy lower shape and action button are 100% visible on any viewport
   const compactW = isMobile ? "100%" : isTablet ? 120 : 140;
