@@ -92,7 +92,7 @@ export default function Hero({ onComplete, isUnlocked = false }: HeroProps) {
     for (let i = 1; i <= TOTAL_FRAMES; i++) {
       const img = new window.Image();
       const numStr = String(i).padStart(3, "0");
-      img.src = `/frames/frame_${numStr}.jpg?v=2`;
+      img.src = `/frames/frame_${numStr}.jpg?v=3`;
 
       img.onload = () => {
         if (!isMounted) return;
@@ -431,7 +431,7 @@ export default function Hero({ onComplete, isUnlocked = false }: HeroProps) {
         {/* Instant Native Poster: Renders frame 001 immediately so screen is NEVER blank */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
-          src="/frames/frame_001.jpg?v=2"
+          src="/frames/frame_001.jpg?v=3"
           alt="Mishkat Hospitality Brand Film"
           className="absolute inset-0 w-full h-full object-cover pointer-events-none"
         />
