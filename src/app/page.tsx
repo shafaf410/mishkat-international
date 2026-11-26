@@ -111,7 +111,7 @@ export default function HomePage() {
         </div>
 
         {/* Subsequent Sections (Brand Promise, Final CTA) */}
-        <div className="relative z-10 bg-[#FAF6F0]">
+        <div className="relative z-10 bg-[#060B14]">
           <BrandPromise />
           <FinalCTA />
         </div>

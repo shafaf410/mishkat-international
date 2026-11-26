@@ -5,9 +5,9 @@ import { MapPin, Phone, Mail, Globe, ArrowUpRight } from "lucide-react";
 
 export default function Footer() {
   return (
-    <footer className="bg-navy-950 text-cream border-t border-gold/25 relative overflow-hidden">
+    <footer className="bg-[#050A14] text-cream border-t border-[#C5A46D]/30 relative overflow-hidden">
       {/* Subtle Architectural Grid Pattern */}
-      <div className="absolute inset-0 bg-pattern-arch opacity-40 pointer-events-none" />
+      <div className="absolute inset-0 bg-pattern-arch opacity-20 pointer-events-none" />
 
       {/* Main Footer Content */}
       <div className="max-w-content mx-auto px-4 sm:px-6 lg:px-8 pt-16 sm:pt-20 pb-12 relative z-10">
