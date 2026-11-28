@@ -31,18 +31,16 @@ export default function HomePage() {
   return (
     <PageTransition>
       {/* 
-        Hero Section: 120-frame scroll animation of the Hospitality brand film.
-        Smooth cinematic single-scroll glide to the final blue logo frame.
+        Hero Section: Fullscreen cinematic video (removed once completed/skipped to reveal AboutPreview).
       */}
-      <Hero onComplete={handleComplete} isUnlocked={unlocked} />
+      {!unlocked && <Hero onComplete={handleComplete} isUnlocked={unlocked} />}
 
       {/* 
-        Section 02 (About Mishkat) glides smoothly OVER the static blue logo frame!
-        The blue page stays pinned while Section 02 glides up with an architectural drop-shadow.
+        Section 02 (About Mishkat) follows cleanly below the 100dvh Hero once unlocked.
       */}
       <div
         id="mishkat-content"
-        className="relative z-10 w-full shadow-[0_-30px_70px_rgba(0,0,0,0.7)] -mt-[100vh]"
+        className="relative z-10 w-full shadow-[0_-30px_70px_rgba(0,0,0,0.7)]"
       >
         {/* Section 02: About Mishkat (Kept as is: Sunny morning Clock Tower background) */}
         <AboutPreview />

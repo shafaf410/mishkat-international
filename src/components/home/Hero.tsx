@@ -1,9 +1,52 @@
 "use client";
 
 import { useEffect, useRef, useState, useCallback } from "react";
-import { ChevronDown, Play, Pause, RotateCcw, FastForward } from "lucide-react";
+import gsap from "gsap";
+import { Volume2, VolumeX, ArrowRight } from "lucide-react";
 
-const TOTAL_FRAMES = 120;
+/* ============================================================================
+ * 1. ASSETS & CONFIG — Edit video, captions, timing & colors here
+ * ========================================================================== */
+const VIDEO_DESKTOP = "/videos/full-hero.mp4?v=audio3";
+const VIDEO_MOBILE = "/videos/full-hero-mobile.mp4?v=audio3";
+const POSTER_FALLBACK = "/videos/full-hero-poster.jpg";
+const HOLD_AFTER_VIDEO_MS = 900;
+
+const COLORS = {
+  bg: "#0B0B0B",
+  gold: "#C8A24A",
+  offWhite: "#F5F1E8",
+};
+
+interface ChapterConfig {
+  id: string;
+  label: string;
+  headline: string;
+  body: string;
+}
+
+const CHAPTERS: ChapterConfig[] = [
+  {
+    id: "01",
+    label: "01 · FLIGHT",
+    headline: "Your journey begins in the air",
+    body: "From the moment your flight leaves the ground, Mishkat is with you, planning every step to Makkah.",
+  },
+  {
+    id: "02",
+    label: "02 · TRANSPORTATION",
+    headline: "Seamless transportation",
+    body: "Comfortable coaches and private taxis, meeting you at arrivals and carrying you to the Holy City.",
+  },
+  {
+    id: "03",
+    label: "03 · HOSPITALITY",
+    headline: "Hospitality and hotels",
+    body: "Warm reception, assisted check-in and rooms with a view of the Kaaba.",
+  },
+];
+
+type HeroState = "idle" | "playing" | "ended" | "locked";
 
 interface HeroProps {
   onComplete?: () => void;
@@ -11,531 +54,675 @@ interface HeroProps {
 }
 
 export default function Hero({ onComplete, isUnlocked = false }: HeroProps) {
-  const containerRef = useRef<HTMLDivElement | null>(null);
-  const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const [loaded, setLoaded] = useState(false);
-  const [scrollProgress, setScrollProgress] = useState(0);
-  const [isAutoScrolling, setIsAutoScrolling] = useState(false);
-  const [hasCompleted, setHasCompleted] = useState(isUnlocked);
+  const [loaderVisible, setLoaderVisible] = useState(true);
+  const [loaderFading, setLoaderFading] = useState(false);
+  const [loadProgress, setLoadProgress] = useState(0);
 
-  const framesRef = useRef<HTMLImageElement[]>([]);
-  const currentFrameRef = useRef(0);
-  const autoScrollRafRef = useRef<number | null>(null);
-  const isAutoScrollingRef = useRef(false);
-  const hasTriggeredCompleteRef = useRef(isUnlocked);
-  const hasTriggeredFirstScrollRef = useRef(false);
+  const [currentIndex, setCurrentIndex] = useState(0);
+  const [heroState, setHeroState] = useState<HeroState>("locked");
+  const [soundOn, setSoundOn] = useState(true);
+  const [browserMuted, setBrowserMuted] = useState(false);
+  const [posterFallback, setPosterFallback] = useState(false);
+  const [exiting, setExiting] = useState(false);
 
-  // High-performance canvas drawing with aspect ratio cover math & fallback
-  const drawFrame = useCallback((frameIndex: number) => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return;
+  const videoRef = useRef<HTMLVideoElement | null>(null);
+  const captionBoxRef = useRef<HTMLDivElement | null>(null);
+  const captionRef = useRef<HTMLDivElement | null>(null);
+  const stateRef = useRef<HeroState>("locked");
+  const indexRef = useRef(0);
+  const soundRef = useRef(true);
+  const userExplicitlyMutedRef = useRef(false);
+  const blobUrlRef = useRef<string | null>(null);
+  const holdTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const wasPlayingBeforeHideRef = useRef(false);
 
-    ctx.imageSmoothingEnabled = true;
-    ctx.imageSmoothingQuality = "high";
-
-    const canvasWidth = canvas.width;
-    const canvasHeight = canvas.height;
-    if (canvasWidth === 0 || canvasHeight === 0) return;
-
-    ctx.clearRect(0, 0, canvasWidth, canvasHeight);
-
-    let img = framesRef.current[frameIndex];
-    if (!img || !img.complete || img.naturalWidth === 0) {
-      // Gracefully fall back to nearest loaded frame so canvas never stays blank
-      for (let offset = 1; offset < TOTAL_FRAMES; offset++) {
-        const prev = framesRef.current[frameIndex - offset];
-        if (prev && prev.complete && prev.naturalWidth > 0) {
-          img = prev;
-          break;
-        }
-        const next = framesRef.current[frameIndex + offset];
-        if (next && next.complete && next.naturalWidth > 0) {
-          img = next;
-          break;
-        }
-      }
+  useEffect(() => {
+    soundRef.current = soundOn;
+    if (videoRef.current) {
+      videoRef.current.muted = !soundOn;
+      videoRef.current.volume = 1;
     }
-    if (!img || !img.complete || img.naturalWidth === 0) return;
+  }, [soundOn]);
 
-    const imgRatio = img.naturalWidth / img.naturalHeight;
-    const canvasRatio = canvasWidth / canvasHeight;
-
-    let renderW = canvasWidth;
-    let renderH = canvasHeight;
-    let renderX = 0;
-    let renderY = 0;
-
-    // Full-bleed edge-to-edge cover math: completely eliminates black bars on both sides
-    if (canvasRatio > imgRatio) {
-      renderW = canvasWidth;
-      renderH = canvasWidth / imgRatio;
-      renderX = 0;
-      renderY = (canvasHeight - renderH) / 2;
-    } else {
-      renderH = canvasHeight;
-      renderW = canvasHeight * imgRatio;
-      renderX = (canvasWidth - renderW) / 2;
-      renderY = 0;
-    }
-
-    ctx.drawImage(img, renderX, renderY, renderW, renderH);
+  const setMachineState = useCallback((next: HeroState) => {
+    stateRef.current = next;
+    setHeroState(next);
   }, []);
 
-  // Preload all 120 frames of the Hospitality brand film with instant draw on load
+  // Lock vertical page scroll permanently on the fullscreen Hero
+  const lockPageScroll = useCallback((shouldLock: boolean) => {
+    const lenis = typeof window !== "undefined" ? (window as any).__lenis : null;
+    if (shouldLock) {
+      document.documentElement.style.overflow = "hidden";
+      document.documentElement.style.height = "100dvh";
+      document.documentElement.style.overscrollBehavior = "none";
+      document.body.style.overflow = "hidden";
+      document.body.style.height = "100dvh";
+      document.body.style.overscrollBehavior = "none";
+      if (lenis && typeof lenis.stop === "function") lenis.stop();
+    } else {
+      document.documentElement.style.overflow = "";
+      document.documentElement.style.height = "";
+      document.documentElement.style.overscrollBehavior = "";
+      document.body.style.overflow = "";
+      document.body.style.height = "";
+      document.body.style.overscrollBehavior = "";
+      if (lenis && typeof lenis.start === "function") lenis.start();
+    }
+  }, []);
+
   useEffect(() => {
-    let isMounted = true;
-    let loadedCount = 0;
-    const images: HTMLImageElement[] = [];
+    window.scrollTo(0, 0);
+    lockPageScroll(true);
+    return () => lockPageScroll(false);
+  }, [lockPageScroll]);
 
-    for (let i = 1; i <= TOTAL_FRAMES; i++) {
-      const img = new window.Image();
-      const numStr = String(i).padStart(3, "0");
-      img.src = `/frames/frame_${numStr}.jpg?v=3`;
-
-      img.onload = () => {
-        if (!isMounted) return;
-        loadedCount++;
-
-        // If this is frame 1 (or current active frame), paint immediately!
-        if (i === 1 || i - 1 === Math.floor(currentFrameRef.current)) {
-          drawFrame(Math.floor(currentFrameRef.current));
-        }
-
-        // Also if frame 0 is already complete and hasn't been drawn, paint it
-        if (images[0]?.complete && images[0]?.naturalWidth > 0) {
-          drawFrame(Math.floor(currentFrameRef.current));
-        }
-
-        if (loadedCount >= 3) {
-          setLoaded(true);
-        }
-      };
-
-      img.onerror = () => {
-        if (!isMounted) return;
-        loadedCount++;
-        if (loadedCount >= 3) {
-          setLoaded(true);
-        }
-      };
-
-      images.push(img);
+  // Seek video to frame 1 cleanly
+  const seekFrameOne = useCallback((video: HTMLVideoElement | null) => {
+    if (!video) return;
+    video.pause();
+    const applySeek = () => {
+      try {
+        video.currentTime = 0;
+      } catch {
+        // Ignore if metadata not yet loaded
+      }
+      const vAny = video as any;
+      if (typeof vAny.requestVideoFrameCallback === "function") {
+        vAny.requestVideoFrameCallback(() => {});
+      }
+    };
+    if (video.readyState >= 1) {
+      applySeek();
+    } else {
+      video.addEventListener("loadedmetadata", applySeek, { once: true });
     }
-    framesRef.current = images;
+  }, []);
 
-    // Check if frame 0 was already cached in browser memory
-    if (images[0]?.complete && images[0]?.naturalWidth > 0) {
-      drawFrame(0);
-      setLoaded(true);
-    }
+  // Streamed video loader with single retry & poster fallback
+  useEffect(() => {
+    let cancelled = false;
+    const isMobile = window.innerWidth < 768;
+    const sourceUrl = isMobile ? VIDEO_MOBILE : VIDEO_DESKTOP;
+
+    const fetchWithRetry = async (attempt = 1): Promise<string | null> => {
+      try {
+        const res = await fetch(sourceUrl);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+        const contentLengthHeader = res.headers.get("Content-Length");
+        const totalBytes = contentLengthHeader ? parseInt(contentLengthHeader, 10) : 0;
+
+        if (!res.body) {
+          const blob = await res.blob();
+          return URL.createObjectURL(blob);
+        }
+
+        const reader = res.body.getReader();
+        const chunks: BlobPart[] = [];
+        let receivedBytes = 0;
+
+        while (true) {
+          const { done, value } = await reader.read();
+          if (cancelled) return null;
+          if (done) break;
+          if (value) {
+            chunks.push(value);
+            receivedBytes += value.byteLength;
+            if (totalBytes > 0) {
+              setLoadProgress(Math.min(99, Math.round((receivedBytes / totalBytes) * 100)));
+            } else {
+              setLoadProgress((prev) => Math.min(95, prev + 2));
+            }
+          }
+        }
+
+        const blob = new Blob(chunks, { type: "video/mp4" });
+        return URL.createObjectURL(blob);
+      } catch {
+        if (attempt === 1 && !cancelled) {
+          return fetchWithRetry(2);
+        }
+        return null;
+      }
+    };
+
+    const loadVideo = async () => {
+      const blobUrl = await fetchWithRetry();
+      if (cancelled) return;
+
+      if (blobUrl) {
+        blobUrlRef.current = blobUrl;
+        const vid = videoRef.current;
+        if (vid) {
+          vid.src = blobUrl;
+          vid.load();
+          seekFrameOne(vid);
+        }
+      } else {
+        setPosterFallback(true);
+      }
+
+      setLoadProgress(100);
+      setLoaderFading(true);
+
+      setTimeout(() => {
+        if (cancelled) return;
+        setLoaderVisible(false);
+        setMachineState("idle");
+
+        if (captionRef.current) {
+          gsap.fromTo(
+            captionRef.current,
+            { opacity: 0, y: 24 },
+            { opacity: 1, y: 0, duration: 0.8, ease: "power3.out" }
+          );
+        }
+      }, 600);
+    };
+
+    loadVideo();
 
     return () => {
-      isMounted = false;
-      images.forEach((img) => {
-        img.onload = null;
-        img.onerror = null;
-      });
-    };
-  }, [drawFrame]);
-
-  // Responsive canvas resizing with DPR
-  useEffect(() => {
-    const handleResize = () => {
-      const canvas = canvasRef.current;
-      if (!canvas) return;
-
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const width = window.innerWidth;
-      const height = window.innerHeight;
-
-      if (width === 0 || height === 0) return;
-
-      canvas.width = Math.round(width * dpr);
-      canvas.height = Math.round(height * dpr);
-
-      drawFrame(Math.floor(currentFrameRef.current));
-    };
-
-    handleResize();
-    window.addEventListener("resize", handleResize);
-    return () => window.removeEventListener("resize", handleResize);
-  }, [drawFrame]);
-
-  // Handle completion trigger
-  const triggerCompletion = useCallback(() => {
-    if (!hasTriggeredCompleteRef.current) {
-      hasTriggeredCompleteRef.current = true;
-      setHasCompleted(true);
-      if (onComplete) {
-        onComplete();
+      cancelled = true;
+      if (blobUrlRef.current) {
+        URL.revokeObjectURL(blobUrlRef.current);
       }
-    }
-  }, [onComplete]);
+    };
+  }, [seekFrameOne, setMachineState]);
 
-  // Scroll handler: scrubs through 120 frames strictly within the pinned track
-  useEffect(() => {
-    const handleScroll = () => {
-      const container = containerRef.current;
-      if (!container) return;
+  // Animate caption & translucent box evidently when chapter index changes
+  const updateChapterIndex = useCallback((nextIdx: number) => {
+    if (indexRef.current === nextIdx) return;
+    indexRef.current = nextIdx;
+    setCurrentIndex(nextIdx);
 
-      const rect = container.getBoundingClientRect();
-      const scrubDistance = window.innerHeight * 1.2;
-
-      if (scrubDistance <= 0) return;
-
-      // Distance scrolled into container
-      const scrolled = -rect.top;
-      const p = Math.min(1, Math.max(0, scrolled / scrubDistance));
-
-      setScrollProgress(p);
-
-      const targetFrame = Math.min(
-        TOTAL_FRAMES - 1,
-        Math.floor(p * (TOTAL_FRAMES - 1))
+    if (captionBoxRef.current) {
+      gsap.fromTo(
+        captionBoxRef.current,
+        { borderColor: "rgba(200, 162, 74, 0.85)", boxShadow: "0 0 32px rgba(200, 162, 74, 0.25)" },
+        {
+          borderColor: "rgba(200, 162, 74, 0.25)",
+          boxShadow: "0 20px 50px rgba(0, 0, 0, 0.45)",
+          duration: 0.9,
+          ease: "power2.out",
+        }
       );
-
-      if (targetFrame !== currentFrameRef.current) {
-        currentFrameRef.current = targetFrame;
-        drawFrame(targetFrame);
-      }
-
-      // If scroll reaches 90% or more, unlock Section 02 so it glides up into place
-      if (p >= 0.90) {
-        triggerCompletion();
-      }
-    };
-
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    handleScroll();
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, [drawFrame, triggerCompletion]);
-
-  // Stop auto-scroll if running
-  const stopAutoScroll = useCallback(() => {
-    if (autoScrollRafRef.current) {
-      cancelAnimationFrame(autoScrollRafRef.current);
-      autoScrollRafRef.current = null;
     }
-    isAutoScrollingRef.current = false;
-    setIsAutoScrolling(false);
+
+    if (captionRef.current) {
+      gsap.fromTo(
+        captionRef.current,
+        { opacity: 0, y: 28, filter: "blur(4px)" },
+        { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.65, ease: "power3.out" }
+      );
+    }
   }, []);
 
-  // Programmatic smooth single-scroll glide through the entire 120-frame sequence
-  const startAutoScroll = useCallback(() => {
-    const container = containerRef.current;
-    if (!container) return;
+  // Sync chapter title/caption to video playback progress
+  const handleTimeUpdate = useCallback(() => {
+    const vid = videoRef.current;
+    if (!vid || !vid.duration || Number.isNaN(vid.duration)) return;
 
-    if (isAutoScrollingRef.current) return;
-    isAutoScrollingRef.current = true;
-    setIsAutoScrolling(true);
-    hasTriggeredFirstScrollRef.current = true;
+    const progress = vid.currentTime / vid.duration;
+    const chapterIdx = Math.min(
+      CHAPTERS.length - 1,
+      Math.floor(progress * CHAPTERS.length)
+    );
+    updateChapterIndex(chapterIdx);
+  }, [updateChapterIndex]);
 
-    const startScroll = window.scrollY;
-    // Glides through the film and stops exactly at the final brand logo frame
-    const scrubDistance = window.innerHeight * 1.2;
-    const targetScroll = container.offsetTop + scrubDistance;
-    const distance = targetScroll - startScroll;
+  // Automatically transition to AboutPreview (#mishkat-content) after video finishes or when skipped
+  const goToAboutSection = useCallback(() => {
+    if (holdTimerRef.current) {
+      clearTimeout(holdTimerRef.current);
+      holdTimerRef.current = null;
+    }
+    const vid = videoRef.current;
+    if (vid && !vid.paused) vid.pause();
+    setExiting(true);
+    setTimeout(() => {
+      lockPageScroll(false);
+      window.scrollTo(0, 0);
+      window.dispatchEvent(new CustomEvent("mishkat:hero-unlocked"));
+      onComplete?.();
+    }, 550);
+  }, [lockPageScroll, onComplete]);
 
-    if (distance <= 5) {
-      triggerCompletion();
-      isAutoScrollingRef.current = false;
-      setIsAutoScrolling(false);
-      currentFrameRef.current = TOTAL_FRAMES - 1;
-      drawFrame(TOTAL_FRAMES - 1);
+  // Play the single continuous video from start with sound (fallback to muted if browser blocks)
+  const playVideo = useCallback(() => {
+    const vid = videoRef.current;
+    if (posterFallback || !vid) {
+      updateChapterIndex(CHAPTERS.length - 1);
+      setMachineState("ended");
       return;
     }
 
-    // Pacing: film scrubs gracefully, decelerating right on the final emblem frame (~3.2s total)
-    const duration = 3200;
-    const startTime = performance.now();
-    const lenis = typeof window !== "undefined" ? (window as any).__lenis : null;
+    setMachineState("playing");
+    vid.currentTime = 0;
+    vid.volume = 1;
+    vid.muted = !soundRef.current;
+    const playPromise = vid.play();
+    if (playPromise && typeof playPromise.catch === "function") {
+      playPromise.catch(() => {
+        // Browser blocked unmuted playback on wheel; fall back to muted and prompt tap to unmute
+        vid.muted = true;
+        setSoundOn(false);
+        setBrowserMuted(true);
+        vid.play().catch(() => {
+          setMachineState("idle");
+        });
+      });
+    }
+  }, [posterFallback, setMachineState, updateChapterIndex]);
 
-    const step = (now: number) => {
-      if (!isAutoScrollingRef.current) return;
+  const handleVideoEnded = useCallback(() => {
+    updateChapterIndex(CHAPTERS.length - 1);
+    setMachineState("ended");
+    holdTimerRef.current = setTimeout(() => {
+      goToAboutSection();
+    }, HOLD_AFTER_VIDEO_MS);
+  }, [goToAboutSection, setMachineState, updateChapterIndex]);
 
-      const elapsed = now - startTime;
-      const t = Math.min(1, elapsed / duration);
-
-      // Cosine ease: starts gracefully, glides continuously, decelerates like silk
-      const easeT = (1 - Math.cos(t * Math.PI)) / 2;
-      const currentY = startScroll + distance * easeT;
-
-      // Smoothly update actual window scroll
-      window.scrollTo(0, currentY);
-
-      // Calculate frame index based on film track travel (0 to 1 across distance)
-      const filmProgress = Math.min(
-        1,
-        Math.max(0, (currentY - container.offsetTop) / (scrubDistance || 1))
-      );
-      setScrollProgress(filmProgress);
-
-      const frameIndex = Math.min(
-        TOTAL_FRAMES - 1,
-        Math.floor(filmProgress * (TOTAL_FRAMES - 1))
-      );
-      currentFrameRef.current = frameIndex;
-      drawFrame(frameIndex);
-
-      // Unlock Section 02 as the film completes
-      if (filmProgress >= 0.95 || t >= 0.88) {
-        triggerCompletion();
-      }
-
-      if (t < 1) {
-        autoScrollRafRef.current = requestAnimationFrame(step);
-      } else {
-        window.scrollTo(0, targetScroll);
-        currentFrameRef.current = TOTAL_FRAMES - 1;
-        drawFrame(TOTAL_FRAMES - 1);
-        setScrollProgress(1);
-        isAutoScrollingRef.current = false;
-        setIsAutoScrolling(false);
-        triggerCompletion();
-        autoScrollRafRef.current = null;
-      }
-    };
-
-    autoScrollRafRef.current = requestAnimationFrame(step);
-  }, [triggerCompletion, drawFrame]);
-
-  // Clean up RAF on component unmount only
   useEffect(() => {
     return () => {
-      if (autoScrollRafRef.current) {
-        cancelAnimationFrame(autoScrollRafRef.current);
+      if (holdTimerRef.current) {
+        clearTimeout(holdTimerRef.current);
       }
     };
   }, []);
 
-  // Ensure scroll starts from top on initial mount
-  useEffect(() => {
-    if (typeof window !== "undefined") {
-      window.scrollTo(0, 0);
-    }
-  }, []);
+  // Unified gesture handler
+  const handleGesture = useCallback(
+    (direction: "forward" | "backward") => {
+      const state = stateRef.current;
+      if (state === "playing" || state === "locked") return;
 
-  // =========================================================================
-  // TRIGGER AUTO-SCROLL ON FIRST USER INTERACTION (WHEEL / SWIPE / SCROLL / KEYS):
-  // =========================================================================
-  useEffect(() => {
-    if (hasCompleted || isUnlocked) return;
-
-    if (typeof window !== "undefined" && "scrollRestoration" in window.history) {
-      window.history.scrollRestoration = "manual";
-    }
-
-    const triggerOnFirstScroll = () => {
-      if (
-        !hasTriggeredFirstScrollRef.current &&
-        !isAutoScrollingRef.current &&
-        !hasCompleted
-      ) {
-        startAutoScroll();
+      if (direction === "forward") {
+        if (state === "idle") {
+          playVideo();
+        }
+        // When ended, do NOT scroll down — stay on final frame
+      } else if (direction === "backward" && state === "ended") {
+        // Re-watch from start on backward gesture from ended state
+        updateChapterIndex(0);
+        seekFrameOne(videoRef.current);
+        setMachineState("idle");
       }
-    };
+    },
+    [playVideo, seekFrameOne, setMachineState, updateChapterIndex]
+  );
 
-    // 1. Wheel event (mouse wheel / trackpad scroll down)
-    const onWheel = (e: WheelEvent) => {
-      if (e.deltaY > 0 && !hasCompleted && !isUnlocked) {
-        triggerOnFirstScroll();
-      } else if (e.deltaY < -60 && isAutoScrollingRef.current) {
-        stopAutoScroll();
-      }
-    };
-
-    // 2. Touch swipe (mobile / tablet swipe down)
+  // Wheel, Touch (40px threshold), and Keyboard listeners
+  useEffect(() => {
+    let touchStartX = 0;
     let touchStartY = 0;
+    let lastWheelTime = 0;
+
+    const isHeroAtTop = () => window.scrollY <= 10;
+
+    const onWheel = (e: WheelEvent) => {
+      if (!isHeroAtTop()) return;
+      if (stateRef.current === "locked") return;
+
+      if (!(stateRef.current === "ended" && e.deltaY > 0)) {
+        e.preventDefault();
+      }
+
+      if (stateRef.current === "playing") return;
+
+      const now = Date.now();
+      if (now - lastWheelTime < 350) return;
+      if (Math.abs(e.deltaY) < 8 && Math.abs(e.deltaX) < 8) return;
+
+      lastWheelTime = now;
+      const delta = Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
+      handleGesture(delta > 0 ? "forward" : "backward");
+    };
+
     const onTouchStart = (e: TouchEvent) => {
+      if (!isHeroAtTop()) return;
+      touchStartX = e.touches[0].clientX;
       touchStartY = e.touches[0].clientY;
     };
-    const onTouchMove = (e: TouchEvent) => {
-      const diff = touchStartY - e.touches[0].clientY;
-      if (diff > 5 && !hasCompleted && !isUnlocked) {
-        triggerOnFirstScroll();
-      }
+
+    const onTouchEnd = (e: TouchEvent) => {
+      if (!isHeroAtTop()) return;
+      if (stateRef.current === "playing" || stateRef.current === "locked") return;
+
+      const touchEndX = e.changedTouches[0].clientX;
+      const touchEndY = e.changedTouches[0].clientY;
+      const dx = touchStartX - touchEndX;
+      const dy = touchStartY - touchEndY;
+
+      if (Math.abs(dx) < 40 && Math.abs(dy) < 40) return;
+
+      const primaryDelta = Math.abs(dy) >= Math.abs(dx) ? dy : dx;
+      handleGesture(primaryDelta > 0 ? "forward" : "backward");
     };
 
-    // 3. Keyboard arrow down / space / page down
     const onKeyDown = (e: KeyboardEvent) => {
+      if (!isHeroAtTop()) return;
+      if (stateRef.current === "locked") return;
+
       if (
-        (e.key === "ArrowDown" || e.key === "PageDown" || e.key === " ") &&
-        !hasCompleted &&
-        !isUnlocked
+        e.key === "ArrowDown" ||
+        e.key === "ArrowRight" ||
+        e.key === "PageDown" ||
+        e.key === " "
       ) {
-        triggerOnFirstScroll();
+        e.preventDefault();
+        handleGesture("forward");
+      } else if (
+        e.key === "ArrowUp" ||
+        e.key === "ArrowLeft" ||
+        e.key === "PageUp"
+      ) {
+        e.preventDefault();
+        handleGesture("backward");
       }
     };
 
-    // 4. Fallback native page scroll
-    const onScroll = () => {
-      if (window.scrollY > 2 && !hasCompleted && !isUnlocked && !isAutoScrollingRef.current) {
-        triggerOnFirstScroll();
-      }
-    };
-
-    window.addEventListener("wheel", onWheel, { passive: true });
+    window.addEventListener("wheel", onWheel, { passive: false });
     window.addEventListener("touchstart", onTouchStart, { passive: true });
-    window.addEventListener("touchmove", onTouchMove, { passive: true });
-    window.addEventListener("keydown", onKeyDown, { passive: true });
-    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("touchend", onTouchEnd, { passive: true });
+    window.addEventListener("keydown", onKeyDown);
 
     return () => {
       window.removeEventListener("wheel", onWheel);
       window.removeEventListener("touchstart", onTouchStart);
-      window.removeEventListener("touchmove", onTouchMove);
+      window.removeEventListener("touchend", onTouchEnd);
       window.removeEventListener("keydown", onKeyDown);
-      window.removeEventListener("scroll", onScroll);
     };
-  }, [hasCompleted, isUnlocked, startAutoScroll, stopAutoScroll]);
+  }, [handleGesture]);
 
-  // Fast forward / Skip directly to Section 02
-  const handleSkip = () => {
-    stopAutoScroll();
-    const container = containerRef.current;
-    if (!container) return;
+  // Pause video & GSAP animations when tab is hidden, resume when visible
+  useEffect(() => {
+    const onVisibilityChange = () => {
+      const vid = videoRef.current;
+      if (document.hidden) {
+        wasPlayingBeforeHideRef.current = stateRef.current === "playing";
+        if (vid && !vid.paused) vid.pause();
+        gsap.globalTimeline.pause();
+      } else {
+        gsap.globalTimeline.resume();
+        if (wasPlayingBeforeHideRef.current && vid && stateRef.current === "playing") {
+          vid.play().catch(() => {});
+        }
+      }
+    };
 
-    const scrubDistance = window.innerHeight * 1.2;
-    const targetScroll = container.offsetTop + scrubDistance + window.innerHeight;
-    const lenis = typeof window !== "undefined" ? (window as any).__lenis : null;
-    if (lenis && typeof lenis.scrollTo === "function") {
-      lenis.scrollTo(targetScroll, { duration: 1.2 });
-    } else {
-      window.scrollTo({ top: targetScroll, behavior: "smooth" });
-    }
-    triggerCompletion();
-  };
+    document.addEventListener("visibilitychange", onVisibilityChange);
+    return () => document.removeEventListener("visibilitychange", onVisibilityChange);
+  }, []);
 
-  // Replay the film from start
-  const handleReplay = () => {
-    stopAutoScroll();
-    hasTriggeredFirstScrollRef.current = false;
-    hasTriggeredCompleteRef.current = false;
-    setHasCompleted(false);
-    window.scrollTo({ top: 0, behavior: "smooth" });
-    setTimeout(() => {
-      startAutoScroll();
-    }, 600);
-  };
+  // Auto-unmute on first valid user activation (click/tap/key) if browser forced mute on wheel
+  useEffect(() => {
+    if (!browserMuted) return;
+    const unlockAudio = () => {
+      if (userExplicitlyMutedRef.current) return;
+      const vid = videoRef.current;
+      if (vid) {
+        vid.muted = false;
+        vid.volume = 1;
+      }
+      setSoundOn(true);
+      setBrowserMuted(false);
+    };
+    window.addEventListener("pointerdown", unlockAudio, { once: true });
+    window.addEventListener("keydown", unlockAudio, { once: true });
+    return () => {
+      window.removeEventListener("pointerdown", unlockAudio);
+      window.removeEventListener("keydown", unlockAudio);
+    };
+  }, [browserMuted]);
+
+  // Toggle video audio mute/unmute
+  const toggleSound = useCallback(() => {
+    setBrowserMuted(false);
+    setSoundOn((prev) => {
+      const next = !prev;
+      userExplicitlyMutedRef.current = !next;
+      if (videoRef.current) {
+        videoRef.current.muted = !next;
+        videoRef.current.volume = 1;
+      }
+      return next;
+    });
+  }, []);
+
+  const activeChapter = CHAPTERS[currentIndex];
 
   return (
     <section
-      ref={containerRef}
-      className="relative w-full h-[320vh] bg-black select-none z-0"
-      aria-label="Cinematic Hospitality Film Hero"
+      className={`fixed inset-0 z-40 w-screen h-[100dvh] overflow-hidden select-none transition-opacity duration-[550ms] ease-out ${
+        exiting ? "opacity-0 pointer-events-none" : "opacity-100"
+      }`}
+      style={{ backgroundColor: COLORS.bg, overscrollBehavior: "none" }}
+      aria-label="Mishkat International Umrah Journey"
     >
-      {/* Pinned Sticky Viewport: Remains fixed in view while scrubbing through all 120 frames */}
-      <div className="sticky top-0 w-full h-screen overflow-hidden bg-black flex items-center justify-center">
-        {/* Instant Native Poster: Renders frame 001 immediately so screen is NEVER blank */}
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src="/frames/frame_001.jpg?v=3"
-          alt="Mishkat Hospitality Brand Film"
-          className="absolute inset-0 w-full h-full object-cover pointer-events-none"
-        />
-
-        <canvas
-          ref={canvasRef}
-          className="relative w-full h-full object-cover block cursor-default z-[1]"
-        />
-
-        {/* Minimal Initial Spinner */}
-        {!loaded && (
-          <div className="absolute inset-0 flex items-center justify-center bg-black z-20 transition-opacity duration-700">
-            <div className="flex flex-col items-center gap-3">
-              <div className="w-9 h-9 rounded-full border-2 border-[#C5A46D]/20 border-t-[#C5A46D] animate-spin" />
-              <span className="text-[10px] uppercase font-sans tracking-[0.25em] text-[#C5A46D]/80">
-                Loading Film
-              </span>
-            </div>
-          </div>
-        )}
-
-        {/* Minimal Luxury Scrub & Status Bar (Fades out cleanly as Section 02 glides up) */}
+      {/* Minimal Loading Screen */}
+      {loaderVisible && (
         <div
-          className={`absolute bottom-6 left-6 right-6 z-10 flex items-center justify-between pointer-events-none transition-opacity duration-500 ${
-            scrollProgress >= 0.95 || hasCompleted ? "opacity-0 pointer-events-none" : "opacity-100"
+          className={`fixed inset-0 z-[60] flex flex-col items-center justify-center transition-opacity duration-[600ms] ease-out ${
+            loaderFading ? "opacity-0 pointer-events-none" : "opacity-100"
           }`}
+          style={{ backgroundColor: COLORS.bg }}
+          aria-live="polite"
         >
-          {/* Progress Indicator */}
-          <div className="flex items-center gap-3 bg-black/60 backdrop-blur-md px-3.5 py-2 rounded-full border border-white/10 shadow-lg">
-            <div className="w-24 sm:w-36 h-[2px] bg-white/20 rounded-full overflow-hidden">
+          <div className="flex flex-col items-center gap-6 px-6 text-center">
+            <span
+              className="font-serif text-2xl sm:text-3xl tracking-[0.28em] uppercase font-normal"
+              style={{ color: COLORS.gold }}
+            >
+              Mishkat International
+            </span>
+
+            <div className="w-48 sm:w-64 h-[1px] bg-white/15 overflow-hidden relative">
               <div
-                className="h-full bg-gradient-to-r from-[#C5A46D] to-[#E2CE9A] transition-all duration-75"
-                style={{ width: `${Math.round(scrollProgress * 100)}%` }}
+                className="h-full transition-all duration-150 ease-out"
+                style={{
+                  width: `${loadProgress}%`,
+                  backgroundColor: COLORS.gold,
+                }}
               />
             </div>
-            <span className="text-[10px] font-mono text-[#D4AF37] tracking-wider min-w-[28px]">
-              {Math.round(scrollProgress * 100)}%
+
+            <span
+              className="text-[11px] font-sans tracking-[0.22em] tabular-nums"
+              style={{ color: COLORS.gold }}
+            >
+              {loadProgress}%
             </span>
-          </div>
-
-          {/* Action Controls */}
-          <div className="pointer-events-auto flex items-center gap-2">
-            {!hasCompleted ? (
-              <>
-                {isAutoScrolling ? (
-                  <button
-                    onClick={stopAutoScroll}
-                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-black/70 hover:bg-black/90 border border-[#C5A46D]/40 text-[10px] font-sans font-semibold tracking-widest text-[#D4AF37] uppercase backdrop-blur-md transition-all hover:scale-105 shadow-md"
-                  >
-                    <Pause className="w-2.5 h-2.5 fill-current" />
-                    <span className="hidden sm:inline">PAUSE</span>
-                  </button>
-                ) : (
-                  <button
-                    onClick={startAutoScroll}
-                    className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#C5A46D]/90 hover:bg-[#C5A46D] text-black text-[10px] font-sans font-bold tracking-widest uppercase backdrop-blur-md transition-all hover:scale-105 shadow-lg animate-pulse"
-                  >
-                    <Play className="w-2.5 h-2.5 fill-current" />
-                    <span>AUTO PLAY FILM</span>
-                  </button>
-                )}
-
-                <button
-                  onClick={handleSkip}
-                  className="flex items-center gap-1 px-3 py-1.5 rounded-full bg-black/50 hover:bg-black/80 border border-white/15 text-[10px] font-sans tracking-widest text-cream/70 hover:text-white uppercase backdrop-blur-md transition-all"
-                  title="Unlock and jump to content"
-                >
-                  <FastForward className="w-2.5 h-2.5" />
-                  <span className="hidden sm:inline">SKIP</span>
-                </button>
-              </>
-            ) : (
-              <div className="flex items-center gap-2">
-                <button
-                  onClick={handleReplay}
-                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-black/60 hover:bg-black/90 border border-white/20 text-[10px] font-sans tracking-widest text-cream/80 hover:text-white uppercase backdrop-blur-md transition-all hover:scale-105"
-                >
-                  <RotateCcw className="w-2.5 h-2.5" />
-                  <span>REPLAY FILM</span>
-                </button>
-                <div className="hidden sm:flex items-center gap-1 px-3 py-1.5 rounded-full bg-[#C5A46D]/20 border border-[#C5A46D]/40 text-[10px] font-sans tracking-widest text-[#D4AF37] uppercase backdrop-blur-md">
-                  <span>SCROLL DOWN</span>
-                  <ChevronDown className="w-3 h-3 animate-bounce" />
-                </div>
-              </div>
-            )}
           </div>
         </div>
+      )}
 
-        {/* First Scroll Hint: Visible before scroll; clickable to play */}
-        {!isAutoScrolling && !hasCompleted && scrollProgress < 0.05 && (
+      {/* Full-bleed Continuous Video (No Transitions) */}
+      <div className="relative w-full h-full">
+        {posterFallback ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={POSTER_FALLBACK}
+            alt={activeChapter.headline}
+            className="absolute inset-0 w-full h-full object-cover object-[30%_center] md:object-center"
+          />
+        ) : (
+          <video
+            ref={videoRef}
+            poster={POSTER_FALLBACK}
+            playsInline
+            preload="auto"
+            onClick={() => {
+              if (stateRef.current === "idle") {
+                playVideo();
+              }
+            }}
+            onTimeUpdate={handleTimeUpdate}
+            onEnded={handleVideoEnded}
+            className="absolute inset-0 w-full h-full object-cover object-[30%_center] md:object-center cursor-pointer"
+            style={{ willChange: "transform" }}
+          />
+        )}
+
+        {/* Subtle bottom-right gradient for caption readability */}
+        <div
+          className="
+            absolute inset-0 pointer-events-none
+            bg-[linear-gradient(to_top,rgba(11,11,11,0.88)_0%,rgba(11,11,11,0.45)_32%,transparent_60%)]
+            md:bg-[radial-gradient(ellipse_at_bottom_right,rgba(11,11,11,0.72)_0%,rgba(11,11,11,0.28)_42%,transparent_72%)]
+          "
+        />
+
+        {/* Caption Block inside Light Translucent Box (Tucked in Bottom-Right Corner) */}
+        <div
+          ref={captionBoxRef}
+          className="
+            absolute z-20 text-left pointer-events-none
+            left-4 right-4 bottom-[10vh]
+            md:left-auto md:right-5 md:bottom-5 md:w-[390px]
+            bg-[#0B0B0B]/28 backdrop-blur-sm border border-[#C8A24A]/25 rounded-xl
+            p-4 sm:p-5 shadow-[0_12px_32px_rgba(0,0,0,0.28)]
+          "
+          style={{ opacity: !loaderVisible ? 1 : 0 }}
+        >
+          <div ref={captionRef}>
+            <div className="flex items-center gap-2 mb-1.5">
+              <span className="w-4 h-[1px]" style={{ backgroundColor: COLORS.gold }} />
+              <p
+                className="text-[10px] font-sans uppercase tracking-[0.24em] font-semibold"
+                style={{ color: COLORS.gold }}
+              >
+                {activeChapter.label}
+              </p>
+            </div>
+            <h2
+              className="font-serif text-2xl sm:text-3xl md:text-[2rem] leading-[1.12] font-normal mb-2"
+              style={{ color: COLORS.offWhite }}
+            >
+              {activeChapter.headline}
+            </h2>
+            <p
+              className="font-sans text-xs sm:text-[14px] leading-relaxed font-light opacity-95"
+              style={{ color: COLORS.offWhite }}
+            >
+              {activeChapter.body}
+            </p>
+          </div>
+
+          {heroState === "ended" && (
+            <div className="mt-6 pointer-events-auto">
+              <button
+                type="button"
+                onClick={goToAboutSection}
+                className="inline-flex items-center gap-2.5 px-6 py-3 text-xs font-sans uppercase tracking-[0.22em] font-semibold transition-all duration-300 hover:brightness-110 active:scale-[0.98]"
+                style={{
+                  backgroundColor: COLORS.gold,
+                  color: COLORS.bg,
+                }}
+              >
+                <span>Discover Mishkat</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </button>
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Minimal Top Bar (Logo wordmark left, Skip + Sound + 01 / 02 / 03 right — no Navbar) */}
+      <div className="absolute top-6 left-[24px] right-[24px] md:left-[5vw] md:right-[5vw] z-30 flex items-center justify-between pointer-events-none">
+        <span
+          className="font-serif text-sm sm:text-base tracking-[0.26em] uppercase font-normal"
+          style={{ color: COLORS.gold }}
+        >
+          Mishkat International
+        </span>
+
+        <div className="flex items-center gap-3 sm:gap-4 pointer-events-auto">
           <button
             type="button"
-            onClick={startAutoScroll}
-            className="absolute bottom-20 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 pointer-events-auto cursor-pointer group text-center bg-transparent border-0 p-0 focus:outline-none"
-            aria-label="Scroll or click to play film"
+            onClick={goToAboutSection}
+            aria-label="Skip intro video"
+            className="px-3.5 py-1.5 text-[10px] font-sans uppercase tracking-[0.22em] bg-black/45 backdrop-blur-sm border border-white/25 hover:border-[#C8A24A] hover:text-[#C8A24A] transition-colors"
+            style={{ color: COLORS.offWhite }}
           >
-            <span className="text-[11px] font-sans tracking-[0.25em] uppercase text-white/80 group-hover:text-[#C5A46D] font-medium drop-shadow-md transition-colors">
-              Scroll Down to Play Film
-            </span>
-            <ChevronDown className="w-4 h-4 text-[#C5A46D] group-hover:translate-y-1 transition-transform animate-bounce" />
+            Skip
           </button>
-        )}
+
+          <button
+            type="button"
+            onClick={toggleSound}
+            aria-label={soundOn ? "Mute video sound" : "Unmute video sound"}
+            aria-pressed={soundOn}
+            className="inline-flex items-center gap-2 px-2.5 py-1.5 rounded-full bg-black/45 backdrop-blur-sm border border-white/20 hover:border-[#C8A24A]/60 transition-colors"
+            style={{ color: soundOn ? COLORS.gold : COLORS.offWhite }}
+          >
+            {soundOn ? <Volume2 className="w-3.5 h-3.5" /> : <VolumeX className="w-3.5 h-3.5" />}
+            {browserMuted && (
+              <span className="text-[10px] font-sans uppercase tracking-[0.16em]" style={{ color: COLORS.gold }}>
+                Tap for sound
+              </span>
+            )}
+          </button>
+
+          <div
+            className="text-xs font-sans tracking-[0.24em] tabular-nums"
+            style={{ color: COLORS.offWhite }}
+            aria-live="polite"
+          >
+            <span style={{ color: COLORS.gold }}>{activeChapter.id}</span>
+            <span className="opacity-40 mx-1">/</span>
+            <span className="opacity-60">0{CHAPTERS.length}</span>
+          </div>
+        </div>
       </div>
+
+      {/* Bottom-Left Chapter Progress Numbers */}
+      <nav
+        aria-label="Chapter progress"
+        className="absolute left-[24px] md:left-[5vw] bottom-[4vh] md:bottom-[8vh] z-30 flex items-center gap-4"
+      >
+        {CHAPTERS.map((chapter, idx) => {
+          const active = idx === currentIndex;
+          return (
+            <div key={chapter.id} className="flex items-center gap-2">
+              <span
+                className={`text-[11px] font-sans tracking-[0.2em] transition-colors duration-300 ${
+                  active ? "font-medium" : "opacity-45"
+                }`}
+                style={{ color: active ? COLORS.gold : COLORS.offWhite }}
+              >
+                {chapter.id}
+              </span>
+              <span
+                className={`h-[1px] transition-all duration-300 ${
+                  active ? "w-6" : "w-2 opacity-30"
+                }`}
+                style={{ backgroundColor: active ? COLORS.gold : COLORS.offWhite }}
+              />
+            </div>
+          );
+        })}
+      </nav>
+
+      {/* Bottom-Center Scroll Hint (Idle state only) */}
+      {!loaderVisible && heroState === "idle" && (
+        <div
+          className="absolute bottom-[4vh] md:bottom-[6vh] left-1/2 -translate-x-1/2 z-30 flex flex-col items-center gap-2.5 pointer-events-none"
+          aria-hidden="true"
+        >
+          <span
+            className="text-[10px] font-sans uppercase tracking-[0.26em] opacity-80 whitespace-nowrap"
+            style={{ color: COLORS.offWhite }}
+          >
+            Scroll to begin
+          </span>
+          <div
+            className="w-[1px] h-5 animate-bounce"
+            style={{ backgroundColor: COLORS.gold }}
+          />
+        </div>
+      )}
     </section>
   );
 }
