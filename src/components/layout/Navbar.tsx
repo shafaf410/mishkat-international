@@ -64,13 +64,13 @@ export default function Navbar() {
         <div className="max-w-content mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between">
           {/* Logo */}
           <Link href="/" className="flex items-center gap-3.5 sm:gap-4 group shrink-0">
-            <div className="relative w-14 h-14 sm:w-16 sm:h-16 overflow-hidden rounded-lg border border-gold/60 shadow-lg transition-transform duration-300 group-hover:scale-105 bg-[#011F50]">
+            <div className="relative w-14 h-14 sm:w-16 sm:h-16 transition-transform duration-300 group-hover:scale-105">
               <Image
                 src="/images/mishkat-arch-emblem.png"
                 alt="Mishkat International Architectural Arch Emblem"
                 fill
                 unoptimized
-                className="object-contain p-1"
+                className="object-contain"
                 priority
               />
             </div>

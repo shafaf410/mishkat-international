@@ -15,13 +15,13 @@ export default function Footer() {
           {/* Col 1: Brand & Positioning */}
           <div className="lg:col-span-4 space-y-6">
             <Link href="/" className="flex items-center gap-4 group">
-              <div className="relative w-14 h-14 sm:w-16 sm:h-16 overflow-hidden rounded-lg border border-gold/60 bg-[#011F50] shadow-lg">
+              <div className="relative w-14 h-14 sm:w-16 sm:h-16">
                 <Image
                   src="/images/mishkat-arch-emblem.png"
                   alt="Mishkat International Architectural Arch Emblem"
                   fill
                   unoptimized
-                  className="object-contain p-1"
+                  className="object-contain"
                 />
               </div>
               <div className="flex flex-col">
