@@ -19,6 +19,16 @@ export const metadata: Metadata = {
 export default function DestinationsPage() {
   const makkah = DESTINATIONS_DATA["makkah"];
   const madinah = DESTINATIONS_DATA["madinah"];
+  const regionalDestinations = [
+    DESTINATIONS_DATA["riyadh"],
+    DESTINATIONS_DATA["alula"],
+    DESTINATIONS_DATA["taif"],
+    DESTINATIONS_DATA["yanbu"],
+    DESTINATIONS_DATA["tabuk"],
+    DESTINATIONS_DATA["dammam"],
+    DESTINATIONS_DATA["jizan"],
+    DESTINATIONS_DATA["abha"],
+  ];
 
   return (
     <PageTransition>
@@ -204,6 +214,69 @@ export default function DestinationsPage() {
               <div className="absolute top-4 right-4 px-3 py-1 bg-navy-950/90 border border-gold/40 text-[10px] uppercase font-sans tracking-widest text-gold z-10">
                 Pre-Blocked Markaziyah Allocations
               </div>
+            </div>
+          </div>
+
+          {/* Kingdom-Wide Regional & Umrah-Plus Destinations */}
+          <div className="pt-8 space-y-10">
+            <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-navy/10 pb-6">
+              <div>
+                <span className="text-[10px] font-sans uppercase tracking-[0.25em] text-gold-dark font-semibold block mb-2">
+                  Kingdom-Wide Coverage
+                </span>
+                <h2 className="font-serif text-3xl sm:text-4xl text-navy font-light">
+                  Regional &amp; Umrah-Plus Destinations
+                </h2>
+              </div>
+              <p className="text-xs sm:text-sm text-charcoal/70 font-light max-w-md">
+                Seamless B2B ground handling, fleet transfers, and curated hotel inventory across the Kingdom&apos;s key cultural, coastal, and highland cities.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+              {regionalDestinations.map((dest, idx) => (
+                <Link
+                  key={dest.slug}
+                  href={`/destinations/${dest.slug}`}
+                  className="group bg-white border border-navy/10 overflow-hidden shadow-md hover:shadow-xl transition-all duration-500 flex flex-col justify-between hover:-translate-y-1"
+                >
+                  <div>
+                    <div className="relative aspect-[16/10] w-full bg-navy-950 overflow-hidden">
+                      <Image
+                        src={dest.gallery[0].url}
+                        alt={dest.name}
+                        fill
+                        sizes="(max-width: 768px) 100vw, 25vw"
+                        className="object-cover group-hover:scale-105 transition-transform duration-700"
+                      />
+                      <div className="absolute inset-0 bg-gradient-to-t from-navy-950/80 via-transparent to-transparent" />
+                      <span className="absolute top-3 left-3 px-2.5 py-0.5 bg-navy-950/85 border border-gold/40 text-[10px] font-mono text-gold">
+                        0{idx + 3}
+                      </span>
+                      <span className="absolute bottom-3 right-3 font-serif text-lg text-cream/90">
+                        {dest.arabicName}
+                      </span>
+                    </div>
+
+                    <div className="p-5 space-y-2">
+                      <h3 className="font-serif text-2xl text-navy font-light group-hover:text-gold-dark transition-colors">
+                        {dest.name}
+                      </h3>
+                      <p className="text-[11px] font-sans uppercase tracking-wider text-gold-dark font-medium">
+                        {dest.stats[0]?.value}
+                      </p>
+                      <p className="text-xs text-charcoal/75 font-light leading-relaxed line-clamp-3">
+                        {dest.overview[0]}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="px-5 py-3.5 border-t border-navy/10 flex items-center justify-between text-[11px] font-sans uppercase tracking-widest font-semibold text-navy group-hover:text-gold-dark transition-colors">
+                    <span>Explore {dest.name}</span>
+                    <ArrowUpRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                  </div>
+                </Link>
+              ))}
             </div>
           </div>
         </section>
