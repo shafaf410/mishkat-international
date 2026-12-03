@@ -241,7 +241,7 @@ export const DESTINATIONS_DATA: Record<string, DestinationDetail> = {
       { title: "Intercity & Air Extensions", desc: "Seamless domestic flight & Haramain/flight connections onward to Jeddah, Makkah, and Madinah." },
     ],
     gallery: [
-      { url: "https://images.unsplash.com/photo-1586724237569-f3d0c1dee8c6?q=80&w=1600&auto=format&fit=crop", caption: "Riyadh modern skyline and Kingdom Centre" },
+      { url: "/images/destinations/riyadh.jpg", caption: "Riyadh skyline and Kingdom Centre" },
     ],
     stats: [
       { label: "Airport Code", value: "RUH (King Khalid)" },
@@ -280,7 +280,7 @@ export const DESTINATIONS_DATA: Record<string, DestinationDetail> = {
       { title: "Hegra & Old Town Permits", desc: "Pre-arranged entry passes and guided heritage excursions for B2B agency groups." },
     ],
     gallery: [
-      { url: "https://images.unsplash.com/photo-1682687220742-aba13b6e50ba?q=80&w=1600&auto=format&fit=crop", caption: "AlUla sandstone canyons and heritage desert landscape" },
+      { url: "/images/destinations/alula.jpg", caption: "Al-Farid Palace (Hegra), AlUla" },
     ],
     stats: [
       { label: "Airport Code", value: "ULH (AlUla Intl)" },
@@ -313,7 +313,7 @@ export const DESTINATIONS_DATA: Record<string, DestinationDetail> = {
       { title: "Miqat Qarn al-Manazil", desc: "Coordinated spiritual stopovers for groups entering Ihram from the eastern route." },
     ],
     gallery: [
-      { url: "https://images.unsplash.com/photo-1509316785289-025f5b846b35?q=80&w=1600&auto=format&fit=crop", caption: "Taif highland mountains and scenic valleys" },
+      { url: "/images/destinations/taif.jpg", caption: "Al-Hada mountain pass in the Taif region" },
     ],
     stats: [
       { label: "Airport Code", value: "TIF (Taif Intl)" },
@@ -344,7 +344,7 @@ export const DESTINATIONS_DATA: Record<string, DestinationDetail> = {
       { title: "Madinah – Yanbu Coastal Link", desc: "Direct private transfers and group coaches between Madinah and Yanbu waterfront hotels." },
     ],
     gallery: [
-      { url: "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?q=80&w=1600&auto=format&fit=crop", caption: "Red Sea coastline at Yanbu" },
+      { url: "/images/destinations/yanbu.jpg", caption: "Red Sea coastline at Yanbu" },
     ],
     stats: [
       { label: "Airport Code", value: "YNB (Yanbu)" },
@@ -375,7 +375,7 @@ export const DESTINATIONS_DATA: Record<string, DestinationDetail> = {
       { title: "Regional Transfers & Guides", desc: "4x4 expedition vehicles and licensed guides for northern heritage and canyon circuits." },
     ],
     gallery: [
-      { url: "https://images.unsplash.com/photo-1469854523086-cc02fe5d8800?q=80&w=1600&auto=format&fit=crop", caption: "Desert valleys and mountain landscapes of Tabuk" },
+      { url: "/images/destinations/tabuk.jpg", caption: "Wadi Al-Disah valley in Tabuk" },
     ],
     stats: [
       { label: "Airport Code", value: "TUU (Tabuk)" },
@@ -406,7 +406,7 @@ export const DESTINATIONS_DATA: Record<string, DestinationDetail> = {
       { title: "Eastern Arrival Handling", desc: "Meet & assist at DMM, hotel contracting, and onward domestic connections to the Two Holy Cities." },
     ],
     gallery: [
-      { url: "https://images.unsplash.com/photo-1512453979798-5ea266f8880c?q=80&w=1600&auto=format&fit=crop", caption: "Arabian Gulf waterfront and modern skyline" },
+      { url: "/images/destinations/dammam.jpg", caption: "Dammam Corniche on the Arabian Gulf" },
     ],
     stats: [
       { label: "Airport Code", value: "DMM (King Fahd)" },
@@ -437,7 +437,7 @@ export const DESTINATIONS_DATA: Record<string, DestinationDetail> = {
       { title: "Southern Coast Logistics", desc: "Airport transfers, coastal hotel blocks, and guided mountain/island excursions." },
     ],
     gallery: [
-      { url: "https://images.unsplash.com/photo-1500375592092-40eb2168fd21?q=80&w=1600&auto=format&fit=crop", caption: "Southern Red Sea waters and Farasan coastline" },
+      { url: "/images/destinations/jizan.jpg", caption: "Farasan Islands in the Jazan Region" },
     ],
     stats: [
       { label: "Airport Code", value: "JIZ (Jizan)" },
@@ -468,7 +468,7 @@ export const DESTINATIONS_DATA: Record<string, DestinationDetail> = {
       { title: "AHB Airport & Mountain Fleet", desc: "Punctual transfers from Abha International Airport (AHB) with experienced mountain drivers." },
     ],
     gallery: [
-      { url: "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?q=80&w=1600&auto=format&fit=crop", caption: "Asir mountain ridges and highland mist" },
+      { url: "/images/destinations/abha.jpg", caption: "Rijal Almaa heritage village in Asir, near Abha" },
     ],
     stats: [
       { label: "Airport Code", value: "AHB (Abha Intl)" },
