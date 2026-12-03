@@ -79,22 +79,22 @@ function BentoServiceCard({ service }: { service: ServiceItem }) {
   return (
     <Link href={`/services/${service.slug}`} className="block h-full group">
       <SpotlightCard
-        className="h-full flex flex-col justify-between p-7 sm:p-8 lg:p-9 bg-[#091426]/90 backdrop-blur-2xl border border-white/10 rounded-[28px] sm:rounded-[36px] shadow-xl hover:shadow-[0_20px_50px_rgba(0,0,0,0.6)] transition-all duration-500 ease-out hover:-translate-y-1.5"
-        spotlightColor="rgba(197, 164, 109, 0.16)"
-        borderColor="rgba(197, 164, 109, 0.6)"
+        className="h-full flex flex-col justify-between p-7 sm:p-8 lg:p-9 bg-white/95 backdrop-blur-xl border border-[#C5A46D]/25 rounded-[28px] sm:rounded-[36px] shadow-[0_12px_36px_rgba(23,45,80,0.08)] hover:shadow-[0_24px_56px_rgba(23,45,80,0.14)] transition-all duration-500 ease-out hover:-translate-y-1.5"
+        spotlightColor="rgba(197, 164, 109, 0.14)"
+        borderColor="rgba(197, 164, 109, 0.7)"
       >
         {/* Subtle Ambient Gold Mesh in Card Header */}
-        <div className="absolute top-0 right-0 w-44 h-44 bg-[#C5A46D]/5 rounded-full blur-2xl pointer-events-none group-hover:bg-[#C5A46D]/15 transition-all duration-500" />
+        <div className="absolute top-0 right-0 w-44 h-44 bg-[#C5A46D]/10 rounded-full blur-2xl pointer-events-none group-hover:bg-[#C5A46D]/20 transition-all duration-500" />
 
         {/* Card Header: Number & Morphing Action Button */}
         <div>
           <div className="flex items-center justify-between mb-5">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/[0.04] border border-white/10">
-              <span className="font-mono text-xs font-semibold text-[#DFCA9F] tracking-widest">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#172D50]/[0.05] border border-[#172D50]/10">
+              <span className="font-mono text-xs font-semibold text-[#9A7B3E] tracking-widest">
                 {service.num}
               </span>
               <span className="w-1 h-1 rounded-full bg-[#C5A46D]" />
-              <span className="text-[10px] font-sans uppercase tracking-[0.2em] text-cream/60">
+              <span className="text-[10px] font-sans uppercase tracking-[0.2em] text-[#172D50]/65">
                 SERVICE
               </span>
             </div>
@@ -102,7 +102,7 @@ function BentoServiceCard({ service }: { service: ServiceItem }) {
             {/* Interactive Morphing Arrow Button */}
             <div className="relative w-9 h-9 shrink-0">
               {/* Default Border State */}
-              <div className="absolute inset-0 rounded-full border border-white/15 bg-white/[0.04] text-cream/80 flex items-center justify-center transition-all duration-300 group-hover:opacity-0 group-hover:scale-75">
+              <div className="absolute inset-0 rounded-full border border-[#172D50]/15 bg-[#F7F1E6] text-[#172D50] flex items-center justify-center transition-all duration-300 group-hover:opacity-0 group-hover:scale-75">
                 <ArrowUpRight className="w-4 h-4 stroke-[2]" />
               </div>
 
@@ -114,27 +114,27 @@ function BentoServiceCard({ service }: { service: ServiceItem }) {
           </div>
 
           {/* Subtitle / Category Kicker */}
-          <p className="text-[10.5px] font-sans font-semibold tracking-[0.24em] uppercase text-[#DFCA9F] mb-2.5">
+          <p className="text-[10.5px] font-sans font-semibold tracking-[0.24em] uppercase text-[#9A7B3E] mb-2.5">
             {service.subtitle}
           </p>
 
           {/* Prominent Serif Title */}
-          <h3 className="font-serif text-2xl sm:text-[28px] font-normal leading-tight text-cream mb-3.5 group-hover:text-[#F3E1B9] transition-colors duration-300">
+          <h3 className="font-serif text-2xl sm:text-[28px] font-normal leading-tight text-[#172D50] mb-3.5 group-hover:text-[#0E1D33] transition-colors duration-300">
             {service.title}
           </h3>
 
           {/* Editorial Description */}
-          <p className="text-xs sm:text-[13.5px] font-light leading-relaxed text-cream/75 mb-6 group-hover:text-cream/90 transition-colors duration-300">
+          <p className="text-xs sm:text-[13.5px] font-normal leading-relaxed text-[#435066] mb-6 group-hover:text-[#172D50] transition-colors duration-300">
             {service.desc}
           </p>
         </div>
 
         {/* Bottom Feature Pill Tags */}
-        <div className="flex flex-wrap gap-2 pt-4 border-t border-white/[0.08] shrink-0">
+        <div className="flex flex-wrap gap-2 pt-4 border-t border-[#172D50]/10 shrink-0">
           {service.tags.map((tag) => (
             <span
               key={tag}
-              className="px-3 py-1.5 rounded-xl text-[11px] font-sans font-medium bg-white/[0.04] text-cream/80 border border-white/10 group-hover:border-[#C5A46D]/40 group-hover:bg-[#C5A46D]/10 group-hover:text-[#F3E1B9] transition-all duration-300"
+              className="px-3 py-1.5 rounded-xl text-[11px] font-sans font-medium bg-[#F7F1E6] text-[#172D50]/85 border border-[#C5A46D]/25 group-hover:border-[#C5A46D]/60 group-hover:bg-[#C5A46D]/15 group-hover:text-[#172D50] transition-all duration-300"
             >
               {tag}
             </span>
@@ -153,7 +153,7 @@ export default function ServicesPreview() {
 
   return (
     <section
-      className="py-24 sm:py-32 lg:py-40 bg-transparent text-white relative"
+      className="py-24 sm:py-32 lg:py-40 bg-[#F7F1E6]/95 backdrop-blur-md text-[#172D50] relative"
       id="services-preview-section"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -167,23 +167,23 @@ export default function ServicesPreview() {
           className="flex flex-col md:flex-row md:items-end justify-between mb-14 sm:mb-18 gap-6"
         >
           <div>
-            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#081224]/80 border border-[#C5A46D]/30 text-[11px] font-sans uppercase tracking-[0.24em] text-[#DFCA9F] backdrop-blur-md mb-4 shadow-sm">
+            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white border border-[#C5A46D]/40 text-[11px] font-sans uppercase tracking-[0.24em] text-[#9A7B3E] mb-4 shadow-sm">
               <Sparkles className="w-3.5 h-3.5 text-[#C5A46D]" />
               <span>Comprehensive Offerings</span>
             </div>
             
-            <h2 className="font-serif text-3xl sm:text-4xl lg:text-5xl font-normal text-cream drop-shadow-md mb-3 leading-[1.12]">
+            <h2 className="font-serif text-3xl sm:text-4xl lg:text-5xl font-normal text-[#172D50] mb-3 leading-[1.12]">
               Complete Ground Handling. One Reliable Partner.
             </h2>
             
-            <p className="text-xs sm:text-sm text-cream/70 font-light max-w-xl">
+            <p className="text-xs sm:text-sm text-[#435066] font-normal max-w-xl">
               End-to-end DMC capabilities eliminating intermediate brokers and multi-vendor operational strain.
             </p>
           </div>
 
           <Link
             href="/services"
-            className="inline-flex items-center gap-2 text-xs uppercase font-sans font-semibold tracking-widest text-[#DFCA9F] hover:text-white transition-colors pb-1 border-b border-[#C5A46D]/40 shrink-0 self-start md:self-end group"
+            className="inline-flex items-center gap-2 text-xs uppercase font-sans font-semibold tracking-widest text-[#172D50] hover:text-[#9A7B3E] transition-colors pb-1 border-b border-[#C5A46D]/60 shrink-0 self-start md:self-end group"
           >
             <span>View All Services Overview</span>
             <ArrowUpRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
