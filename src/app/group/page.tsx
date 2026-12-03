@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { Building2, Bus, Laptop, ArrowUpRight, ShieldCheck, CheckCircle2 } from "lucide-react";
+import { Building2, Bus, Laptop, Compass, ArrowUpRight, ShieldCheck, CheckCircle2 } from "lucide-react";
 import { motion, useInView } from "framer-motion";
 import { useRef } from "react";
 import ScrollReveal from "@/components/animations/ScrollReveal";
@@ -69,25 +69,25 @@ export default function GroupPage() {
                 Ecosystem Architecture
               </span>
               <TextReveal
-                text="The Three Pillars of Ground Reliability"
+                text="The Four Pillars of Ground Reliability"
                 as="h2"
                 className="font-serif text-3xl sm:text-4xl text-cream font-light justify-center"
               />
               <p className="text-xs sm:text-sm text-cream/70 font-light">
-                Mishkat International serves as the sovereign central entity, harmonizing mobility and technology into a single, cohesive service delivery.
+                Mishkat International serves as the sovereign central entity, harmonizing mobility, technology, and dedicated pilgrimage operations into a single, cohesive service delivery.
               </p>
             </div>
 
             {/* SVG Connecting Lines Canvas (Desktop) */}
-            <div className="relative max-w-5xl mx-auto">
+            <div className="relative max-w-6xl mx-auto">
               <svg
                 className="hidden lg:block absolute inset-0 w-full h-full pointer-events-none z-0"
-                viewBox="0 0 1000 350"
+                viewBox="0 0 1200 350"
                 fill="none"
               >
-                {/* Line 1: Center to Left (Mishkat to Basma) */}
+                {/* Line 1: Center-Left (Mishkat to Basma) */}
                 <motion.path
-                  d="M 500 120 C 400 120, 250 120, 180 180"
+                  d="M 450 120 C 350 120, 220 120, 150 180"
                   stroke="#C5A46D"
                   strokeWidth="2"
                   strokeDasharray="400"
@@ -96,9 +96,9 @@ export default function GroupPage() {
                   transition={{ duration: 1.4, delay: 0.6, ease: [0.22, 1, 0.36, 1] }}
                 />
 
-                {/* Line 2: Center to Right (Mishkat to NOMO) */}
+                {/* Line 2: Center-Right (Mishkat to NOMO) */}
                 <motion.path
-                  d="M 500 120 C 600 120, 750 120, 820 180"
+                  d="M 450 120 C 580 120, 680 120, 750 180"
                   stroke="#C5A46D"
                   strokeWidth="2"
                   strokeDasharray="400"
@@ -106,10 +106,21 @@ export default function GroupPage() {
                   animate={isDiagramInView ? { strokeDashoffset: 0 } : { strokeDashoffset: 400 }}
                   transition={{ duration: 1.4, delay: 0.9, ease: [0.22, 1, 0.36, 1] }}
                 />
+
+                {/* Line 3: Right (NOMO to Mishkat Hajj and Umrah) */}
+                <motion.path
+                  d="M 750 180 C 860 180, 960 180, 1050 180"
+                  stroke="#C5A46D"
+                  strokeWidth="2"
+                  strokeDasharray="400"
+                  initial={{ strokeDashoffset: 400 }}
+                  animate={isDiagramInView ? { strokeDashoffset: 0 } : { strokeDashoffset: 400 }}
+                  transition={{ duration: 1.4, delay: 1.1, ease: [0.22, 1, 0.36, 1] }}
+                />
               </svg>
 
               {/* Graphic Flow Layout with Sequential Reveals */}
-              <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-center relative z-10">
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 items-center relative z-10">
                 {/* 02: Basma al Mustaqbal (Reveals second) */}
                 <motion.div
                   initial={{ opacity: 0, y: 35 }}
@@ -173,6 +184,27 @@ export default function GroupPage() {
                   </p>
                   <p className="text-xs text-cream/70 font-light leading-relaxed">
                     Modern back-office systems, live GPS vehicle tracking, reservation automation, and 24/7 agency liaison.
+                  </p>
+                </motion.div>
+
+                {/* 04: Mishkat Hajj and Umrah (Reveals fourth) */}
+                <motion.div
+                  initial={{ opacity: 0, y: 35 }}
+                  animate={isDiagramInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 35 }}
+                  transition={{ duration: 0.8, delay: 1.2, ease: [0.22, 1, 0.36, 1] }}
+                  className="p-6 bg-navy-950 border border-gold/30 shadow-xl space-y-3 order-4 hover:border-gold transition-colors"
+                >
+                  <div className="w-12 h-12 bg-navy-900 border border-gold/40 mx-auto flex items-center justify-center text-gold">
+                    <Compass className="w-5 h-5" />
+                  </div>
+                  <h3 className="font-serif text-xl text-cream font-medium">
+                    Mishkat Hajj and Umrah
+                  </h3>
+                  <p className="text-[10px] uppercase tracking-wider text-gold font-sans font-semibold">
+                    Pilgrimage Operations · KSA
+                  </p>
+                  <p className="text-xs text-cream/70 font-light leading-relaxed">
+                    Dedicated Hajj & Umrah visa coordination, Nusuk compliance, group scheduling, and on-ground pilgrim care.
                   </p>
                 </motion.div>
               </div>

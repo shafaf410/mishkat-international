@@ -198,5 +198,17 @@ export const GROUP_COMPANIES = [
     focus: "Travel-Tech Automation, Agency Portal, 24/7 Operations Desk",
     image: "https://images.unsplash.com/photo-1522071820081-009f0129c71c?q=80&w=1600&auto=format&fit=crop",
   },
+  {
+    id: "mishkat-hajj-umrah",
+    name: "Mishkat Hajj and Umrah",
+    subtitle: "Pilgrimage Operations · KSA",
+    role: "Dedicated Hajj & Umrah Ground Operations",
+    description:
+      "Our specialized pilgrimage operations division overseeing ministry compliance, Nusuk & Umrah visa coordination, group scheduling, and dedicated on-ground pilgrim care across Makkah and Madinah.",
+    location: "Makkah & Madinah, Kingdom of Saudi Arabia",
+    established: "Pilgrimage Services Arm",
+    focus: "Hajj & Umrah Logistics, Visa Coordination, Nusuk & Pilgrim Support",
+    image: "https://images.unsplash.com/photo-1565552645632-d725f8bfc19a?q=80&w=1600&auto=format&fit=crop",
+  },
 ];
 
