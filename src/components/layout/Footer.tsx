@@ -14,21 +14,21 @@ export default function Footer() {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10 lg:gap-12 pb-16 border-b border-cream/10">
           {/* Col 1: Brand & Positioning */}
           <div className="lg:col-span-4 space-y-6">
-            <Link href="/" className="flex items-center gap-3">
-              <div className="relative w-11 h-11 overflow-hidden rounded-md border border-gold/50 bg-[#011F50] shadow-md">
+            <Link href="/" className="flex items-center gap-4 group">
+              <div className="relative w-14 h-14 sm:w-16 sm:h-16 overflow-hidden rounded-lg border border-gold/60 bg-[#011F50] shadow-lg">
                 <Image
                   src="/images/mishkat-arch-emblem.png"
                   alt="Mishkat International Architectural Arch Emblem"
                   fill
                   unoptimized
-                  className="object-contain p-0.5"
+                  className="object-contain p-1"
                 />
               </div>
               <div className="flex flex-col">
-                <span className="font-serif text-xl tracking-wider text-cream font-medium leading-tight">
+                <span className="font-serif text-2xl sm:text-[26px] tracking-wider text-cream font-medium leading-none">
                   MISHKAT
                 </span>
-                <span className="text-[9px] font-sans tracking-[0.28em] uppercase text-gold font-light mt-0.5">
+                <span className="text-[10px] sm:text-[11px] font-sans tracking-[0.3em] uppercase text-gold font-normal mt-1">
                   INTERNATIONAL
                 </span>
               </div>
