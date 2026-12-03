@@ -118,7 +118,7 @@ export default function EnquiryForm() {
       if (err instanceof Error) {
         setError(err.message);
       } else {
-        setError("Network error. Please try again or email us directly at sahanoon@mishkatint.com.");
+        setError("Network error. Please try again or email us directly at info@mishkatint.com.");
       }
     } finally {
       setLoading(false);
@@ -154,7 +154,7 @@ export default function EnquiryForm() {
         <div className="pt-4 border-t border-cream/10 text-xs text-cream/60 flex flex-col sm:flex-row justify-center items-center gap-4">
           <span>Head Office: +966 12 565 8614</span>
           <span>•</span>
-          <span>Direct Desk: sahanoon@mishkatint.com</span>
+          <span>Direct Desk: info@mishkatint.com</span>
         </div>
         <div className="pt-2">
           <Button

@@ -12,7 +12,7 @@ export const SITE_CONFIG = {
   contact: {
     phone: "+966 12 565 8614",
     phoneClean: "+966125658614",
-    email: "sahanoon@mishkatint.com",
+    email: "info@mishkatint.com",
     website: "www.mishkatint.com",
     url: "https://www.mishkatint.com",
     address: {

@@ -43,7 +43,7 @@ export async function POST(request: Request) {
     // Format reference ID
     const referenceId = `MSK-${Date.now().toString().slice(-6)}`;
 
-    // Log the valid B2B enquiry (In production, forward to sahanoon@mishkatint.com / CRM)
+    // Log the valid B2B enquiry (In production, forward to info@mishkatint.com / CRM)
     console.log("=== NEW B2B PARTNERSHIP ENQUIRY RECEIVED ===");
     console.log("Reference ID:", referenceId);
     console.log("Agency Name:", agencyName);
@@ -69,7 +69,7 @@ export async function POST(request: Request) {
     return NextResponse.json(
       {
         success: false,
-        error: "A server error occurred while processing your enquiry. Please reach us directly at sahanoon@mishkatint.com.",
+        error: "A server error occurred while processing your enquiry. Please reach us directly at info@mishkatint.com.",
       },
       { status: 500 }
     );
