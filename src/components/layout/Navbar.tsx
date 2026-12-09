@@ -56,15 +56,17 @@ export default function Navbar() {
       <header
         className={cn(
           "fixed top-0 left-0 right-0 z-50 transition-all duration-500 backdrop-saturate-150",
-          isScrolled
-            ? "bg-[#FAF7F2]/95 backdrop-blur-xl py-3 border-b border-[#C5A46D]/30 shadow-[0_8px_32px_rgba(23,45,80,0.1)]"
-            : "bg-[#FAF7F2]/90 backdrop-blur-lg py-3.5 sm:py-4 border-b border-[#C5A46D]/20 shadow-[0_4px_20px_rgba(23,45,80,0.06)]"
+          pathname === "/" && !isScrolled
+            ? "bg-transparent py-2 sm:py-2.5 border-b border-transparent shadow-none"
+            : isScrolled
+            ? "bg-[#FAF7F2]/95 backdrop-blur-xl py-2 sm:py-2.5 border-b border-[#C5A46D]/30 shadow-[0_8px_32px_rgba(23,45,80,0.1)]"
+            : "bg-[#FAF7F2]/90 backdrop-blur-lg py-2.5 sm:py-3 border-b border-[#C5A46D]/20 shadow-[0_4px_20px_rgba(23,45,80,0.06)]"
         )}
       >
         <div className="max-w-content mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between">
           {/* Logo */}
-          <Link href="/" className="flex items-center gap-3.5 sm:gap-4 group shrink-0">
-            <div className="relative w-14 h-14 sm:w-16 sm:h-16 transition-transform duration-300 group-hover:scale-105">
+          <Link href="/" className="flex items-center gap-3 group shrink-0">
+            <div className="relative w-10 h-10 sm:w-11 sm:h-11 transition-transform duration-300 group-hover:scale-105">
               <Image
                 src="/images/mishkat-arch-emblem.png"
                 alt="Mishkat International Architectural Arch Emblem"
@@ -75,10 +77,10 @@ export default function Navbar() {
               />
             </div>
             <div className="flex flex-col">
-              <span className="font-serif text-2xl sm:text-[26px] tracking-wider text-[#172D50] font-medium group-hover:text-[#9A7B3E] transition-colors leading-none">
+              <span className="font-serif text-lg sm:text-xl tracking-wider text-[#172D50] font-medium group-hover:text-[#9A7B3E] transition-colors leading-none">
                 MISHKAT
               </span>
-              <span className="text-[10px] sm:text-[11px] font-sans tracking-[0.3em] uppercase text-[#9A7B3E] font-medium mt-1">
+              <span className="text-[9px] sm:text-[10px] font-sans tracking-[0.28em] uppercase text-[#9A7B3E] font-medium mt-0.5">
                 INTERNATIONAL
               </span>
             </div>
