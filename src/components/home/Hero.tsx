@@ -14,7 +14,7 @@ const VIDEOS_DESKTOP = [
 ];
 
 const VIDEOS_MOBILE = [
-  "/videos/ch1-mobile.mp4?v=mob2",
+  "/videos/ch1-mobile.mp4?v=mob3",
   "/videos/ch2-mobile.mp4?v=mob2",
   "/videos/ch3-mobile.mp4?v=mob2",
 ];
