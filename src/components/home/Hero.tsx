@@ -32,8 +32,8 @@ const POSTER_FALLBACKS_MOBILE = [
 ];
 
 const AUTO_GLIDE_AFTER_VIDEO = true;
-const HOLD_AFTER_VIDEO_MS = 650;
-const GLIDE_DURATION = 1.1; // seconds
+const HOLD_AFTER_VIDEO_MS = 0;
+const GLIDE_DURATION = 0.85; // seconds
 
 const COLORS = {
   bg: "#0B0B0B",
@@ -382,154 +382,102 @@ export default function Hero({ onComplete, isUnlocked = false }: HeroProps) {
         return;
       }
 
-      const duration = isMobileView ? 0.95 : GLIDE_DURATION;
+      const duration = isMobileView ? 0.75 : GLIDE_DURATION;
 
-      // Prepare incoming section layered cleanly on top with clip-path wipe
+      // Seamless cross-dissolve: start incoming video immediately if autoPlayAfter is true
       if (outSection) {
         gsap.set(outSection, { zIndex: 5, pointerEvents: "none" });
       }
       if (inSection) {
-        const startClip =
-          direction === "forward" ? "inset(100% 0% 0% 0%)" : "inset(0% 0% 100% 0%)";
         gsap.set(inSection, {
           zIndex: 10,
-          opacity: 1,
-          clipPath: startClip,
+          opacity: 0,
+          clipPath: "none",
           pointerEvents: "auto",
+        });
+      }
+
+      if (autoPlayAfter && inVideo) {
+        inVideo.currentTime = 0;
+        inVideo.volume = 1;
+        inVideo.muted = !soundRef.current;
+        inVideo.play().catch(() => {
+          inVideo.muted = true;
+          inVideo.play().catch(() => {});
         });
       }
 
       const tl = gsap.timeline({
         onComplete: () => {
+          if (outVideo) outVideo.pause();
           sectionRefs.current.forEach((sec, i) => {
             if (!sec) return;
             gsap.set(sec, {
               opacity: i === targetIdx ? 1 : 0,
               zIndex: i === targetIdx ? 10 : 1,
-              clipPath: "inset(0% 0% 0% 0%)",
+              clipPath: "none",
               pointerEvents: i === targetIdx ? "auto" : "none",
               clearProps: "scale,filter",
             });
           });
           if (outVideo) gsap.set(outVideo, { clearProps: "y,scale" });
           if (inVideo) gsap.set(inVideo, { clearProps: "scale" });
-          if (autoPlayAfter) {
-            playVideoRef.current();
-          } else {
-            setMachineState("idle");
-          }
+          setMachineState(autoPlayAfter ? "playing" : "idle");
         },
       });
 
-      // Outgoing caption box fades & blurs gracefully
+      // Outgoing caption box fades out smoothly
       if (outBox) {
         tl.to(
           outBox,
           {
             opacity: 0,
-            y: direction === "forward" ? -16 : 16,
-            filter: "blur(4px)",
+            y: -12,
             duration: 0.35,
-            ease: "power2.in",
+            ease: "power2.inOut",
           },
           0
         );
       }
 
-      // Outgoing section dissolves with soft depth zoom & dim
-      if (outSection) {
-        tl.to(
-          outSection,
-          {
-            scale: 1.05,
-            filter: "blur(6px) brightness(0.45)",
-            duration,
-            ease: "power3.inOut",
-          },
-          0
-        );
-      }
-
-      // Incoming section rises via cinematic clip-path curtain reveal
+      // Pure seamless cross-dissolve (no cut, no blur dip, no freeze)
       if (inSection) {
         tl.to(
           inSection,
           {
-            clipPath: "inset(0% 0% 0% 0%)",
+            opacity: 1,
             duration,
-            ease: "expo.inOut",
-          },
-          0
-        );
-      }
-
-      // Incoming video settles smoothly from 1.08 -> 1.00 depth zoom
-      if (inVideo) {
-        tl.fromTo(
-          inVideo,
-          { scale: 1.08 },
-          {
-            scale: 1,
-            duration: duration * 1.05,
-            ease: "power3.out",
-          },
-          0
-        );
-      }
-
-      // Thin gold hairline sweeping across the bottom during transition
-      if (sweepLine) {
-        tl.fromTo(
-          sweepLine,
-          {
-            scaleX: 0,
-            transformOrigin: direction === "forward" ? "left center" : "right center",
-            opacity: 0.95,
-          },
-          {
-            scaleX: 1,
-            duration: duration * 0.75,
             ease: "power2.inOut",
           },
           0
-        ).to(
-          sweepLine,
-          {
-            opacity: 0,
-            duration: 0.3,
-            ease: "power1.out",
-          },
-          duration * 0.75
         );
       }
 
-      // Incoming translucent box + evident text animation with gold border highlight
+      // Incoming translucent box + evident text animation
       if (inBox) {
         tl.fromTo(
           inBox,
           {
             opacity: 0,
-            y: 26,
-            filter: "blur(4px)",
+            y: 22,
             borderColor: "rgba(200, 162, 74, 0.85)",
           },
           {
             opacity: 1,
             y: 0,
-            filter: "blur(0px)",
             borderColor: "rgba(200, 162, 74, 0.25)",
-            duration: 0.7,
+            duration: 0.65,
             ease: "power3.out",
           },
-          duration * 0.45
+          duration * 0.35
         );
       }
       if (inCaption) {
         tl.fromTo(
           inCaption,
-          { opacity: 0, y: 16 },
-          { opacity: 1, y: 0, duration: 0.55, ease: "power3.out" },
-          duration * 0.5
+          { opacity: 0, y: 14 },
+          { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" },
+          duration * 0.4
         );
       }
     },
