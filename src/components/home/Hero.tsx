@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, useCallback } from "react";
 import gsap from "gsap";
-import { Volume2, VolumeX, ArrowRight, ChevronsUp } from "lucide-react";
+import { ArrowRight, ChevronsUp } from "lucide-react";
 
 /* ============================================================================
  * 1. ASSETS & CONFIG — Edit videos, captions, timing & colors here
@@ -81,8 +81,6 @@ export default function Hero({ onComplete, isUnlocked = false }: HeroProps) {
   const [heroState, setHeroState] = useState<HeroState>("locked");
   const [autoGlide, setAutoGlide] = useState(AUTO_GLIDE_AFTER_VIDEO);
   const [isMobileView, setIsMobileView] = useState(false);
-  const [soundOn, setSoundOn] = useState(false);
-  const [audioPromptOpen, setAudioPromptOpen] = useState(false);
   const [sectionEnded, setSectionEnded] = useState<boolean[]>([false, false, false]);
   const [posterFallbacks, setPosterFallbacks] = useState<boolean[]>([false, false, false]);
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
@@ -98,7 +96,6 @@ export default function Hero({ onComplete, isUnlocked = false }: HeroProps) {
   const stateRef = useRef<HeroState>("locked");
   const indexRef = useRef(0);
   const autoGlideRef = useRef(AUTO_GLIDE_AFTER_VIDEO);
-  const soundRef = useRef(false);
   const sectionEndedRef = useRef<boolean[]>([false, false, false]);
   const blobUrlsRef = useRef<(string | null)[]>([null, null, null]);
   const holdTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -109,16 +106,6 @@ export default function Hero({ onComplete, isUnlocked = false }: HeroProps) {
     autoGlideRef.current = autoGlide;
   }, [autoGlide]);
 
-  useEffect(() => {
-    soundRef.current = soundOn;
-    videoRefs.current.forEach((v) => {
-      if (v) {
-        v.muted = !soundOn;
-        v.volume = 1;
-      }
-    });
-  }, [soundOn]);
-
   const setMachineState = useCallback((next: HeroState) => {
     stateRef.current = next;
     setHeroState(next);
@@ -128,7 +115,6 @@ export default function Hero({ onComplete, isUnlocked = false }: HeroProps) {
   useEffect(() => {
     const mobile = window.innerWidth < 768;
     setIsMobileView(mobile);
-    setAudioPromptOpen(true);
 
     const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
     setPrefersReducedMotion(mq.matches);
@@ -395,12 +381,8 @@ export default function Hero({ onComplete, isUnlocked = false }: HeroProps) {
 
       if (autoPlayAfter && inVideo) {
         inVideo.currentTime = 0;
-        inVideo.volume = 1;
-        inVideo.muted = !soundRef.current;
-        inVideo.play().catch(() => {
-          inVideo.muted = true;
-          inVideo.play().catch(() => {});
-        });
+        inVideo.muted = true;
+        inVideo.play().catch(() => {});
       }
 
       const tl = gsap.timeline({
@@ -480,9 +462,8 @@ export default function Hero({ onComplete, isUnlocked = false }: HeroProps) {
     [isMobileView, prefersReducedMotion, seekVideoFrame, setMachineState]
   );
 
-  // Play current active video from start with audio
+  // Play current active video silently from start
   const playCurrentVideo = useCallback(() => {
-    setAudioPromptOpen(false);
     const idx = indexRef.current;
     const video = videoRefs.current[idx];
     const isPosterOnly = posterFallbacks[idx];
@@ -513,17 +494,12 @@ export default function Hero({ onComplete, isUnlocked = false }: HeroProps) {
 
     setMachineState("playing");
     video.currentTime = 0;
-    video.volume = 1;
-    video.muted = !soundRef.current;
+    video.muted = true;
 
     const playPromise = video.play();
     if (playPromise && typeof playPromise.catch === "function") {
       playPromise.catch(() => {
-        // Fallback to muted playback if mobile browser blocks unmuted async play
-        video.muted = true;
-        video.play().catch(() => {
-          setMachineState("idle");
-        });
+        setMachineState("idle");
       });
     }
   }, [glideToSection, goToAboutSection, posterFallbacks, setMachineState]);
@@ -756,58 +732,6 @@ export default function Hero({ onComplete, isUnlocked = false }: HeroProps) {
     };
   }, []);
 
-  // Toggle video audio mute/unmute
-  const toggleSound = useCallback(() => {
-    setSoundOn((prev) => {
-      const next = !prev;
-      soundRef.current = next;
-      videoRefs.current.forEach((v) => {
-        if (v) {
-          v.muted = !next;
-          v.volume = 1;
-        }
-      });
-      return next;
-    });
-  }, []);
-
-  // Prime all chapter videos inside the user gesture so mobile browsers allow auto-playing ch2 & ch3
-  const primeVideosOnGesture = useCallback((allowAudio: boolean) => {
-    [1, 2].forEach((i) => {
-      const v = videoRefs.current[i];
-      if (!v) return;
-      v.muted = !allowAudio;
-      v.volume = 1;
-      const p = v.play();
-      if (p && typeof p.then === "function") {
-        p.then(() => {
-          v.pause();
-          try {
-            v.currentTime = 0;
-          } catch {}
-        }).catch(() => {});
-      }
-    });
-  }, []);
-
-  // Grant or decline audio permission and immediately begin the 3-video journey in a single tap
-  const handleAudioPermission = useCallback(
-    (allow: boolean) => {
-      setAudioPromptOpen(false);
-      soundRef.current = allow;
-      setSoundOn(allow);
-      videoRefs.current.forEach((v) => {
-        if (v) {
-          v.muted = !allow;
-          v.volume = 1;
-        }
-      });
-      primeVideosOnGesture(allow);
-      playCurrentVideo();
-    },
-    [playCurrentVideo, primeVideosOnGesture]
-  );
-
   const isLastEnded =
     currentIndex === CHAPTERS.length - 1 && sectionEnded[CHAPTERS.length - 1];
 
@@ -923,7 +847,7 @@ export default function Hero({ onComplete, isUnlocked = false }: HeroProps) {
                     videoRefs.current[idx] = el;
                   }}
                   poster={(isMobileView ? POSTER_FALLBACKS_MOBILE : POSTER_FALLBACKS_DESKTOP)[idx]}
-                  muted={!soundOn}
+                  muted
                   playsInline
                   preload="auto"
                   onClick={() => {
@@ -1069,17 +993,6 @@ export default function Hero({ onComplete, isUnlocked = false }: HeroProps) {
             </span>
           </button>
 
-          <button
-            type="button"
-            onClick={toggleSound}
-            aria-label={soundOn ? "Mute video sound" : "Unmute video sound"}
-            aria-pressed={soundOn}
-            className="p-1.5 rounded-full bg-black/45 backdrop-blur-sm border border-white/20 hover:border-[#C8A24A]/60 transition-colors"
-            style={{ color: soundOn ? COLORS.gold : COLORS.offWhite }}
-          >
-            {soundOn ? <Volume2 className="w-3.5 h-3.5" /> : <VolumeX className="w-3.5 h-3.5" />}
-          </button>
-
           <div
             className="text-xs font-sans tracking-[0.24em] tabular-nums"
             style={{ color: COLORS.offWhite }}
@@ -1092,61 +1005,11 @@ export default function Hero({ onComplete, isUnlocked = false }: HeroProps) {
         </div>
       </div>
 
-      {/* Initial Audio Permission Prompt (Shown after loader, before initial scroll) */}
-      {!loaderVisible && audioPromptOpen && heroState === "idle" && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-[2px] px-4">
-          <div className="w-full max-w-sm bg-[#0B0B0B]/85 backdrop-blur-md border border-[#C8A24A]/40 rounded-xl p-6 text-center shadow-[0_24px_60px_rgba(0,0,0,0.65)]">
-            <div className="w-9 h-9 mx-auto mb-3 rounded-full border border-[#C8A24A]/50 flex items-center justify-center">
-              <Volume2 className="w-4 h-4" style={{ color: COLORS.gold }} />
-            </div>
-            <p
-              className="text-[10px] font-sans uppercase tracking-[0.26em] mb-1.5"
-              style={{ color: COLORS.gold }}
-            >
-              Audio Permission
-            </p>
-            <h3
-              className="font-serif text-2xl font-normal mb-2"
-              style={{ color: COLORS.offWhite }}
-            >
-              Experience with Sound
-            </h3>
-            <p
-              className="font-sans text-xs leading-relaxed opacity-80 mb-5"
-              style={{ color: COLORS.offWhite }}
-            >
-              Allow audio so every chapter plays with sound from your first scroll.
-            </p>
-            <div className="flex items-center justify-center gap-3">
-              <button
-                type="button"
-                onClick={() => handleAudioPermission(true)}
-                className="px-5 py-2.5 text-[11px] font-sans uppercase tracking-[0.2em] font-semibold transition-all hover:brightness-110 active:scale-[0.98]"
-                style={{ backgroundColor: COLORS.gold, color: COLORS.bg }}
-              >
-                Allow Audio
-              </button>
-              <button
-                type="button"
-                onClick={() => handleAudioPermission(false)}
-                className="px-4 py-2.5 text-[11px] font-sans uppercase tracking-[0.2em] border border-white/20 hover:border-white/40 transition-colors"
-                style={{ color: COLORS.offWhite }}
-              >
-                Mute
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
       {/* Bottom-Center Swipe-Like Pill Button to Go to Next (Idle state) */}
       {!loaderVisible && heroState === "idle" && !isLastEnded && (
         <button
           type="button"
-          onClick={() => {
-            primeVideosOnGesture(soundRef.current);
-            handleGesture("forward");
-          }}
+          onClick={() => handleGesture("forward")}
           aria-label={
             sectionEnded[currentIndex]
               ? "Swipe or tap to go to next video"
