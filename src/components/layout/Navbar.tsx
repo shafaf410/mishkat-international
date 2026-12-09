@@ -55,10 +55,10 @@ export default function Navbar() {
     <>
       <header
         className={cn(
-          "fixed top-0 left-0 right-0 z-50 transition-all duration-500",
+          "fixed top-0 left-0 right-0 z-50 transition-all duration-500 backdrop-saturate-150 before:pointer-events-none before:absolute before:inset-x-0 before:top-0 before:h-px before:bg-gradient-to-r before:from-transparent before:via-white/25 before:to-transparent",
           isScrolled
-            ? "bg-[#060D1A]/90 backdrop-blur-2xl py-3.5 border-b border-white/[0.08] shadow-[0_10px_40px_rgba(0,0,0,0.6)]"
-            : "bg-gradient-to-b from-[#060D1A]/85 via-[#060D1A]/30 to-transparent py-5 sm:py-6"
+            ? "bg-[#060D1A]/60 backdrop-blur-2xl py-3 border-b border-[#C5A46D]/25 shadow-[0_12px_40px_rgba(0,0,0,0.45)]"
+            : "bg-[#060D1A]/38 backdrop-blur-xl py-3.5 sm:py-4 border-b border-white/15 shadow-[0_8px_32px_rgba(0,0,0,0.25)]"
         )}
       >
         <div className="max-w-content mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between">
