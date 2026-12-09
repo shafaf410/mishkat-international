@@ -12,7 +12,7 @@ export default function AboutPreview() {
   return (
     <section
       ref={containerRef}
-      className="relative w-full h-screen min-h-[500px] max-h-[1080px] flex items-center overflow-hidden bg-[#FAF6F0] py-6 sm:py-8 lg:py-0"
+      className="relative w-full min-h-[100dvh] lg:h-screen lg:min-h-[680px] max-h-[1080px] flex items-center overflow-hidden bg-[#FAF6F0] pt-28 sm:pt-32 lg:pt-28 pb-12"
     >
       {/* High-Resolution 2.5K Panoramic Makkah Clock Tower Photograph */}
       <div className="absolute inset-0 z-0">
