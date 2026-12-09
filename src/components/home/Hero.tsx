@@ -426,21 +426,21 @@ export default function Hero({ onComplete, isUnlocked = false }: HeroProps) {
         },
       });
 
-      // Outgoing caption box fades out smoothly
+      // Outgoing caption box fades out smoothly (no blur on mobile for 60fps)
       if (outBox) {
         tl.to(
           outBox,
           {
             opacity: 0,
-            y: -12,
-            duration: 0.35,
+            y: isMobileView ? -8 : -12,
+            duration: isMobileView ? 0.28 : 0.35,
             ease: "power2.inOut",
           },
           0
         );
       }
 
-      // Pure seamless cross-dissolve (no cut, no blur dip, no freeze)
+      // Pure seamless GPU cross-dissolve
       if (inSection) {
         tl.to(
           inSection,
@@ -453,31 +453,31 @@ export default function Hero({ onComplete, isUnlocked = false }: HeroProps) {
         );
       }
 
-      // Incoming translucent box + evident text animation
+      // Incoming translucent box + evident text animation (mobile-optimized)
       if (inBox) {
         tl.fromTo(
           inBox,
           {
             opacity: 0,
-            y: 22,
+            y: isMobileView ? 14 : 22,
             borderColor: "rgba(200, 162, 74, 0.85)",
           },
           {
             opacity: 1,
             y: 0,
             borderColor: "rgba(200, 162, 74, 0.25)",
-            duration: 0.65,
+            duration: isMobileView ? 0.5 : 0.65,
             ease: "power3.out",
           },
-          duration * 0.35
+          duration * 0.3
         );
       }
       if (inCaption) {
         tl.fromTo(
           inCaption,
-          { opacity: 0, y: 14 },
-          { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" },
-          duration * 0.4
+          { opacity: 0, y: isMobileView ? 10 : 14 },
+          { opacity: 1, y: 0, duration: isMobileView ? 0.4 : 0.5, ease: "power3.out" },
+          duration * 0.35
         );
       }
     },
@@ -914,17 +914,17 @@ export default function Hero({ onComplete, isUnlocked = false }: HeroProps) {
                 </span>
               </div>
 
-              {/* Caption Block inside Light Translucent Box (Bottom-right corner / bottom on mobile) */}
+              {/* Caption Block inside Light Translucent Box (Bottom-right corner / safe-area bottom on mobile) */}
               <div
                 ref={(el) => {
                   captionBoxRefs.current[idx] = el;
                 }}
                 className="
                   absolute z-20 text-left pointer-events-none
-                  left-4 right-4 bottom-4
+                  left-3.5 right-3.5 bottom-[max(16px,env(safe-area-inset-bottom))]
                   md:left-auto md:right-5 md:bottom-5 md:w-[390px]
                   bg-[#0B0B0B]/28 backdrop-blur-sm border border-[#C8A24A]/25 rounded-xl
-                  p-4 sm:p-5 shadow-[0_12px_32px_rgba(0,0,0,0.28)]
+                  p-3.5 sm:p-5 shadow-[0_12px_32px_rgba(0,0,0,0.28)]
                 "
                 style={{ opacity: idx === 0 && !loaderVisible ? 1 : 0 }}
               >
@@ -933,7 +933,7 @@ export default function Hero({ onComplete, isUnlocked = false }: HeroProps) {
                     captionRefs.current[idx] = el;
                   }}
                 >
-                  <div className="flex items-center gap-2 mb-1.5">
+                  <div className="flex items-center gap-2 mb-1">
                     <span className="w-4 h-[1px]" style={{ backgroundColor: COLORS.gold }} />
                     <p
                       className="text-[10px] font-sans uppercase tracking-[0.24em] font-semibold"
@@ -943,13 +943,13 @@ export default function Hero({ onComplete, isUnlocked = false }: HeroProps) {
                     </p>
                   </div>
                   <h2
-                    className="font-serif text-2xl sm:text-3xl md:text-[2rem] leading-[1.12] font-normal mb-2"
+                    className="font-serif text-xl sm:text-3xl md:text-[2rem] leading-[1.15] font-normal mb-1.5"
                     style={{ color: COLORS.offWhite }}
                   >
                     {chapter.headline}
                   </h2>
                   <p
-                    className="font-sans text-xs sm:text-[14px] leading-relaxed font-light opacity-95"
+                    className="font-sans text-[13px] sm:text-[14px] leading-relaxed font-light opacity-95"
                     style={{ color: COLORS.offWhite }}
                   >
                     {chapter.body}
@@ -978,16 +978,16 @@ export default function Hero({ onComplete, isUnlocked = false }: HeroProps) {
         })}
       </div>
 
-      {/* Minimal Top Bar (Wordmark left, Skip + Auto-glide + Sound + 01 / 02 / 03 right) */}
-      <div className="absolute top-6 left-[24px] right-[24px] md:left-[5vw] md:right-[5vw] z-30 flex items-center justify-between pointer-events-none">
+      {/* Minimal Top Bar (Wordmark left, Skip + Auto + Sound + 01 / 03 right) */}
+      <div className="absolute top-4 left-4 right-4 md:top-6 md:left-[5vw] md:right-[5vw] z-30 flex items-center justify-between gap-2 pointer-events-none">
         <span
-          className="font-serif text-sm sm:text-base tracking-[0.26em] uppercase font-normal"
+          className="font-serif text-xs sm:text-base tracking-[0.18em] sm:tracking-[0.26em] uppercase font-normal whitespace-nowrap drop-shadow-sm"
           style={{ color: COLORS.gold }}
         >
           Mishkat International
         </span>
 
-        <div className="flex items-center gap-3 sm:gap-4 pointer-events-auto">
+        <div className="flex items-center gap-2 sm:gap-4 pointer-events-auto shrink-0">
           <button
             type="button"
             onClick={goToAboutSection}
@@ -1111,7 +1111,7 @@ export default function Hero({ onComplete, isUnlocked = false }: HeroProps) {
               : "Swipe or tap to continue"
           }
           className="
-            group absolute bottom-[210px] md:bottom-6 left-1/2 -translate-x-1/2 z-30
+            group absolute bottom-[176px] sm:bottom-[190px] md:bottom-6 left-1/2 -translate-x-1/2 z-30
             inline-flex items-center gap-2.5 px-5 py-2.5 rounded-full
             bg-[#0B0B0B]/60 backdrop-blur-md border border-[#C8A24A]/45
             hover:border-[#C8A24A] active:scale-95 transition-all duration-300
