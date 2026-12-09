@@ -107,6 +107,7 @@ export default function Hero({ onComplete, isUnlocked = false }: HeroProps) {
   const blobUrlsRef = useRef<(string | null)[]>([null, null, null]);
   const holdTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const wasPlayingBeforeHideRef = useRef(false);
+  const playVideoRef = useRef<() => void>(() => {});
 
   useEffect(() => {
     autoGlideRef.current = autoGlide;
@@ -326,9 +327,9 @@ export default function Hero({ onComplete, isUnlocked = false }: HeroProps) {
     }, 550);
   }, [lockPageScroll, onComplete]);
 
-  // Vertical scroll-down glide between chapters (looks like scrolling down to the next page)
+  // Cinematic clip-path curtain reveal between chapters (auto-plays next when autoPlayAfter is true)
   const glideToSection = useCallback(
-    (targetIdx: number, direction: "forward" | "backward") => {
+    (targetIdx: number, direction: "forward" | "backward", autoPlayAfter = false) => {
       if (targetIdx < 0 || targetIdx >= CHAPTERS.length) return;
       if (stateRef.current === "gliding") return;
 
@@ -372,7 +373,11 @@ export default function Hero({ onComplete, isUnlocked = false }: HeroProps) {
         if (outBox) gsap.to(outBox, { opacity: 0, duration: 0.2 });
         if (inBox) gsap.fromTo(inBox, { opacity: 0 }, { opacity: 1, duration: 0.35 });
         setTimeout(() => {
-          setMachineState("idle");
+          if (autoPlayAfter) {
+            playVideoRef.current();
+          } else {
+            setMachineState("idle");
+          }
         }, 350);
         return;
       }
@@ -408,7 +413,11 @@ export default function Hero({ onComplete, isUnlocked = false }: HeroProps) {
           });
           if (outVideo) gsap.set(outVideo, { clearProps: "y,scale" });
           if (inVideo) gsap.set(inVideo, { clearProps: "scale" });
-          setMachineState("idle");
+          if (autoPlayAfter) {
+            playVideoRef.current();
+          } else {
+            setMachineState("idle");
+          }
         },
       });
 
@@ -544,7 +553,7 @@ export default function Hero({ onComplete, isUnlocked = false }: HeroProps) {
           return next;
         });
         if (idx < CHAPTERS.length - 1 && autoGlideRef.current) {
-          glideToSection(idx + 1, "forward");
+          glideToSection(idx + 1, "forward", true);
         } else if (idx === CHAPTERS.length - 1) {
           goToAboutSection();
         } else {
@@ -570,6 +579,10 @@ export default function Hero({ onComplete, isUnlocked = false }: HeroProps) {
       });
     }
   }, [glideToSection, goToAboutSection, posterFallbacks, setMachineState]);
+
+  useEffect(() => {
+    playVideoRef.current = playCurrentVideo;
+  }, [playCurrentVideo]);
 
   // Handle video 'ended' event
   const handleVideoEnded = useCallback(
@@ -597,7 +610,7 @@ export default function Hero({ onComplete, isUnlocked = false }: HeroProps) {
       holdTimerRef.current = setTimeout(() => {
         if (indexRef.current !== idx) return;
         if (autoGlideRef.current) {
-          glideToSection(idx + 1, "forward");
+          glideToSection(idx + 1, "forward", true);
         } else {
           setMachineState("idle");
         }
@@ -763,18 +776,22 @@ export default function Hero({ onComplete, isUnlocked = false }: HeroProps) {
     });
   }, []);
 
-  // Grant or decline audio permission before the initial scroll
-  const handleAudioPermission = useCallback((allow: boolean) => {
-    setAudioPromptOpen(false);
-    soundRef.current = allow;
-    setSoundOn(allow);
-    videoRefs.current.forEach((v) => {
-      if (v) {
-        v.muted = !allow;
-        v.volume = 1;
-      }
-    });
-  }, []);
+  // Grant or decline audio permission and immediately begin the 3-video journey in a single tap
+  const handleAudioPermission = useCallback(
+    (allow: boolean) => {
+      setAudioPromptOpen(false);
+      soundRef.current = allow;
+      setSoundOn(allow);
+      videoRefs.current.forEach((v) => {
+        if (v) {
+          v.muted = !allow;
+          v.volume = 1;
+        }
+      });
+      playCurrentVideo();
+    },
+    [playCurrentVideo]
+  );
 
   const isLastEnded =
     currentIndex === CHAPTERS.length - 1 && sectionEnded[CHAPTERS.length - 1];
