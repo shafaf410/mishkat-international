@@ -55,15 +55,10 @@ export default function Navbar() {
     <>
       <header
         className={cn(
-          "fixed top-0 left-0 right-0 z-50 transition-all duration-500",
-          pathname === "/"
-            ? "bg-[#060D1A]/95 backdrop-blur-xl py-3.5 border-b border-white/[0.08] shadow-[0_10px_40px_rgba(0,0,0,0.6)]"
-            : cn(
-                "backdrop-saturate-150 before:pointer-events-none before:absolute before:inset-x-0 before:top-0 before:h-px before:bg-gradient-to-r before:from-transparent before:via-white/25 before:to-transparent",
-                isScrolled
-                  ? "bg-[#060D1A]/60 backdrop-blur-2xl py-3 border-b border-[#C5A46D]/25 shadow-[0_12px_40px_rgba(0,0,0,0.45)]"
-                  : "bg-[#060D1A]/38 backdrop-blur-xl py-3.5 sm:py-4 border-b border-white/15 shadow-[0_8px_32px_rgba(0,0,0,0.25)]"
-              )
+          "fixed top-0 left-0 right-0 z-50 transition-all duration-500 backdrop-saturate-150",
+          isScrolled
+            ? "bg-[#FAF7F2]/95 backdrop-blur-xl py-3 border-b border-[#C5A46D]/30 shadow-[0_8px_32px_rgba(23,45,80,0.1)]"
+            : "bg-[#FAF7F2]/90 backdrop-blur-lg py-3.5 sm:py-4 border-b border-[#C5A46D]/20 shadow-[0_4px_20px_rgba(23,45,80,0.06)]"
         )}
       >
         <div className="max-w-content mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between">
@@ -80,10 +75,10 @@ export default function Navbar() {
               />
             </div>
             <div className="flex flex-col">
-              <span className="font-serif text-2xl sm:text-[26px] tracking-wider text-cream font-medium group-hover:text-gold transition-colors leading-none">
+              <span className="font-serif text-2xl sm:text-[26px] tracking-wider text-[#172D50] font-medium group-hover:text-[#9A7B3E] transition-colors leading-none">
                 MISHKAT
               </span>
-              <span className="text-[10px] sm:text-[11px] font-sans tracking-[0.3em] uppercase text-gold font-normal mt-1">
+              <span className="text-[10px] sm:text-[11px] font-sans tracking-[0.3em] uppercase text-[#9A7B3E] font-medium mt-1">
                 INTERNATIONAL
               </span>
             </div>
@@ -109,17 +104,17 @@ export default function Navbar() {
                       href={item.href}
                       className={cn(
                         "flex items-center gap-1.5 py-2 text-xs font-sans uppercase tracking-[0.2em] transition-colors duration-200 relative",
-                        isActive ? "text-gold font-semibold" : "text-cream/85 hover:text-gold"
+                        isActive ? "text-[#9A7B3E] font-semibold" : "text-[#172D50]/85 hover:text-[#9A7B3E]"
                       )}
                     >
                       <span>{item.label}</span>
                       <ChevronDown className="w-3.5 h-3.5 opacity-70 transition-transform duration-200 group-hover:rotate-180" />
                       {isActive && (
-                        <span className="absolute bottom-0 left-0 right-0 h-[2px] bg-gold" />
+                        <span className="absolute bottom-0 left-0 right-0 h-[2px] bg-[#C5A46D]" />
                       )}
                     </Link>
 
-                    {/* Luxury Submenu Dropdown - Solid 100% Opaque High-Contrast Card */}
+                    {/* Luxury Light Submenu Dropdown */}
                     <div
                       className={cn(
                         "absolute top-full left-1/2 -translate-x-1/2 pt-2.5 w-[380px] transition-all duration-300 pointer-events-none group-hover:pointer-events-auto z-50",
@@ -128,22 +123,22 @@ export default function Navbar() {
                           : "opacity-0 -translate-y-2 pointer-events-none"
                       )}
                     >
-                      <div className="bg-[#0A1424] border-2 border-[#D1933B]/70 shadow-[0_25px_60px_-10px_rgba(0,0,0,0.95),0_0_25px_rgba(209,147,59,0.25)] rounded-2xl overflow-hidden">
+                      <div className="bg-[#FAF7F2] border border-[#C5A46D]/45 shadow-[0_24px_60px_-10px_rgba(23,45,80,0.2)] rounded-2xl overflow-hidden">
                         {/* Gold Accent Top Bar */}
-                        <div className="h-1 w-full bg-gradient-to-r from-[#B59155]/20 via-[#D1933B] to-[#B59155]/20" />
+                        <div className="h-1 w-full bg-gradient-to-r from-[#C5A46D]/20 via-[#C5A46D] to-[#C5A46D]/20" />
 
                         {/* Dropdown Header Category */}
-                        <div className="px-4 py-2.5 bg-[#060D18] flex items-center justify-between border-b border-white/10">
-                          <span className="text-[10px] font-sans font-bold uppercase tracking-[0.25em] text-[#E0BC68]">
-                            {item.label === "Services" ? "B2B Ground Handling Solutions" : "Holy Cities Portfolios"}
+                        <div className="px-4 py-2.5 bg-[#F2ECE1] flex items-center justify-between border-b border-[#172D50]/10">
+                          <span className="text-[10px] font-sans font-bold uppercase tracking-[0.25em] text-[#9A7B3E]">
+                            {item.label === "Services" ? "B2B Ground Handling Solutions" : "Kingdom-Wide Destinations"}
                           </span>
-                          <span className="text-[10px] font-sans font-medium text-white/50 tracking-wider">
+                          <span className="text-[10px] font-sans font-medium text-[#172D50]/60 tracking-wider">
                             {item.submenu.length} {item.label}
                           </span>
                         </div>
 
                         {/* Submenu Item Links */}
-                        <div className="p-2 space-y-1 bg-[#0A1424]">
+                        <div className="p-2 space-y-1 bg-[#FAF7F2] max-h-[65vh] overflow-y-auto">
                           {item.submenu.map((sub) => {
                             const isSubActive = pathname === sub.href;
                             return (
@@ -153,15 +148,15 @@ export default function Navbar() {
                                 className={cn(
                                   "block px-3.5 py-2.5 rounded-xl transition-all duration-200 group/item border-l-2",
                                   isSubActive
-                                    ? "bg-[#132542] border-[#D1933B] text-white"
-                                    : "border-transparent hover:border-[#D1933B] hover:bg-[#12223B]"
+                                    ? "bg-[#EFE7D8] border-[#C5A46D] text-[#172D50]"
+                                    : "border-transparent hover:border-[#C5A46D] hover:bg-[#F2ECE1]"
                                 )}
                               >
-                                <div className="text-sm font-serif font-bold tracking-wide flex items-center justify-between text-white group-hover/item:text-[#F2C779] transition-colors">
+                                <div className="text-sm font-serif font-bold tracking-wide flex items-center justify-between text-[#172D50] group-hover/item:text-[#9A7B3E] transition-colors">
                                   <span>{sub.label}</span>
-                                  <ArrowUpRight className="w-4 h-4 text-[#D1933B] opacity-0 group-hover/item:opacity-100 transition-all duration-200 group-hover/item:translate-x-0.5 group-hover/item:-translate-y-0.5 shrink-0" />
+                                  <ArrowUpRight className="w-4 h-4 text-[#C5A46D] opacity-0 group-hover/item:opacity-100 transition-all duration-200 group-hover/item:translate-x-0.5 group-hover/item:-translate-y-0.5 shrink-0" />
                                 </div>
-                                <p className="text-xs text-[#EAE2D5] group-hover/item:text-white mt-0.5 font-light leading-snug transition-colors">
+                                <p className="text-xs text-[#435066] group-hover/item:text-[#172D50] mt-0.5 font-normal leading-snug transition-colors">
                                   {sub.desc}
                                 </p>
                               </Link>
@@ -170,10 +165,10 @@ export default function Navbar() {
                         </div>
 
                         {/* Dropdown Footer Action */}
-                        <div className="px-4 py-2.5 bg-[#060D18] border-t border-white/10 text-center">
+                        <div className="px-4 py-2.5 bg-[#F2ECE1] border-t border-[#172D50]/10 text-center">
                           <Link
                             href={item.href}
-                            className="inline-flex items-center gap-1.5 text-[11px] font-sans uppercase tracking-[0.22em] font-semibold text-[#D1933B] hover:text-[#F2C779] transition-colors"
+                            className="inline-flex items-center gap-1.5 text-[11px] font-sans uppercase tracking-[0.22em] font-semibold text-[#172D50] hover:text-[#9A7B3E] transition-colors"
                           >
                             <span>Explore Full {item.label} Portfolio</span>
                             <ArrowRight className="w-3.5 h-3.5 stroke-[2]" />
@@ -191,12 +186,12 @@ export default function Navbar() {
                   href={item.href}
                   className={cn(
                     "relative py-2 text-xs font-sans uppercase tracking-[0.2em] transition-colors duration-200",
-                    isActive ? "text-gold font-semibold" : "text-cream/85 hover:text-gold"
+                    isActive ? "text-[#9A7B3E] font-semibold" : "text-[#172D50]/85 hover:text-[#9A7B3E]"
                   )}
                 >
                   <span>{item.label}</span>
                   {isActive && (
-                    <span className="absolute bottom-0 left-0 right-0 h-[2px] bg-gold" />
+                    <span className="absolute bottom-0 left-0 right-0 h-[2px] bg-[#C5A46D]" />
                   )}
                 </Link>
               );
@@ -219,7 +214,7 @@ export default function Navbar() {
             <button
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
               aria-label="Toggle Mobile Navigation Menu"
-              className="lg:hidden p-2 text-cream hover:text-gold focus:outline-none"
+              className="lg:hidden p-2 text-[#172D50] hover:text-[#9A7B3E] focus:outline-none"
             >
               {mobileMenuOpen ? (
                 <X className="w-6 h-6" />
@@ -231,40 +226,40 @@ export default function Navbar() {
         </div>
       </header>
 
-      {/* Full-Screen Minimal Mobile Menu */}
+      {/* Full-Screen Minimal Light Mobile Menu */}
       <div
         className={cn(
-          "fixed inset-0 z-40 bg-navy-950 flex flex-col justify-between p-6 sm:p-10 transition-all duration-500 lg:hidden overflow-y-auto pt-24",
+          "fixed inset-0 z-40 bg-[#FAF7F2] flex flex-col justify-between p-6 sm:p-10 transition-all duration-500 lg:hidden overflow-y-auto pt-24",
           mobileMenuOpen
             ? "opacity-100 pointer-events-auto translate-y-0"
             : "opacity-0 pointer-events-none -translate-y-8"
         )}
       >
         <div className="space-y-6">
-          <p className="text-[10px] uppercase tracking-[0.3em] text-gold font-mono">
+          <p className="text-[10px] uppercase tracking-[0.3em] text-[#9A7B3E] font-mono">
             Navigation Menu · Mishkat International
           </p>
 
           <nav className="flex flex-col space-y-4">
             {NAV_LINKS.map((item, idx) => (
-              <div key={item.label} className="border-b border-cream/10 pb-3">
+              <div key={item.label} className="border-b border-[#172D50]/10 pb-3">
                 <Link
                   href={item.href}
                   onClick={() => setMobileMenuOpen(false)}
-                  className="font-serif text-2xl text-cream hover:text-gold transition-colors flex items-center justify-between"
+                  className="font-serif text-2xl text-[#172D50] hover:text-[#9A7B3E] transition-colors flex items-center justify-between"
                 >
                   <span>{item.label}</span>
-                  <span className="text-xs font-sans text-gold">0{idx + 1}</span>
+                  <span className="text-xs font-sans text-[#9A7B3E]">0{idx + 1}</span>
                 </Link>
 
                 {item.submenu && (
-                  <div className="mt-3 pl-4 space-y-2 border-l border-gold/30">
+                  <div className="mt-3 pl-4 space-y-2 border-l border-[#C5A46D]/40">
                     {item.submenu.map((sub) => (
                       <Link
                         key={sub.href}
                         href={sub.href}
                         onClick={() => setMobileMenuOpen(false)}
-                        className="block text-xs uppercase tracking-wider text-cream/70 hover:text-gold py-1"
+                        className="block text-xs uppercase tracking-wider text-[#435066] hover:text-[#9A7B3E] py-1"
                       >
                         {sub.label}
                       </Link>
@@ -276,7 +271,7 @@ export default function Navbar() {
           </nav>
         </div>
 
-        <div className="pt-8 space-y-4 border-t border-cream/10">
+        <div className="pt-8 space-y-4 border-t border-[#172D50]/10">
           <Button
             href="/contact"
             variant="gold"
@@ -288,7 +283,7 @@ export default function Navbar() {
             Start a Partnership Enquiry
           </Button>
 
-          <div className="text-[11px] text-cream/60 space-y-1">
+          <div className="text-[11px] text-[#435066] space-y-1">
             <p>Makkah Operations: {SITE_CONFIG.contact.phone}</p>
             <p>Direct B2B Desk: {SITE_CONFIG.contact.email}</p>
           </div>

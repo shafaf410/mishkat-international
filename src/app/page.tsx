@@ -97,8 +97,8 @@ export default function HomePage() {
               sizes="100vw"
               className="object-cover object-center"
             />
-            {/* Black overlay for maximum contrast and high-end editorial legibility */}
-            <div className="absolute inset-0 bg-black/75 pointer-events-none" />
+            {/* Soft warm cream overlay for high-contrast editorial legibility */}
+            <div className="absolute inset-0 bg-[#F7F1E6]/82 pointer-events-none" />
           </div>
 
           {/* Scrolling Content: WhyMishkat and PartnershipTimeline move smoothly ABOVE the static background */}
@@ -109,7 +109,7 @@ export default function HomePage() {
         </div>
 
         {/* Subsequent Sections (Brand Promise, Final CTA) */}
-        <div className="relative z-10 bg-[#060B14]">
+        <div className="relative z-10 bg-[#FAF7F2]">
           <BrandPromise />
           <FinalCTA />
         </div>
