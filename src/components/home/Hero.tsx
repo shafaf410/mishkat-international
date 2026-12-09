@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, useCallback } from "react";
 import gsap from "gsap";
-import { Volume2, VolumeX, ArrowRight } from "lucide-react";
+import { Volume2, VolumeX, ArrowRight, ChevronsUp } from "lucide-react";
 
 /* ============================================================================
  * 1. ASSETS & CONFIG — Edit videos, captions, timing & colors here
@@ -14,15 +14,21 @@ const VIDEOS_DESKTOP = [
 ];
 
 const VIDEOS_MOBILE = [
-  "/videos/ch1-mobile.mp4",
-  "/videos/ch2-mobile.mp4",
-  "/videos/ch3-mobile.mp4",
+  "/videos/ch1-mobile.mp4?v=mob2",
+  "/videos/ch2-mobile.mp4?v=mob2",
+  "/videos/ch3-mobile.mp4?v=mob2",
 ];
 
-const POSTER_FALLBACKS = [
+const POSTER_FALLBACKS_DESKTOP = [
   "/videos/ch1-poster.jpg",
   "/videos/ch2-poster.jpg",
   "/videos/ch3-poster.jpg",
+];
+
+const POSTER_FALLBACKS_MOBILE = [
+  "/videos/ch1-mobile-poster.jpg",
+  "/videos/ch2-mobile-poster.jpg",
+  "/videos/ch3-mobile-poster.jpg",
 ];
 
 const AUTO_GLIDE_AFTER_VIDEO = true;
@@ -78,8 +84,9 @@ export default function Hero({ onComplete, isUnlocked = false }: HeroProps) {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [heroState, setHeroState] = useState<HeroState>("locked");
   const [autoGlide, setAutoGlide] = useState(AUTO_GLIDE_AFTER_VIDEO);
+  const [isMobileView, setIsMobileView] = useState(false);
   const [soundOn, setSoundOn] = useState(false);
-  const [audioPromptOpen, setAudioPromptOpen] = useState(true);
+  const [audioPromptOpen, setAudioPromptOpen] = useState(false);
   const [sectionEnded, setSectionEnded] = useState<boolean[]>([false, false, false]);
   const [posterFallbacks, setPosterFallbacks] = useState<boolean[]>([false, false, false]);
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
@@ -120,8 +127,13 @@ export default function Hero({ onComplete, isUnlocked = false }: HeroProps) {
     setHeroState(next);
   }, []);
 
-  // Detect prefers-reduced-motion
+  // Detect prefers-reduced-motion & mobile viewport (silent mobile mode)
   useEffect(() => {
+    const mobile = window.innerWidth < 768;
+    setIsMobileView(mobile);
+    // Mobile plays silently without sound prompt; desktop shows initial audio permission prompt
+    setAudioPromptOpen(!mobile);
+
     const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
     setPrefersReducedMotion(mq.matches);
     const onChange = (e: MediaQueryListEvent) => setPrefersReducedMotion(e.matches);
@@ -414,14 +426,15 @@ export default function Hero({ onComplete, isUnlocked = false }: HeroProps) {
         );
       }
 
-      // Vertical track slide (next page rises from bottom as if scrolling down)
+      // Vertical track slide (seamless on mobile, distinct page rise on desktop)
+      const glideDuration = isMobileView ? 0.85 : GLIDE_DURATION;
       if (track) {
         tl.to(
           track,
           {
             yPercent: -targetIdx * (100 / CHAPTERS.length),
-            duration: GLIDE_DURATION,
-            ease: "power3.inOut",
+            duration: glideDuration,
+            ease: isMobileView ? "power2.inOut" : "power3.inOut",
           },
           0
         );
@@ -548,7 +561,7 @@ export default function Hero({ onComplete, isUnlocked = false }: HeroProps) {
     setMachineState("playing");
     video.currentTime = 0;
     video.volume = 1;
-    video.muted = !soundRef.current;
+    video.muted = isMobileView ? true : !soundRef.current;
 
     const playPromise = video.play();
     if (playPromise && typeof playPromise.catch === "function") {
@@ -826,7 +839,7 @@ export default function Hero({ onComplete, isUnlocked = false }: HeroProps) {
                 sectionRefs.current[idx] = el;
               }}
               className={`relative w-screen h-[100dvh] shrink-0 overflow-hidden ${
-                idx > 0
+                idx > 0 && !isMobileView
                   ? "border-t border-[#C8A24A]/40 shadow-[0_-32px_80px_rgba(0,0,0,0.88)]"
                   : ""
               }`}
@@ -839,16 +852,17 @@ export default function Hero({ onComplete, isUnlocked = false }: HeroProps) {
               {posterFallbacks[idx] ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img
-                  src={POSTER_FALLBACKS[idx]}
+                  src={(isMobileView ? POSTER_FALLBACKS_MOBILE : POSTER_FALLBACKS_DESKTOP)[idx]}
                   alt={chapter.headline}
-                  className="absolute inset-0 w-full h-full object-cover object-[30%_center] md:object-center"
+                  className="absolute inset-0 w-full h-full object-cover object-center"
                 />
               ) : (
                 <video
                   ref={(el) => {
                     videoRefs.current[idx] = el;
                   }}
-                  poster={POSTER_FALLBACKS[idx]}
+                  poster={(isMobileView ? POSTER_FALLBACKS_MOBILE : POSTER_FALLBACKS_DESKTOP)[idx]}
+                  muted={isMobileView || !soundOn}
                   playsInline
                   preload="auto"
                   onClick={() => {
@@ -857,7 +871,7 @@ export default function Hero({ onComplete, isUnlocked = false }: HeroProps) {
                     }
                   }}
                   onEnded={() => handleVideoEnded(idx)}
-                  className="absolute inset-0 w-full h-full object-cover object-[30%_center] md:object-center cursor-pointer"
+                  className="absolute inset-0 w-full h-full object-cover object-center cursor-pointer"
                   style={{ willChange: isActive ? "transform" : "auto" }}
                 />
               )}
@@ -889,7 +903,7 @@ export default function Hero({ onComplete, isUnlocked = false }: HeroProps) {
                 }}
                 className="
                   absolute z-20 text-left pointer-events-none
-                  left-4 right-4 bottom-[10vh]
+                  left-4 right-4 bottom-[14vh]
                   md:left-auto md:right-5 md:bottom-5 md:w-[390px]
                   bg-[#0B0B0B]/28 backdrop-blur-sm border border-[#C8A24A]/25 rounded-xl
                   p-4 sm:p-5 shadow-[0_12px_32px_rgba(0,0,0,0.28)]
@@ -993,16 +1007,18 @@ export default function Hero({ onComplete, isUnlocked = false }: HeroProps) {
             </span>
           </button>
 
-          <button
-            type="button"
-            onClick={toggleSound}
-            aria-label={soundOn ? "Mute video sound" : "Unmute video sound"}
-            aria-pressed={soundOn}
-            className="p-1.5 rounded-full bg-black/45 backdrop-blur-sm border border-white/20 hover:border-[#C8A24A]/60 transition-colors"
-            style={{ color: soundOn ? COLORS.gold : COLORS.offWhite }}
-          >
-            {soundOn ? <Volume2 className="w-3.5 h-3.5" /> : <VolumeX className="w-3.5 h-3.5" />}
-          </button>
+          {!isMobileView && (
+            <button
+              type="button"
+              onClick={toggleSound}
+              aria-label={soundOn ? "Mute video sound" : "Unmute video sound"}
+              aria-pressed={soundOn}
+              className="p-1.5 rounded-full bg-black/45 backdrop-blur-sm border border-white/20 hover:border-[#C8A24A]/60 transition-colors"
+              style={{ color: soundOn ? COLORS.gold : COLORS.offWhite }}
+            >
+              {soundOn ? <Volume2 className="w-3.5 h-3.5" /> : <VolumeX className="w-3.5 h-3.5" />}
+            </button>
+          )}
 
           <div
             className="text-xs font-sans tracking-[0.24em] tabular-nums"
@@ -1102,27 +1118,40 @@ export default function Hero({ onComplete, isUnlocked = false }: HeroProps) {
         </div>
       )}
 
-      {/* Bottom-Center Scroll Hint (Idle state only) */}
+      {/* Bottom-Center Swipe-Like Pill Button to Go to Next (Idle state, or anytime on mobile) */}
       {!loaderVisible && heroState === "idle" && !isLastEnded && (
-        <div
+        <button
+          type="button"
           onClick={() => handleGesture("forward")}
-          className="absolute bottom-[4vh] md:bottom-6 left-1/2 -translate-x-1/2 z-30 flex flex-col items-center gap-2 cursor-pointer"
+          aria-label={
+            sectionEnded[currentIndex]
+              ? "Swipe or tap to go to next video"
+              : currentIndex === 0
+              ? "Swipe or tap to begin"
+              : "Swipe or tap to continue"
+          }
+          className="
+            group absolute bottom-[3.5vh] md:bottom-6 left-1/2 -translate-x-1/2 z-30
+            inline-flex items-center gap-2.5 px-5 py-2.5 rounded-full
+            bg-[#0B0B0B]/60 backdrop-blur-md border border-[#C8A24A]/45
+            hover:border-[#C8A24A] active:scale-95 transition-all duration-300
+            shadow-[0_10px_30px_rgba(0,0,0,0.45)]
+          "
         >
+          <span className="w-6 h-6 rounded-full bg-[#C8A24A]/20 border border-[#C8A24A]/50 flex items-center justify-center">
+            <ChevronsUp className="w-3.5 h-3.5 animate-bounce" style={{ color: COLORS.gold }} />
+          </span>
           <span
-            className="text-[10px] font-sans uppercase tracking-[0.26em] opacity-85 whitespace-nowrap"
+            className="text-[10px] font-sans uppercase tracking-[0.24em] whitespace-nowrap font-medium"
             style={{ color: COLORS.offWhite }}
           >
             {sectionEnded[currentIndex]
-              ? "Scroll to next page"
+              ? "Swipe for next"
               : currentIndex === 0
-              ? "Scroll to begin"
-              : `Page ${CHAPTERS[currentIndex].id} · Scroll to continue`}
+              ? "Swipe to begin"
+              : "Swipe to continue"}
           </span>
-          <div
-            className="w-[1px] h-5 animate-bounce"
-            style={{ backgroundColor: COLORS.gold }}
-          />
-        </div>
+        </button>
       )}
 
       {/* Bottom Sweeping Gold Line (During glide transition) */}
