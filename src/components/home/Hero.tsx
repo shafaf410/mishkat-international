@@ -8,9 +8,9 @@ import { Volume2, VolumeX, ArrowRight, ChevronsUp } from "lucide-react";
  * 1. ASSETS & CONFIG — Edit videos, captions, timing & colors here
  * ========================================================================== */
 const VIDEOS_DESKTOP = [
-  "/videos/ch1.mp4?v=voice1",
-  "/videos/ch2.mp4?v=voice1",
-  "/videos/ch3.mp4?v=voice1",
+  "/videos/ch1.mp4?v=hd1",
+  "/videos/ch2.mp4?v=hd1",
+  "/videos/ch3.mp4?v=hd1",
 ];
 
 const VIDEOS_MOBILE = [
