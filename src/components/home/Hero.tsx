@@ -361,9 +361,15 @@ export default function Hero({ onComplete, isUnlocked = false }: HeroProps) {
       }
 
       if (prefersReducedMotion) {
-        if (track) {
-          gsap.set(track, { yPercent: -targetIdx * (100 / CHAPTERS.length) });
-        }
+        sectionRefs.current.forEach((sec, i) => {
+          if (!sec) return;
+          gsap.set(sec, {
+            opacity: i === targetIdx ? 1 : 0,
+            zIndex: i === targetIdx ? 10 : 1,
+            clipPath: "inset(0% 0% 0% 0%)",
+            pointerEvents: i === targetIdx ? "auto" : "none",
+          });
+        });
         if (outBox) gsap.to(outBox, { opacity: 0, duration: 0.2 });
         if (inBox) gsap.fromTo(inBox, { opacity: 0 }, { opacity: 1, duration: 0.35 });
         setTimeout(() => {
@@ -372,114 +378,109 @@ export default function Hero({ onComplete, isUnlocked = false }: HeroProps) {
         return;
       }
 
+      const duration = isMobileView ? 0.95 : GLIDE_DURATION;
+
+      // Prepare incoming section layered cleanly on top with clip-path wipe
+      if (outSection) {
+        gsap.set(outSection, { zIndex: 5, pointerEvents: "none" });
+      }
+      if (inSection) {
+        const startClip =
+          direction === "forward" ? "inset(100% 0% 0% 0%)" : "inset(0% 0% 100% 0%)";
+        gsap.set(inSection, {
+          zIndex: 10,
+          opacity: 1,
+          clipPath: startClip,
+          pointerEvents: "auto",
+        });
+      }
+
       const tl = gsap.timeline({
         onComplete: () => {
-          if (outSection) gsap.set(outSection, { clearProps: "scale,filter" });
-          if (inSection) gsap.set(inSection, { clearProps: "scale,filter" });
+          sectionRefs.current.forEach((sec, i) => {
+            if (!sec) return;
+            gsap.set(sec, {
+              opacity: i === targetIdx ? 1 : 0,
+              zIndex: i === targetIdx ? 10 : 1,
+              clipPath: "inset(0% 0% 0% 0%)",
+              pointerEvents: i === targetIdx ? "auto" : "none",
+              clearProps: "scale,filter",
+            });
+          });
           if (outVideo) gsap.set(outVideo, { clearProps: "y,scale" });
           if (inVideo) gsap.set(inVideo, { clearProps: "scale" });
           setMachineState("idle");
         },
       });
 
-      // Outgoing caption box fades & slides slightly
+      // Outgoing caption box fades & blurs gracefully
       if (outBox) {
         tl.to(
           outBox,
           {
             opacity: 0,
-            y: direction === "forward" ? -20 : 20,
+            y: direction === "forward" ? -16 : 16,
             filter: "blur(4px)",
-            duration: 0.4,
+            duration: 0.35,
             ease: "power2.in",
           },
           0
         );
       }
 
-      // Outgoing page recedes slightly (scale + dim) so pages feel distinctly separate
+      // Outgoing section dissolves with soft depth zoom & dim
       if (outSection) {
         tl.to(
           outSection,
           {
-            scale: 0.94,
-            filter: "brightness(0.45)",
-            duration: GLIDE_DURATION,
+            scale: 1.05,
+            filter: "blur(6px) brightness(0.45)",
+            duration,
             ease: "power3.inOut",
           },
           0
         );
       }
 
-      // Incoming page arrives crisp at full brightness & scale
+      // Incoming section rises via cinematic clip-path curtain reveal
       if (inSection) {
-        tl.fromTo(
+        tl.to(
           inSection,
-          { scale: 1.02, filter: "brightness(0.75)" },
           {
-            scale: 1,
-            filter: "brightness(1)",
-            duration: GLIDE_DURATION,
-            ease: "power3.inOut",
+            clipPath: "inset(0% 0% 0% 0%)",
+            duration,
+            ease: "expo.inOut",
           },
           0
         );
       }
 
-      // Vertical track slide (seamless on mobile, distinct page rise on desktop)
-      const glideDuration = isMobileView ? 0.85 : GLIDE_DURATION;
-      if (track) {
-        tl.to(
-          track,
-          {
-            yPercent: -targetIdx * (100 / CHAPTERS.length),
-            duration: glideDuration,
-            ease: isMobileView ? "power2.inOut" : "power3.inOut",
-          },
-          0
-        );
-      }
-
-      // Outgoing video subtle vertical parallax (0.85x speed)
-      if (outVideo) {
-        const parallaxY = direction === "forward" ? "15%" : "-15%";
-        tl.to(
-          outVideo,
-          {
-            y: parallaxY,
-            duration: GLIDE_DURATION,
-            ease: "power3.inOut",
-          },
-          0
-        );
-      }
-
-      // Incoming video starts at 1.06 scale and settles cleanly to 1
+      // Incoming video settles smoothly from 1.08 -> 1.00 depth zoom
       if (inVideo) {
         tl.fromTo(
           inVideo,
-          { scale: 1.06 },
+          { scale: 1.08 },
           {
             scale: 1,
-            duration: GLIDE_DURATION,
-            ease: "power3.inOut",
+            duration: duration * 1.05,
+            ease: "power3.out",
           },
           0
         );
       }
 
-      // Thin gold hairline sweeping across the bottom
+      // Thin gold hairline sweeping across the bottom during transition
       if (sweepLine) {
         tl.fromTo(
           sweepLine,
           {
             scaleX: 0,
             transformOrigin: direction === "forward" ? "left center" : "right center",
-            opacity: 0.9,
+            opacity: 0.95,
           },
           {
             scaleX: 1,
-            duration: GLIDE_DURATION * 0.75,
+            duration: duration * 0.75,
             ease: "power2.inOut",
           },
           0
@@ -490,7 +491,7 @@ export default function Hero({ onComplete, isUnlocked = false }: HeroProps) {
             duration: 0.3,
             ease: "power1.out",
           },
-          GLIDE_DURATION * 0.75
+          duration * 0.75
         );
       }
 
@@ -500,7 +501,7 @@ export default function Hero({ onComplete, isUnlocked = false }: HeroProps) {
           inBox,
           {
             opacity: 0,
-            y: 30,
+            y: 26,
             filter: "blur(4px)",
             borderColor: "rgba(200, 162, 74, 0.85)",
           },
@@ -509,22 +510,22 @@ export default function Hero({ onComplete, isUnlocked = false }: HeroProps) {
             y: 0,
             filter: "blur(0px)",
             borderColor: "rgba(200, 162, 74, 0.25)",
-            duration: 0.75,
+            duration: 0.7,
             ease: "power3.out",
           },
-          GLIDE_DURATION * 0.5
+          duration * 0.45
         );
       }
       if (inCaption) {
         tl.fromTo(
           inCaption,
-          { opacity: 0, y: 18 },
-          { opacity: 1, y: 0, duration: 0.6, ease: "power3.out" },
-          GLIDE_DURATION * 0.55
+          { opacity: 0, y: 16 },
+          { opacity: 1, y: 0, duration: 0.55, ease: "power3.out" },
+          duration * 0.5
         );
       }
     },
-    [prefersReducedMotion, seekVideoFrame, setMachineState]
+    [isMobileView, prefersReducedMotion, seekVideoFrame, setMachineState]
   );
 
   // Play current active video from start with audio
@@ -824,11 +825,11 @@ export default function Hero({ onComplete, isUnlocked = false }: HeroProps) {
         </div>
       )}
 
-      {/* Vertical Track (3 x 100dvh stacked pages — scrolls down from next page) */}
+      {/* Layered Fullscreen Stage (Cinematic Clip-Path Curtain + Depth Dissolve) */}
       <div
         ref={trackRef}
-        className="flex flex-col w-screen h-[300dvh]"
-        style={{ willChange: "transform" }}
+        className="relative w-screen h-[100dvh] overflow-hidden"
+        style={{ backgroundColor: COLORS.bg }}
       >
         {CHAPTERS.map((chapter, idx) => {
           const isActive = idx === currentIndex;
@@ -838,15 +839,13 @@ export default function Hero({ onComplete, isUnlocked = false }: HeroProps) {
               ref={(el) => {
                 sectionRefs.current[idx] = el;
               }}
-              className={`relative w-screen h-[100dvh] shrink-0 overflow-hidden ${
-                idx > 0 && !isMobileView
-                  ? "border-t border-[#C8A24A]/40 shadow-[0_-32px_80px_rgba(0,0,0,0.88)]"
-                  : ""
-              }`}
+              className="absolute inset-0 w-screen h-[100dvh] overflow-hidden"
               style={{
                 backgroundColor: COLORS.bg,
-                zIndex: idx + 1,
-                willChange: "transform, filter",
+                opacity: idx === 0 ? 1 : 0,
+                zIndex: idx === 0 ? 10 : 1,
+                pointerEvents: idx === 0 ? "auto" : "none",
+                willChange: "transform, clip-path, filter, opacity",
               }}
             >
               {posterFallbacks[idx] ? (
