@@ -14,9 +14,7 @@ const VIDEOS_DESKTOP = [
 ];
 
 const VIDEOS_MOBILE = [
-  "/videos/ch1-mobile.mp4?v=voice1",
-  "/videos/ch2-mobile.mp4?v=voice1",
-  "/videos/ch3-mobile.mp4?v=voice1",
+  "/videos/mobile-all-in-one.mp4?v=1",
 ];
 
 const POSTER_FALLBACKS_DESKTOP = [
@@ -26,9 +24,7 @@ const POSTER_FALLBACKS_DESKTOP = [
 ];
 
 const POSTER_FALLBACKS_MOBILE = [
-  "/videos/ch1-mobile-poster.jpg",
-  "/videos/ch2-mobile-poster.jpg",
-  "/videos/ch3-mobile-poster.jpg",
+  "/videos/mobile-all-in-one-poster.jpg",
 ];
 
 const AUTO_GLIDE_AFTER_VIDEO = true;
@@ -536,9 +532,56 @@ export default function Hero({ onComplete, isUnlocked = false }: HeroProps) {
     playVideoRef.current = playCurrentVideo;
   }, [playCurrentVideo]);
 
+  // Sync chapter caption during single-video mobile playback
+  const handleMobileTimeUpdate = useCallback(
+    (idx: number) => {
+      if (!isMobileView || idx !== 0) return;
+      const vid = videoRefs.current[0];
+      if (!vid || !vid.duration || Number.isNaN(vid.duration)) return;
+
+      const progress = vid.currentTime / vid.duration;
+      const nextChapter = Math.min(
+        CHAPTERS.length - 1,
+        Math.floor(progress * CHAPTERS.length)
+      );
+      if (indexRef.current !== nextChapter) {
+        indexRef.current = nextChapter;
+        setCurrentIndex(nextChapter);
+        const box = captionBoxRefs.current[0];
+        const cap = captionRefs.current[0];
+        if (box) {
+          gsap.fromTo(
+            box,
+            { borderColor: "rgba(200, 162, 74, 0.85)" },
+            { borderColor: "rgba(200, 162, 74, 0.25)", duration: 0.7, ease: "power2.out" }
+          );
+        }
+        if (cap) {
+          gsap.fromTo(
+            cap,
+            { opacity: 0, y: 12 },
+            { opacity: 1, y: 0, duration: 0.45, ease: "power3.out" }
+          );
+        }
+      }
+    },
+    [isMobileView]
+  );
+
   // Handle video 'ended' event
   const handleVideoEnded = useCallback(
     (idx: number) => {
+      if (isMobileView) {
+        // Single all-in-one mobile video finished -> transition to About section
+        indexRef.current = CHAPTERS.length - 1;
+        setCurrentIndex(CHAPTERS.length - 1);
+        setSectionEnded([true, true, true]);
+        sectionEndedRef.current = [true, true, true];
+        setMachineState("idle");
+        goToAboutSection();
+        return;
+      }
+
       if (indexRef.current !== idx) return;
 
       setSectionEnded((prev) => {
@@ -568,7 +611,7 @@ export default function Hero({ onComplete, isUnlocked = false }: HeroProps) {
         }
       }, HOLD_AFTER_VIDEO_MS);
     },
-    [glideToSection, goToAboutSection, setMachineState]
+    [glideToSection, goToAboutSection, isMobileView, setMachineState]
   );
 
   // Unified gesture handler
@@ -851,7 +894,7 @@ export default function Hero({ onComplete, isUnlocked = false }: HeroProps) {
         style={{ backgroundColor: COLORS.bg }}
       >
         {CHAPTERS.map((chapter, idx) => {
-          const isActive = idx === currentIndex;
+          const isActive = isMobileView ? idx === 0 : idx === currentIndex;
           return (
             <div
               key={chapter.id}
@@ -888,6 +931,7 @@ export default function Hero({ onComplete, isUnlocked = false }: HeroProps) {
                       playCurrentVideo();
                     }
                   }}
+                  onTimeUpdate={() => handleMobileTimeUpdate(idx)}
                   onEnded={() => handleVideoEnded(idx)}
                   className="absolute inset-0 w-full h-full object-cover object-center cursor-pointer"
                   style={{ willChange: isActive ? "transform" : "auto" }}
@@ -939,20 +983,20 @@ export default function Hero({ onComplete, isUnlocked = false }: HeroProps) {
                       className="text-[10px] font-sans uppercase tracking-[0.24em] font-semibold"
                       style={{ color: COLORS.gold }}
                     >
-                      {chapter.label}
+                      {(isMobileView ? CHAPTERS[currentIndex] : chapter).label}
                     </p>
                   </div>
                   <h2
                     className="font-serif text-xl sm:text-3xl md:text-[2rem] leading-[1.15] font-normal mb-1.5"
                     style={{ color: COLORS.offWhite }}
                   >
-                    {chapter.headline}
+                    {(isMobileView ? CHAPTERS[currentIndex] : chapter).headline}
                   </h2>
                   <p
                     className="font-sans text-[13px] sm:text-[14px] leading-relaxed font-light opacity-95"
                     style={{ color: COLORS.offWhite }}
                   >
-                    {chapter.body}
+                    {(isMobileView ? CHAPTERS[currentIndex] : chapter).body}
                   </p>
                 </div>
 
