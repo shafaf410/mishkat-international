@@ -575,7 +575,11 @@ export default function Hero({ onComplete, isUnlocked = false }: HeroProps) {
     const playPromise = video.play();
     if (playPromise && typeof playPromise.catch === "function") {
       playPromise.catch(() => {
-        setMachineState("idle");
+        // Fallback to muted playback if mobile browser blocks unmuted async play
+        video.muted = true;
+        video.play().catch(() => {
+          setMachineState("idle");
+        });
       });
     }
   }, [glideToSection, goToAboutSection, posterFallbacks, setMachineState]);
@@ -776,6 +780,25 @@ export default function Hero({ onComplete, isUnlocked = false }: HeroProps) {
     });
   }, []);
 
+  // Prime all chapter videos inside the user gesture so mobile browsers allow auto-playing ch2 & ch3
+  const primeVideosOnGesture = useCallback((allowAudio: boolean) => {
+    [1, 2].forEach((i) => {
+      const v = videoRefs.current[i];
+      if (!v) return;
+      v.muted = !allowAudio;
+      v.volume = 1;
+      const p = v.play();
+      if (p && typeof p.then === "function") {
+        p.then(() => {
+          v.pause();
+          try {
+            v.currentTime = 0;
+          } catch {}
+        }).catch(() => {});
+      }
+    });
+  }, []);
+
   // Grant or decline audio permission and immediately begin the 3-video journey in a single tap
   const handleAudioPermission = useCallback(
     (allow: boolean) => {
@@ -788,9 +811,10 @@ export default function Hero({ onComplete, isUnlocked = false }: HeroProps) {
           v.volume = 1;
         }
       });
+      primeVideosOnGesture(allow);
       playCurrentVideo();
     },
-    [playCurrentVideo]
+    [playCurrentVideo, primeVideosOnGesture]
   );
 
   const isLastEnded =
@@ -1162,11 +1186,14 @@ export default function Hero({ onComplete, isUnlocked = false }: HeroProps) {
         </div>
       )}
 
-      {/* Bottom-Center Swipe-Like Pill Button to Go to Next (Idle state, or anytime on mobile) */}
+      {/* Bottom-Center Swipe-Like Pill Button to Go to Next (Idle state) */}
       {!loaderVisible && heroState === "idle" && !isLastEnded && (
         <button
           type="button"
-          onClick={() => handleGesture("forward")}
+          onClick={() => {
+            primeVideosOnGesture(soundRef.current);
+            handleGesture("forward");
+          }}
           aria-label={
             sectionEnded[currentIndex]
               ? "Swipe or tap to go to next video"
