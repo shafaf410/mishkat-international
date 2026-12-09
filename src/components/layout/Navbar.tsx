@@ -57,9 +57,7 @@ export default function Navbar() {
         className={cn(
           "fixed top-0 left-0 right-0 z-50 transition-all duration-500",
           pathname === "/"
-            ? isScrolled
-              ? "bg-[#060D1A]/90 backdrop-blur-2xl py-3.5 border-b border-white/[0.08] shadow-[0_10px_40px_rgba(0,0,0,0.6)]"
-              : "bg-gradient-to-b from-[#060D1A]/90 via-[#060D1A]/75 to-[#060D1A]/40 backdrop-blur-md py-4 sm:py-5 border-b border-white/[0.08]"
+            ? "bg-[#060D1A]/95 backdrop-blur-xl py-3.5 border-b border-white/[0.08] shadow-[0_10px_40px_rgba(0,0,0,0.6)]"
             : cn(
                 "backdrop-saturate-150 before:pointer-events-none before:absolute before:inset-x-0 before:top-0 before:h-px before:bg-gradient-to-r before:from-transparent before:via-white/25 before:to-transparent",
                 isScrolled
