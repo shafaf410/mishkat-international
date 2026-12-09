@@ -787,40 +787,113 @@ export default function Hero({ onComplete, isUnlocked = false }: HeroProps) {
       style={{ backgroundColor: COLORS.bg, overscrollBehavior: "none" }}
       aria-label="Mishkat International Umrah Journey"
     >
-      {/* Minimal Loading Screen */}
+      {/* Branded Animated Loading Screen */}
       {loaderVisible && (
         <div
           className={`fixed inset-0 z-[60] flex flex-col items-center justify-center transition-opacity duration-[600ms] ease-out ${
             loaderFading ? "opacity-0 pointer-events-none" : "opacity-100"
           }`}
-          style={{ backgroundColor: COLORS.bg }}
+          style={{
+            background: "radial-gradient(circle at 50% 42%, #052866 0%, #011F50 55%, #011232 100%)",
+          }}
           aria-live="polite"
         >
-          <div className="flex flex-col items-center gap-6 px-6 text-center">
-            <span
-              className="font-serif text-2xl sm:text-3xl tracking-[0.28em] uppercase font-normal"
-              style={{ color: COLORS.gold }}
-            >
-              Mishkat International
-            </span>
+          {/* Subtle Ambient Gold Halo */}
+          <div
+            className="absolute w-72 h-72 rounded-full blur-3xl opacity-25 pointer-events-none animate-pulse"
+            style={{ backgroundColor: COLORS.gold }}
+          />
 
-            <div className="w-48 sm:w-64 h-[1px] bg-white/15 overflow-hidden relative">
+          <div className="relative z-10 flex flex-col items-center gap-6 px-6 text-center">
+            {/* Animated Architectural Arch & Star Emblem */}
+            <div className="relative w-24 h-28 sm:w-28 sm:h-32 flex items-center justify-center">
+              <svg
+                viewBox="0 0 120 135"
+                fill="none"
+                className="w-full h-full drop-shadow-[0_0_18px_rgba(200,162,74,0.35)]"
+                aria-hidden="true"
+              >
+                {/* Outer Arch */}
+                <path
+                  d="M 16 120 L 16 60 C 16 26, 42 12, 60 12 C 78 12, 104 26, 104 60 L 104 120 Z"
+                  stroke="#E0BF74"
+                  strokeWidth="4.5"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  className="animate-[dashDraw_1.6s_ease-out_forwards]"
+                  style={{ strokeDasharray: 360, strokeDashoffset: 360 }}
+                />
+                {/* Inner Twin Arches */}
+                <path
+                  d="M 31 120 L 31 74 C 31 58, 45 50, 60 40 C 75 50, 89 58, 89 74 L 89 120"
+                  stroke="#E0BF74"
+                  strokeWidth="4"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  className="animate-[dashDraw_1.6s_0.2s_ease-out_forwards]"
+                  style={{ strokeDasharray: 260, strokeDashoffset: 260 }}
+                />
+                {/* Inner Center Arch */}
+                <path
+                  d="M 46 120 L 46 78 C 46 66, 52 58, 60 40 C 68 58, 74 66, 74 78 L 74 120"
+                  stroke="#E0BF74"
+                  strokeWidth="4"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  className="animate-[dashDraw_1.6s_0.35s_ease-out_forwards]"
+                  style={{ strokeDasharray: 220, strokeDashoffset: 220 }}
+                />
+                {/* Four-Point Star */}
+                <path
+                  d="M 60 21 Q 61.5 29 69 30.5 Q 61.5 32 60 40 Q 58.5 32 51 30.5 Q 58.5 29 60 21 Z"
+                  fill="#E0BF74"
+                  className="animate-pulse"
+                />
+              </svg>
+            </div>
+
+            {/* Wordmark */}
+            <div className="flex flex-col items-center">
+              <span
+                className="font-sans text-2xl sm:text-3xl tracking-[0.28em] uppercase font-normal"
+                style={{ color: "#E0BF74" }}
+              >
+                MISHKAT
+              </span>
+              <span
+                className="font-sans text-[10px] sm:text-xs tracking-[0.42em] uppercase font-light mt-1.5 opacity-90"
+                style={{ color: "#E0BF74" }}
+              >
+                INTERNATIONAL
+              </span>
+            </div>
+
+            {/* Thin gold progress line */}
+            <div className="w-48 sm:w-64 h-[1.5px] bg-white/15 overflow-hidden relative rounded-full mt-1">
               <div
                 className="h-full transition-all duration-150 ease-out"
                 style={{
                   width: `${loadProgress}%`,
-                  backgroundColor: COLORS.gold,
+                  backgroundColor: "#E0BF74",
                 }}
               />
             </div>
 
             <span
-              className="text-[11px] font-sans tracking-[0.22em] tabular-nums"
-              style={{ color: COLORS.gold }}
+              className="text-[11px] font-sans tracking-[0.24em] tabular-nums opacity-90"
+              style={{ color: "#E0BF74" }}
             >
               {loadProgress}%
             </span>
           </div>
+
+          <style jsx>{`
+            @keyframes dashDraw {
+              to {
+                stroke-dashoffset: 0;
+              }
+            }
+          `}</style>
         </div>
       )}
 
