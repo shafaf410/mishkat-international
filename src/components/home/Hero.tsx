@@ -8,15 +8,15 @@ import { Volume2, VolumeX, ArrowRight, ChevronsUp } from "lucide-react";
  * 1. ASSETS & CONFIG — Edit videos, captions, timing & colors here
  * ========================================================================== */
 const VIDEOS_DESKTOP = [
-  "/videos/ch1.mp4",
-  "/videos/ch2.mp4",
-  "/videos/ch3.mp4",
+  "/videos/ch1.mp4?v=voice1",
+  "/videos/ch2.mp4?v=voice1",
+  "/videos/ch3.mp4?v=voice1",
 ];
 
 const VIDEOS_MOBILE = [
-  "/videos/ch1-mobile.mp4?v=mob3",
-  "/videos/ch2-mobile.mp4?v=mob2",
-  "/videos/ch3-mobile.mp4?v=mob2",
+  "/videos/ch1-mobile.mp4?v=voice1",
+  "/videos/ch2-mobile.mp4?v=voice1",
+  "/videos/ch3-mobile.mp4?v=voice1",
 ];
 
 const POSTER_FALLBACKS_DESKTOP = [
@@ -127,12 +127,11 @@ export default function Hero({ onComplete, isUnlocked = false }: HeroProps) {
     setHeroState(next);
   }, []);
 
-  // Detect prefers-reduced-motion & mobile viewport (silent mobile mode)
+  // Detect prefers-reduced-motion & mobile viewport
   useEffect(() => {
     const mobile = window.innerWidth < 768;
     setIsMobileView(mobile);
-    // Mobile plays silently without sound prompt; desktop shows initial audio permission prompt
-    setAudioPromptOpen(!mobile);
+    setAudioPromptOpen(true);
 
     const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
     setPrefersReducedMotion(mq.matches);
@@ -562,7 +561,7 @@ export default function Hero({ onComplete, isUnlocked = false }: HeroProps) {
     setMachineState("playing");
     video.currentTime = 0;
     video.volume = 1;
-    video.muted = isMobileView ? true : !soundRef.current;
+    video.muted = !soundRef.current;
 
     const playPromise = video.play();
     if (playPromise && typeof playPromise.catch === "function") {
@@ -861,7 +860,7 @@ export default function Hero({ onComplete, isUnlocked = false }: HeroProps) {
                     videoRefs.current[idx] = el;
                   }}
                   poster={(isMobileView ? POSTER_FALLBACKS_MOBILE : POSTER_FALLBACKS_DESKTOP)[idx]}
-                  muted={isMobileView || !soundOn}
+                  muted={!soundOn}
                   playsInline
                   preload="auto"
                   onClick={() => {
@@ -1006,18 +1005,16 @@ export default function Hero({ onComplete, isUnlocked = false }: HeroProps) {
             </span>
           </button>
 
-          {!isMobileView && (
-            <button
-              type="button"
-              onClick={toggleSound}
-              aria-label={soundOn ? "Mute video sound" : "Unmute video sound"}
-              aria-pressed={soundOn}
-              className="p-1.5 rounded-full bg-black/45 backdrop-blur-sm border border-white/20 hover:border-[#C8A24A]/60 transition-colors"
-              style={{ color: soundOn ? COLORS.gold : COLORS.offWhite }}
-            >
-              {soundOn ? <Volume2 className="w-3.5 h-3.5" /> : <VolumeX className="w-3.5 h-3.5" />}
-            </button>
-          )}
+          <button
+            type="button"
+            onClick={toggleSound}
+            aria-label={soundOn ? "Mute video sound" : "Unmute video sound"}
+            aria-pressed={soundOn}
+            className="p-1.5 rounded-full bg-black/45 backdrop-blur-sm border border-white/20 hover:border-[#C8A24A]/60 transition-colors"
+            style={{ color: soundOn ? COLORS.gold : COLORS.offWhite }}
+          >
+            {soundOn ? <Volume2 className="w-3.5 h-3.5" /> : <VolumeX className="w-3.5 h-3.5" />}
+          </button>
 
           <div
             className="text-xs font-sans tracking-[0.24em] tabular-nums"
