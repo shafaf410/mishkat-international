@@ -169,6 +169,109 @@ export default function Pillars() {
 
   const allExpanded = scrollProgress > 0.82;
 
+  // On mobile (< 768px), render all 3 Pillar cards fully expanded without the scroll-expansion transition
+  if (isMobile) {
+    return (
+      <section
+        className="relative w-full py-16 px-4 bg-transparent"
+        id="pillars-section"
+      >
+        <div className="max-w-md mx-auto flex flex-col gap-6">
+          {PILLARS_DATA.map((item) => {
+            const { isHeroCard } = item;
+            return (
+              <Link
+                key={item.id}
+                href={item.href}
+                style={{
+                  borderTopLeftRadius: 28,
+                  borderTopRightRadius: 28,
+                  borderBottomLeftRadius: 48,
+                  borderBottomRightRadius: 48,
+                }}
+                className={`group relative flex flex-col justify-between p-5 pb-6 overflow-hidden transition-shadow duration-300 ${
+                  isHeroCard
+                    ? "bg-gradient-to-b from-[#11233B] via-[#0D1B2E] to-[#102035] border-2 border-[#D1933B] text-white shadow-2xl"
+                    : "bg-gradient-to-b from-[#FAF4EB] via-[#F4E9D8] to-[#EFE2CE] border border-[#D5BE97] text-[#172D50] shadow-xl"
+                }`}
+              >
+                <div>
+                  <div
+                    className={`relative aspect-[16/10] w-full rounded-t-[75px] overflow-hidden mb-3 shadow-inner ${
+                      isHeroCard ? "bg-[#0E1D33]" : "bg-[#0E1D33]/5"
+                    }`}
+                  >
+                    <Image
+                      src={item.image}
+                      alt={item.alt}
+                      fill
+                      priority
+                      sizes="100vw"
+                      className="object-cover object-center"
+                    />
+                  </div>
+
+                  <div className="flex items-center justify-between mb-1.5">
+                    <div
+                      className={`flex items-center gap-2 text-xs font-sans font-bold tracking-wider ${
+                        isHeroCard ? "text-[#E0BC68]" : "text-[#9E7734]"
+                      }`}
+                    >
+                      <span>{item.num}</span>
+                      <span
+                        className={`w-6 h-[1.5px] inline-block ${
+                          isHeroCard ? "bg-[#D1933B]" : "bg-[#B59155]"
+                        }`}
+                      />
+                    </div>
+
+                    <div className="w-5 h-5 relative opacity-70 shrink-0">
+                      <Image
+                        src={item.iconSrc}
+                        alt=""
+                        fill
+                        className="object-contain"
+                      />
+                    </div>
+                  </div>
+
+                  <h3
+                    className={`font-serif text-lg font-normal leading-snug mb-1.5 ${
+                      isHeroCard ? "text-white" : "text-[#172D50]"
+                    }`}
+                  >
+                    {item.fullTitle}
+                  </h3>
+
+                  <p
+                    className={`text-xs font-light leading-relaxed mb-4 ${
+                      isHeroCard ? "text-[#F4E9D8]/85" : "text-[#4D4233]"
+                    }`}
+                  >
+                    {item.desc}
+                  </p>
+                </div>
+
+                <div className="flex items-center justify-start">
+                  <span
+                    className={`w-10 h-10 rounded-full flex items-center justify-center shadow-sm ${
+                      isHeroCard
+                        ? "bg-[#D1933B] text-[#0D1B2E]"
+                        : "border border-[#B59155]/60 bg-white/40 text-[#172D50]"
+                    }`}
+                    aria-label={item.linkText}
+                  >
+                    <ArrowRight className="w-4 h-4 stroke-[2]" />
+                  </span>
+                </div>
+              </Link>
+            );
+          })}
+        </div>
+      </section>
+    );
+  }
+
   const cardConfigs = [
     {
       item: PILLARS_DATA[0],
