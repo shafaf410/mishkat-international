@@ -914,14 +914,14 @@ export default function Hero({ onComplete, isUnlocked = false }: HeroProps) {
                 </span>
               </div>
 
-              {/* Caption Block inside Light Translucent Box (Bottom-right corner) */}
+              {/* Caption Block inside Light Translucent Box (Bottom-right corner / bottom on mobile) */}
               <div
                 ref={(el) => {
                   captionBoxRefs.current[idx] = el;
                 }}
                 className="
                   absolute z-20 text-left pointer-events-none
-                  left-4 right-4 bottom-[14vh]
+                  left-4 right-4 bottom-4
                   md:left-auto md:right-5 md:bottom-5 md:w-[390px]
                   bg-[#0B0B0B]/28 backdrop-blur-sm border border-[#C8A24A]/25 rounded-xl
                   p-4 sm:p-5 shadow-[0_12px_32px_rgba(0,0,0,0.28)]
@@ -1048,45 +1048,6 @@ export default function Hero({ onComplete, isUnlocked = false }: HeroProps) {
         </div>
       </div>
 
-      {/* Bottom-Left Chapter Progress Numbers */}
-      <nav
-        aria-label="Chapter progress"
-        className="absolute left-[24px] md:left-[5vw] bottom-[4vh] md:bottom-6 z-30 flex items-center gap-4"
-      >
-        {CHAPTERS.map((chapter, idx) => {
-          const active = idx === currentIndex;
-          return (
-            <button
-              key={chapter.id}
-              type="button"
-              aria-label={`Go to section ${chapter.id}: ${chapter.headline}`}
-              aria-current={active ? "step" : undefined}
-              onClick={() => {
-                if (stateRef.current !== "idle") return;
-                if (idx === currentIndex) return;
-                glideToSection(idx, idx > currentIndex ? "forward" : "backward");
-              }}
-              className="group flex items-center gap-2 focus:outline-none"
-            >
-              <span
-                className={`text-[11px] font-sans tracking-[0.2em] transition-colors duration-300 ${
-                  active ? "font-medium" : "opacity-45 group-hover:opacity-80"
-                }`}
-                style={{ color: active ? COLORS.gold : COLORS.offWhite }}
-              >
-                {chapter.id}
-              </span>
-              <span
-                className={`h-[1px] transition-all duration-300 ${
-                  active ? "w-6" : "w-2 opacity-30 group-hover:opacity-70"
-                }`}
-                style={{ backgroundColor: active ? COLORS.gold : COLORS.offWhite }}
-              />
-            </button>
-          );
-        })}
-      </nav>
-
       {/* Initial Audio Permission Prompt (Shown after loader, before initial scroll) */}
       {!loaderVisible && audioPromptOpen && heroState === "idle" && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-[2px] px-4">
@@ -1150,7 +1111,7 @@ export default function Hero({ onComplete, isUnlocked = false }: HeroProps) {
               : "Swipe or tap to continue"
           }
           className="
-            group absolute bottom-[3.5vh] md:bottom-6 left-1/2 -translate-x-1/2 z-30
+            group absolute bottom-[210px] md:bottom-6 left-1/2 -translate-x-1/2 z-30
             inline-flex items-center gap-2.5 px-5 py-2.5 rounded-full
             bg-[#0B0B0B]/60 backdrop-blur-md border border-[#C8A24A]/45
             hover:border-[#C8A24A] active:scale-95 transition-all duration-300
