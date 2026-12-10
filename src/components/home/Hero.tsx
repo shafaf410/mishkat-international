@@ -14,7 +14,7 @@ const VIDEOS_DESKTOP = [
 ];
 
 const VIDEOS_MOBILE = [
-  "/videos/mobile-all-in-one.mp4?v=1",
+  "/videos/mobile-all-in-one.mp4?v=2",
 ];
 
 const POSTER_FALLBACKS_DESKTOP = [
@@ -97,6 +97,7 @@ export default function Hero({ onComplete, isUnlocked = false }: HeroProps) {
   const stateRef = useRef<HeroState>("locked");
   const indexRef = useRef(0);
   const autoGlideRef = useRef(AUTO_GLIDE_AFTER_VIDEO);
+  const mobileTargetRef = useRef(0);
   const mobileProgressRef = useRef(0);
   const mobileRafRef = useRef<number | null>(null);
   const sectionEndedRef = useRef<boolean[]>([false, false, false]);
@@ -620,54 +621,75 @@ export default function Hero({ onComplete, isUnlocked = false }: HeroProps) {
     [glideToSection, goToAboutSection, playCurrentVideo]
   );
 
-  // Scrub mobile video smoothly based on scroll progress (0..1)
-  const applyMobileScrub = useCallback(
-    (nextProgress: number) => {
-      const clamped = Math.min(1, Math.max(0, nextProgress));
-      mobileProgressRef.current = clamped;
-      setMobileScrubProgress(clamped);
+  // Smooth inertia-lerped mobile video scrubbing
+  const startMobileLerpLoop = useCallback(() => {
+    if (mobileRafRef.current) return;
 
-      const vid = videoRefs.current[0];
-      if (vid && vid.duration && !Number.isNaN(vid.duration)) {
-        vid.pause();
-        if (mobileRafRef.current) cancelAnimationFrame(mobileRafRef.current);
-        mobileRafRef.current = requestAnimationFrame(() => {
+    const tick = () => {
+      const target = mobileTargetRef.current;
+      const current = mobileProgressRef.current;
+      const diff = target - current;
+
+      if (Math.abs(diff) > 0.0004) {
+        const next = current + diff * 0.14;
+        mobileProgressRef.current = next;
+        setMobileScrubProgress(next);
+
+        const vid = videoRefs.current[0];
+        if (vid && vid.duration && !Number.isNaN(vid.duration)) {
+          if (!vid.paused) vid.pause();
           try {
-            vid.currentTime = clamped * vid.duration;
+            vid.currentTime = next * vid.duration;
           } catch {}
-        });
-      }
-
-      const nextChapter = Math.min(
-        CHAPTERS.length - 1,
-        Math.floor(clamped * CHAPTERS.length)
-      );
-      if (indexRef.current !== nextChapter) {
-        indexRef.current = nextChapter;
-        setCurrentIndex(nextChapter);
-        const box = captionBoxRefs.current[0];
-        const cap = captionRefs.current[0];
-        if (box) {
-          gsap.fromTo(
-            box,
-            { borderColor: "rgba(200, 162, 74, 0.85)" },
-            { borderColor: "rgba(200, 162, 74, 0.25)", duration: 0.6, ease: "power2.out" }
-          );
         }
-        if (cap) {
-          gsap.fromTo(
-            cap,
-            { opacity: 0, y: 10 },
-            { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" }
-          );
-        }
-      }
 
-      if (clamped >= 0.99) {
-        goToAboutSection();
+        const nextChapter = Math.min(
+          CHAPTERS.length - 1,
+          Math.floor(next * CHAPTERS.length)
+        );
+        if (indexRef.current !== nextChapter) {
+          indexRef.current = nextChapter;
+          setCurrentIndex(nextChapter);
+          const box = captionBoxRefs.current[0];
+          const cap = captionRefs.current[0];
+          if (box) {
+            gsap.fromTo(
+              box,
+              { borderColor: "rgba(200, 162, 74, 0.85)" },
+              { borderColor: "rgba(200, 162, 74, 0.25)", duration: 0.6, ease: "power2.out" }
+            );
+          }
+          if (cap) {
+            gsap.fromTo(
+              cap,
+              { opacity: 0, y: 10 },
+              { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" }
+            );
+          }
+        }
+
+        if (next >= 0.985) {
+          mobileRafRef.current = null;
+          goToAboutSection();
+          return;
+        }
+
+        mobileRafRef.current = requestAnimationFrame(tick);
+      } else {
+        mobileProgressRef.current = target;
+        mobileRafRef.current = null;
       }
+    };
+
+    mobileRafRef.current = requestAnimationFrame(tick);
+  }, [goToAboutSection]);
+
+  const applyMobileScrub = useCallback(
+    (nextTarget: number) => {
+      mobileTargetRef.current = Math.min(1, Math.max(0, nextTarget));
+      startMobileLerpLoop();
     },
-    [goToAboutSection]
+    [startMobileLerpLoop]
   );
 
   // Wheel, Touch (real-time scroll-animated scrub on mobile, gesture on desktop), and Keyboard listeners
@@ -686,7 +708,7 @@ export default function Hero({ onComplete, isUnlocked = false }: HeroProps) {
       e.preventDefault();
 
       if (isMobileView) {
-        applyMobileScrub(mobileProgressRef.current + e.deltaY / 1100);
+        applyMobileScrub(mobileTargetRef.current + e.deltaY / 1100);
         return;
       }
 
@@ -705,7 +727,7 @@ export default function Hero({ onComplete, isUnlocked = false }: HeroProps) {
       if (!isHeroAtTop()) return;
       touchStartX = e.touches[0].clientX;
       touchStartY = e.touches[0].clientY;
-      touchStartProgress = mobileProgressRef.current;
+      touchStartProgress = mobileTargetRef.current;
     };
 
     const onTouchMove = (e: TouchEvent) => {
@@ -1093,15 +1115,7 @@ export default function Hero({ onComplete, isUnlocked = false }: HeroProps) {
           type="button"
           onClick={() => {
             if (isMobileView) {
-              // Smoothly animate scrub to next third on tap
-              const target = Math.min(1, mobileProgressRef.current + 0.34);
-              const obj = { p: mobileProgressRef.current };
-              gsap.to(obj, {
-                p: target,
-                duration: 1.4,
-                ease: "power2.inOut",
-                onUpdate: () => applyMobileScrub(obj.p),
-              });
+              applyMobileScrub(mobileTargetRef.current + 0.34);
             } else {
               handleGesture("forward");
             }
