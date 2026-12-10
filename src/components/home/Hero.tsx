@@ -6,7 +6,7 @@ import gsap from "gsap";
 /* ============================================================================
  * 1. ASSETS & CONFIG — Edit videos, captions, timing & colors here
  * ========================================================================== */
-const VIDEO_DESKTOP = "/videos/pc-all-in-one.mp4?v=8";
+const VIDEO_DESKTOP = "/videos/pc-all-in-one.mp4?v=9";
 const VIDEO_MOBILE = "/videos/mobile-all-in-one.mp4?v=2";
 const POSTER_DESKTOP = "/videos/pc-all-in-one-poster.jpg";
 const POSTER_MOBILE = "/videos/mobile-all-in-one-poster.jpg";
