@@ -845,47 +845,46 @@ export default function Hero({ onComplete, isUnlocked = false }: HeroProps) {
       style={{ backgroundColor: COLORS.bg, overscrollBehavior: "none", touchAction: "none" }}
       aria-label="Mishkat International Umrah Journey"
     >
-      {/* Branded Animated Loading Screen (Using Exact Mishkat Logo) */}
+      {/* Minimal Light-Theme Loading Screen */}
       {loaderVisible && (
         <div
           className={`fixed inset-0 z-[60] flex flex-col items-center justify-center transition-opacity duration-[600ms] ease-out ${
             loaderFading ? "opacity-0 pointer-events-none" : "opacity-100"
           }`}
-          style={{ backgroundColor: "#022156" }}
+          style={{ backgroundColor: "#FAF7F2" }}
           aria-live="polite"
         >
-          {/* Subtle Ambient Gold Halo */}
-          <div
-            className="absolute w-72 h-72 rounded-full blur-3xl opacity-20 pointer-events-none animate-pulse"
-            style={{ backgroundColor: COLORS.gold }}
-          />
-
-          <div className="relative z-10 flex flex-col items-center gap-6 px-6 text-center">
-            {/* Exact Uploaded Logo with Smooth Scale & Breath Animation */}
-            <div className="relative w-64 h-64 sm:w-80 sm:h-80 animate-[logoReveal_1.2s_ease-out_forwards]">
+          <div className="relative z-10 flex flex-col items-center gap-5 px-6 text-center">
+            <div className="relative w-16 h-16 sm:w-20 sm:h-20 animate-[logoReveal_0.9s_ease-out_forwards]">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src="/images/mishkat-loader-logo.jpg"
-                alt="Mishkat International Logo"
-                className="w-full h-full object-contain animate-[logoFloat_3.2s_ease-in-out_infinite]"
+                src="/images/mishkat-arch-emblem.png"
+                alt="Mishkat International Emblem"
+                className="w-full h-full object-contain"
               />
             </div>
 
+            <div className="flex flex-col items-center">
+              <span className="font-serif text-xl sm:text-2xl tracking-[0.28em] uppercase font-medium text-[#172D50]">
+                Mishkat
+              </span>
+              <span className="font-sans text-[9px] sm:text-[10px] tracking-[0.38em] uppercase font-medium text-[#9A7B3E] mt-1">
+                International
+              </span>
+            </div>
+
             {/* Thin gold progress line */}
-            <div className="w-48 sm:w-64 h-[1.5px] bg-white/15 overflow-hidden relative rounded-full">
+            <div className="w-44 sm:w-56 h-[1.5px] bg-[#172D50]/12 overflow-hidden relative rounded-full mt-1">
               <div
                 className="h-full transition-all duration-150 ease-out"
                 style={{
                   width: `${loadProgress}%`,
-                  backgroundColor: "#E0BF74",
+                  backgroundColor: "#C5A46D",
                 }}
               />
             </div>
 
-            <span
-              className="text-[11px] font-sans tracking-[0.24em] tabular-nums opacity-90"
-              style={{ color: "#E0BF74" }}
-            >
+            <span className="text-[11px] font-sans tracking-[0.24em] tabular-nums text-[#9A7B3E]">
               {loadProgress}%
             </span>
           </div>
@@ -894,19 +893,11 @@ export default function Hero({ onComplete, isUnlocked = false }: HeroProps) {
             @keyframes logoReveal {
               0% {
                 opacity: 0;
-                transform: scale(0.92);
+                transform: scale(0.94);
               }
               100% {
                 opacity: 1;
                 transform: scale(1);
-              }
-            }
-            @keyframes logoFloat {
-              0%, 100% {
-                transform: translateY(0px) scale(1);
-              }
-              50% {
-                transform: translateY(-4px) scale(1.015);
               }
             }
           `}</style>
@@ -993,8 +984,8 @@ export default function Hero({ onComplete, isUnlocked = false }: HeroProps) {
                   absolute z-20 text-left pointer-events-none
                   left-3.5 right-3.5 bottom-[max(16px,env(safe-area-inset-bottom))]
                   md:left-auto md:right-5 md:bottom-5 md:w-[390px]
-                  bg-[#0B0B0B]/28 backdrop-blur-sm border border-[#C8A24A]/25 rounded-xl
-                  p-3.5 sm:p-5 shadow-[0_12px_32px_rgba(0,0,0,0.28)]
+                  bg-[#FAF7F2]/85 backdrop-blur-md border border-[#C5A46D]/40 rounded-xl
+                  p-3.5 sm:p-5 shadow-[0_12px_32px_rgba(23,45,80,0.16)]
                 "
                 style={{ opacity: idx === 0 && !loaderVisible ? 1 : 0 }}
               >
@@ -1004,24 +995,15 @@ export default function Hero({ onComplete, isUnlocked = false }: HeroProps) {
                   }}
                 >
                   <div className="flex items-center gap-2 mb-1">
-                    <span className="w-4 h-[1px]" style={{ backgroundColor: COLORS.gold }} />
-                    <p
-                      className="text-[10px] font-sans uppercase tracking-[0.24em] font-semibold"
-                      style={{ color: COLORS.gold }}
-                    >
+                    <span className="w-4 h-[1px] bg-[#9A7B3E]" />
+                    <p className="text-[10px] font-sans uppercase tracking-[0.24em] font-semibold text-[#9A7B3E]">
                       {(isMobileView ? CHAPTERS[currentIndex] : chapter).label}
                     </p>
                   </div>
-                  <h2
-                    className="font-serif text-xl sm:text-3xl md:text-[2rem] leading-[1.15] font-normal mb-1.5"
-                    style={{ color: COLORS.offWhite }}
-                  >
+                  <h2 className="font-serif text-xl sm:text-3xl md:text-[2rem] leading-[1.15] font-normal mb-1.5 text-[#172D50]">
                     {(isMobileView ? CHAPTERS[currentIndex] : chapter).headline}
                   </h2>
-                  <p
-                    className="font-sans text-[13px] sm:text-[14px] leading-relaxed font-light opacity-95"
-                    style={{ color: COLORS.offWhite }}
-                  >
+                  <p className="font-sans text-[13px] sm:text-[14px] leading-relaxed font-normal text-[#3B4659]">
                     {(isMobileView ? CHAPTERS[currentIndex] : chapter).body}
                   </p>
                 </div>
@@ -1031,11 +1013,7 @@ export default function Hero({ onComplete, isUnlocked = false }: HeroProps) {
                     <button
                       type="button"
                       onClick={goToAboutSection}
-                      className="inline-flex items-center gap-2.5 px-5 py-2.5 text-xs font-sans uppercase tracking-[0.22em] font-semibold transition-all duration-300 hover:brightness-110 active:scale-[0.98]"
-                      style={{
-                        backgroundColor: COLORS.gold,
-                        color: COLORS.bg,
-                      }}
+                      className="inline-flex items-center gap-2.5 px-5 py-2.5 text-xs font-sans uppercase tracking-[0.22em] font-semibold transition-all duration-300 hover:brightness-110 active:scale-[0.98] bg-[#172D50] text-[#FAF7F2]"
                     >
                       <span>Discover Mishkat</span>
                       <ArrowRight className="w-3.5 h-3.5" />
@@ -1048,22 +1026,18 @@ export default function Hero({ onComplete, isUnlocked = false }: HeroProps) {
         })}
       </div>
 
-      {/* Minimal Top Bar (Wordmark left, Skip + Auto + Sound + 01 / 03 right) */}
+      {/* Minimal Light Top Bar (Wordmark left, Skip + Auto + 01 / 03 right) */}
       <div className="absolute top-4 left-4 right-4 md:top-6 md:left-[5vw] md:right-[5vw] z-30 flex items-center justify-between gap-2 pointer-events-none">
-        <span
-          className="font-serif text-xs sm:text-base tracking-[0.18em] sm:tracking-[0.26em] uppercase font-normal whitespace-nowrap drop-shadow-sm"
-          style={{ color: COLORS.gold }}
-        >
+        <span className="font-serif text-xs sm:text-base tracking-[0.18em] sm:tracking-[0.26em] uppercase font-medium whitespace-nowrap px-3 py-1 rounded-full bg-[#FAF7F2]/85 backdrop-blur-sm border border-[#C5A46D]/35 text-[#172D50]">
           Mishkat International
         </span>
 
-        <div className="flex items-center gap-2 sm:gap-4 pointer-events-auto shrink-0">
+        <div className="flex items-center gap-2 sm:gap-3 pointer-events-auto shrink-0">
           <button
             type="button"
             onClick={goToAboutSection}
             aria-label="Skip intro videos"
-            className="px-3.5 py-1.5 text-[10px] font-sans uppercase tracking-[0.22em] bg-black/45 backdrop-blur-sm border border-white/25 hover:border-[#C8A24A] hover:text-[#C8A24A] transition-colors"
-            style={{ color: COLORS.offWhite }}
+            className="px-3.5 py-1.5 text-[10px] font-sans uppercase tracking-[0.22em] rounded-full bg-[#FAF7F2]/85 backdrop-blur-sm border border-[#C5A46D]/40 text-[#172D50] hover:border-[#9A7B3E] hover:text-[#9A7B3E] transition-colors font-semibold"
           >
             Skip
           </button>
@@ -1074,35 +1048,33 @@ export default function Hero({ onComplete, isUnlocked = false }: HeroProps) {
             aria-checked={autoGlide}
             aria-label="Toggle auto-scroll to next video"
             onClick={() => setAutoGlide((prev) => !prev)}
-            className="hidden sm:flex items-center gap-2 text-[10px] font-sans uppercase tracking-[0.2em] bg-black/45 backdrop-blur-sm px-2.5 py-1.5 rounded-full border border-white/15 transition-opacity hover:opacity-100 opacity-90"
-            style={{ color: COLORS.offWhite }}
+            className="hidden sm:flex items-center gap-2 text-[10px] font-sans uppercase tracking-[0.2em] bg-[#FAF7F2]/85 backdrop-blur-sm px-2.5 py-1.5 rounded-full border border-[#C5A46D]/35 text-[#172D50] font-medium"
           >
             <span>Auto</span>
             <span
-              className="w-6 h-3 rounded-full relative transition-colors duration-200 border border-white/20"
+              className="w-6 h-3 rounded-full relative transition-colors duration-200 border border-[#172D50]/20"
               style={{
                 backgroundColor: autoGlide
-                  ? "rgba(200, 162, 74, 0.35)"
-                  : "rgba(255,255,255,0.08)",
+                  ? "rgba(197, 164, 109, 0.35)"
+                  : "rgba(23, 45, 80, 0.08)",
               }}
             >
               <span
                 className={`absolute top-0.5 w-1.5 h-1.5 rounded-full transition-transform duration-200 ${
                   autoGlide ? "translate-x-3" : "translate-x-0.5"
                 }`}
-                style={{ backgroundColor: autoGlide ? COLORS.gold : COLORS.offWhite }}
+                style={{ backgroundColor: autoGlide ? "#9A7B3E" : "#172D50" }}
               />
             </span>
           </button>
 
           <div
-            className="text-xs font-sans tracking-[0.24em] tabular-nums"
-            style={{ color: COLORS.offWhite }}
+            className="text-xs font-sans tracking-[0.24em] tabular-nums px-3 py-1.5 rounded-full bg-[#FAF7F2]/85 backdrop-blur-sm border border-[#C5A46D]/35 text-[#172D50]"
             aria-live="polite"
           >
-            <span style={{ color: COLORS.gold }}>{CHAPTERS[currentIndex].id}</span>
+            <span className="text-[#9A7B3E] font-semibold">{CHAPTERS[currentIndex].id}</span>
             <span className="opacity-40 mx-1">/</span>
-            <span className="opacity-60">0{CHAPTERS.length}</span>
+            <span className="opacity-70">0{CHAPTERS.length}</span>
           </div>
         </div>
       </div>
@@ -1122,18 +1094,15 @@ export default function Hero({ onComplete, isUnlocked = false }: HeroProps) {
           className="
             group absolute bottom-6 left-1/2 -translate-x-1/2 z-30
             inline-flex items-center gap-2.5 px-5 py-2.5 rounded-full
-            bg-[#0B0B0B]/60 backdrop-blur-md border border-[#C8A24A]/45
-            hover:border-[#C8A24A] active:scale-95 transition-all duration-300
-            shadow-[0_10px_30px_rgba(0,0,0,0.45)]
+            bg-[#FAF7F2]/88 backdrop-blur-md border border-[#C5A46D]/45
+            hover:border-[#9A7B3E] active:scale-95 transition-all duration-300
+            shadow-[0_10px_30px_rgba(23,45,80,0.16)]
           "
         >
-          <span className="w-6 h-6 rounded-full bg-[#C8A24A]/20 border border-[#C8A24A]/50 flex items-center justify-center">
-            <ChevronsUp className="w-3.5 h-3.5 animate-bounce" style={{ color: COLORS.gold }} />
+          <span className="w-6 h-6 rounded-full bg-[#C5A46D]/20 border border-[#C5A46D]/50 flex items-center justify-center">
+            <ChevronsUp className="w-3.5 h-3.5 animate-bounce text-[#9A7B3E]" />
           </span>
-          <span
-            className="text-[10px] font-sans uppercase tracking-[0.24em] whitespace-nowrap font-medium"
-            style={{ color: COLORS.offWhite }}
-          >
+          <span className="text-[10px] font-sans uppercase tracking-[0.24em] whitespace-nowrap font-semibold text-[#172D50]">
             {sectionEnded[currentIndex]
               ? "Swipe for next"
               : currentIndex === 0
