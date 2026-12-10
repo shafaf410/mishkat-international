@@ -2,40 +2,14 @@
 
 import { useEffect, useRef, useState, useCallback } from "react";
 import gsap from "gsap";
-import { ArrowRight, ChevronsUp } from "lucide-react";
 
 /* ============================================================================
  * 1. ASSETS & CONFIG — Edit videos, captions, timing & colors here
  * ========================================================================== */
-const VIDEOS_DESKTOP = [
-  "/videos/ch1.mp4?v=hd1",
-  "/videos/ch2.mp4?v=hd1",
-  "/videos/ch3.mp4?v=hd1",
-];
-
-const VIDEOS_MOBILE = [
-  "/videos/mobile-all-in-one.mp4?v=2",
-];
-
-const POSTER_FALLBACKS_DESKTOP = [
-  "/videos/ch1-poster.jpg",
-  "/videos/ch2-poster.jpg",
-  "/videos/ch3-poster.jpg",
-];
-
-const POSTER_FALLBACKS_MOBILE = [
-  "/videos/mobile-all-in-one-poster.jpg",
-];
-
-const AUTO_GLIDE_AFTER_VIDEO = true;
-const HOLD_AFTER_VIDEO_MS = 0;
-const GLIDE_DURATION = 0.85; // seconds
-
-const COLORS = {
-  bg: "#0B0B0B",
-  gold: "#C8A24A",
-  offWhite: "#F5F1E8",
-};
+const VIDEO_DESKTOP = "/videos/pc-all-in-one.mp4?v=1";
+const VIDEO_MOBILE = "/videos/mobile-all-in-one.mp4?v=2";
+const POSTER_DESKTOP = "/videos/pc-all-in-one-poster.jpg";
+const POSTER_MOBILE = "/videos/mobile-all-in-one-poster.jpg";
 
 interface ChapterConfig {
   id: string;
@@ -65,8 +39,6 @@ const CHAPTERS: ChapterConfig[] = [
   },
 ];
 
-type HeroState = "idle" | "playing" | "gliding" | "locked";
-
 interface HeroProps {
   onComplete?: () => void;
   isUnlocked?: boolean;
@@ -78,52 +50,23 @@ export default function Hero({ onComplete, isUnlocked = false }: HeroProps) {
   const [loadProgress, setLoadProgress] = useState(0);
 
   const [currentIndex, setCurrentIndex] = useState(0);
-  const [heroState, setHeroState] = useState<HeroState>("locked");
-  const [autoGlide, setAutoGlide] = useState(AUTO_GLIDE_AFTER_VIDEO);
   const [isMobileView, setIsMobileView] = useState(false);
-  const [sectionEnded, setSectionEnded] = useState<boolean[]>([false, false, false]);
-  const [posterFallbacks, setPosterFallbacks] = useState<boolean[]>([false, false, false]);
-  const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
+  const [posterFallback, setPosterFallback] = useState(false);
   const [exiting, setExiting] = useState(false);
 
-  const trackRef = useRef<HTMLDivElement | null>(null);
-  const sectionRefs = useRef<(HTMLDivElement | null)[]>([]);
-  const videoRefs = useRef<(HTMLVideoElement | null)[]>([]);
-  const captionBoxRefs = useRef<(HTMLDivElement | null)[]>([]);
-  const captionRefs = useRef<(HTMLDivElement | null)[]>([]);
-  const sweepLineRef = useRef<HTMLDivElement | null>(null);
+  const videoRef = useRef<HTMLVideoElement | null>(null);
+  const captionBoxRef = useRef<HTMLDivElement | null>(null);
+  const captionRef = useRef<HTMLDivElement | null>(null);
 
-  const stateRef = useRef<HeroState>("locked");
+  const readyRef = useRef(false);
   const indexRef = useRef(0);
-  const autoGlideRef = useRef(AUTO_GLIDE_AFTER_VIDEO);
-  const mobileTargetRef = useRef(0);
-  const mobileProgressRef = useRef(0);
-  const mobileRafRef = useRef<number | null>(null);
-  const sectionEndedRef = useRef<boolean[]>([false, false, false]);
-  const blobUrlsRef = useRef<(string | null)[]>([null, null, null]);
-  const holdTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const wasPlayingBeforeHideRef = useRef(false);
-  const playVideoRef = useRef<() => void>(() => {});
+  const targetProgressRef = useRef(0);
+  const currentProgressRef = useRef(0);
+  const rafRef = useRef<number | null>(null);
+  const blobUrlRef = useRef<string | null>(null);
 
   useEffect(() => {
-    autoGlideRef.current = autoGlide;
-  }, [autoGlide]);
-
-  const setMachineState = useCallback((next: HeroState) => {
-    stateRef.current = next;
-    setHeroState(next);
-  }, []);
-
-  // Detect prefers-reduced-motion & mobile viewport
-  useEffect(() => {
-    const mobile = window.innerWidth < 768;
-    setIsMobileView(mobile);
-
-    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
-    setPrefersReducedMotion(mq.matches);
-    const onChange = (e: MediaQueryListEvent) => setPrefersReducedMotion(e.matches);
-    mq.addEventListener("change", onChange);
-    return () => mq.removeEventListener("change", onChange);
+    setIsMobileView(window.innerWidth < 768);
   }, []);
 
   // Lock vertical page scroll while fullscreen Hero is active
@@ -158,48 +101,32 @@ export default function Hero({ onComplete, isUnlocked = false }: HeroProps) {
     return () => lockPageScroll(false);
   }, [isUnlocked, lockPageScroll]);
 
-  // Seek a video to frame 1 (0) or last frame cleanly
-  const seekVideoFrame = useCallback((video: HTMLVideoElement | null, toEnd: boolean) => {
-    if (!video) return;
-    video.pause();
-    const targetTime =
-      toEnd && video.duration && !Number.isNaN(video.duration)
-        ? Math.max(0, video.duration - 0.04)
-        : 0;
-
-    const applySeek = () => {
-      try {
-        video.currentTime = targetTime;
-      } catch {
-        // Ignore if metadata not yet loaded
-      }
-      const vAny = video as any;
-      if (typeof vAny.requestVideoFrameCallback === "function") {
-        vAny.requestVideoFrameCallback(() => {});
-      }
-    };
-
-    if (video.readyState >= 1) {
-      applySeek();
-    } else {
-      video.addEventListener("loadedmetadata", applySeek, { once: true });
+  // Transition cleanly to AboutPreview (#mishkat-content)
+  const goToAboutSection = useCallback(() => {
+    if (!readyRef.current && loaderVisible) return;
+    readyRef.current = false;
+    if (rafRef.current) {
+      cancelAnimationFrame(rafRef.current);
+      rafRef.current = null;
     }
-  }, []);
+    setExiting(true);
+    setTimeout(() => {
+      lockPageScroll(false);
+      window.scrollTo(0, 0);
+      window.dispatchEvent(new CustomEvent("mishkat:hero-unlocked"));
+      onComplete?.();
+    }, 500);
+  }, [loaderVisible, lockPageScroll, onComplete]);
 
-  // Sequential one-by-one video loader with streamed progress & single retry
+  // Streamed video loader with single retry & poster fallback
   useEffect(() => {
     let cancelled = false;
     const isMobile = window.innerWidth < 768;
-    const sources = isMobile ? VIDEOS_MOBILE : VIDEOS_DESKTOP;
-    const totalCount = sources.length;
+    const sourceUrl = isMobile ? VIDEO_MOBILE : VIDEO_DESKTOP;
 
-    const fetchWithRetry = async (
-      url: string,
-      index: number,
-      attempt = 1
-    ): Promise<string | null> => {
+    const fetchWithRetry = async (attempt = 1): Promise<string | null> => {
       try {
-        const res = await fetch(url);
+        const res = await fetch(sourceUrl);
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
 
         const contentLengthHeader = res.headers.get("Content-Length");
@@ -221,9 +148,11 @@ export default function Hero({ onComplete, isUnlocked = false }: HeroProps) {
           if (value) {
             chunks.push(value);
             receivedBytes += value.byteLength;
-            const fileFraction = totalBytes > 0 ? Math.min(1, receivedBytes / totalBytes) : 0.5;
-            const overall = ((index + fileFraction) / totalCount) * 100;
-            setLoadProgress(Math.min(99, Math.round(overall)));
+            if (totalBytes > 0) {
+              setLoadProgress(Math.min(99, Math.round((receivedBytes / totalBytes) * 100)));
+            } else {
+              setLoadProgress((prev) => Math.min(95, prev + 2));
+            }
           }
         }
 
@@ -231,409 +160,84 @@ export default function Hero({ onComplete, isUnlocked = false }: HeroProps) {
         return URL.createObjectURL(blob);
       } catch {
         if (attempt === 1 && !cancelled) {
-          return fetchWithRetry(url, index, 2);
+          return fetchWithRetry(2);
         }
         return null;
       }
     };
 
-    const loadAllSequentially = async () => {
-      for (let i = 0; i < totalCount; i++) {
-        if (cancelled) return;
-        const blobUrl = await fetchWithRetry(sources[i], i);
-        if (cancelled) return;
+    const loadVideo = async () => {
+      const blobUrl = await fetchWithRetry();
+      if (cancelled) return;
 
-        if (blobUrl) {
-          blobUrlsRef.current[i] = blobUrl;
-          const vid = videoRefs.current[i];
-          if (vid) {
-            vid.src = blobUrl;
-            vid.load();
-            if (i === 0) {
-              seekVideoFrame(vid, false);
-            }
-          }
-        } else {
-          setPosterFallbacks((prev) => {
-            const copy = [...prev];
-            copy[i] = true;
-            return copy;
-          });
+      if (blobUrl) {
+        blobUrlRef.current = blobUrl;
+        const vid = videoRef.current;
+        if (vid) {
+          vid.src = blobUrl;
+          vid.load();
+          vid.addEventListener(
+            "loadedmetadata",
+            () => {
+              try {
+                vid.currentTime = 0;
+              } catch {}
+            },
+            { once: true }
+          );
         }
-
-        setLoadProgress(Math.round(((i + 1) / totalCount) * 100));
+      } else {
+        setPosterFallback(true);
       }
 
-      if (cancelled) return;
       setLoadProgress(100);
       setLoaderFading(true);
 
       setTimeout(() => {
         if (cancelled) return;
         setLoaderVisible(false);
-        setMachineState("idle");
-
-        const firstBox = captionBoxRefs.current[0];
-        if (firstBox) {
+        readyRef.current = true;
+        if (captionBoxRef.current) {
           gsap.fromTo(
-            firstBox,
-            { opacity: 0, y: 24 },
-            { opacity: 1, y: 0, duration: 0.8, ease: "power3.out" }
+            captionBoxRef.current,
+            { opacity: 0, y: 20 },
+            { opacity: 1, y: 0, duration: 0.7, ease: "power3.out" }
           );
         }
       }, 600);
     };
 
-    loadAllSequentially();
+    loadVideo();
 
     return () => {
       cancelled = true;
-      blobUrlsRef.current.forEach((u) => {
-        if (u) URL.revokeObjectURL(u);
-      });
+      if (blobUrlRef.current) {
+        URL.revokeObjectURL(blobUrlRef.current);
+      }
+      if (rafRef.current) {
+        cancelAnimationFrame(rafRef.current);
+      }
     };
-  }, [seekVideoFrame, setMachineState]);
+  }, []);
 
-  // Transition cleanly to AboutPreview (#mishkat-content) when skipped or after final video
-  const goToAboutSection = useCallback(() => {
-    if (holdTimerRef.current) {
-      clearTimeout(holdTimerRef.current);
-      holdTimerRef.current = null;
-    }
-    videoRefs.current.forEach((v) => {
-      if (v && !v.paused) v.pause();
-    });
-    setExiting(true);
-    setTimeout(() => {
-      lockPageScroll(false);
-      window.scrollTo(0, 0);
-      window.dispatchEvent(new CustomEvent("mishkat:hero-unlocked"));
-      onComplete?.();
-    }, 550);
-  }, [lockPageScroll, onComplete]);
-
-  // Cinematic clip-path curtain reveal between chapters (auto-plays next when autoPlayAfter is true)
-  const glideToSection = useCallback(
-    (targetIdx: number, direction: "forward" | "backward", autoPlayAfter = false) => {
-      if (targetIdx < 0 || targetIdx >= CHAPTERS.length) return;
-      if (stateRef.current === "gliding") return;
-
-      if (holdTimerRef.current) {
-        clearTimeout(holdTimerRef.current);
-        holdTimerRef.current = null;
-      }
-
-      const prevIdx = indexRef.current;
-      if (prevIdx === targetIdx) return;
-
-      setMachineState("gliding");
-      indexRef.current = targetIdx;
-      setCurrentIndex(targetIdx);
-
-      const track = trackRef.current;
-      const outSection = sectionRefs.current[prevIdx];
-      const inSection = sectionRefs.current[targetIdx];
-      const outVideo = videoRefs.current[prevIdx];
-      const inVideo = videoRefs.current[targetIdx];
-      const outBox = captionBoxRefs.current[prevIdx];
-      const inBox = captionBoxRefs.current[targetIdx];
-      const inCaption = captionRefs.current[targetIdx];
-      const sweepLine = sweepLineRef.current;
-
-      if (outVideo) outVideo.pause();
-      if (inVideo) {
-        seekVideoFrame(inVideo, direction === "backward");
-      }
-
-      if (prefersReducedMotion) {
-        sectionRefs.current.forEach((sec, i) => {
-          if (!sec) return;
-          gsap.set(sec, {
-            opacity: i === targetIdx ? 1 : 0,
-            zIndex: i === targetIdx ? 10 : 1,
-            clipPath: "inset(0% 0% 0% 0%)",
-            pointerEvents: i === targetIdx ? "auto" : "none",
-          });
-        });
-        if (outBox) gsap.to(outBox, { opacity: 0, duration: 0.2 });
-        if (inBox) gsap.fromTo(inBox, { opacity: 0 }, { opacity: 1, duration: 0.35 });
-        setTimeout(() => {
-          if (autoPlayAfter) {
-            playVideoRef.current();
-          } else {
-            setMachineState("idle");
-          }
-        }, 350);
-        return;
-      }
-
-      const duration = isMobileView ? 0.75 : GLIDE_DURATION;
-
-      // Seamless cross-dissolve: start incoming video immediately if autoPlayAfter is true
-      if (outSection) {
-        gsap.set(outSection, { zIndex: 5, pointerEvents: "none" });
-      }
-      if (inSection) {
-        gsap.set(inSection, {
-          zIndex: 10,
-          opacity: 0,
-          clipPath: "none",
-          pointerEvents: "auto",
-        });
-      }
-
-      if (autoPlayAfter && inVideo) {
-        inVideo.currentTime = 0;
-        inVideo.muted = true;
-        inVideo.play().catch(() => {});
-      }
-
-      const tl = gsap.timeline({
-        onComplete: () => {
-          if (outVideo) outVideo.pause();
-          sectionRefs.current.forEach((sec, i) => {
-            if (!sec) return;
-            gsap.set(sec, {
-              opacity: i === targetIdx ? 1 : 0,
-              zIndex: i === targetIdx ? 10 : 1,
-              clipPath: "none",
-              pointerEvents: i === targetIdx ? "auto" : "none",
-              clearProps: "scale,filter",
-            });
-          });
-          if (outVideo) gsap.set(outVideo, { clearProps: "y,scale" });
-          if (inVideo) gsap.set(inVideo, { clearProps: "scale" });
-          setMachineState(autoPlayAfter ? "playing" : "idle");
-        },
-      });
-
-      // Outgoing caption box fades out smoothly (no blur on mobile for 60fps)
-      if (outBox) {
-        tl.to(
-          outBox,
-          {
-            opacity: 0,
-            y: isMobileView ? -8 : -12,
-            duration: isMobileView ? 0.28 : 0.35,
-            ease: "power2.inOut",
-          },
-          0
-        );
-      }
-
-      // Pure seamless GPU cross-dissolve
-      if (inSection) {
-        tl.to(
-          inSection,
-          {
-            opacity: 1,
-            duration,
-            ease: "power2.inOut",
-          },
-          0
-        );
-      }
-
-      // Incoming translucent box + evident text animation (mobile-optimized)
-      if (inBox) {
-        tl.fromTo(
-          inBox,
-          {
-            opacity: 0,
-            y: isMobileView ? 14 : 22,
-            borderColor: "rgba(200, 162, 74, 0.85)",
-          },
-          {
-            opacity: 1,
-            y: 0,
-            borderColor: "rgba(200, 162, 74, 0.25)",
-            duration: isMobileView ? 0.5 : 0.65,
-            ease: "power3.out",
-          },
-          duration * 0.3
-        );
-      }
-      if (inCaption) {
-        tl.fromTo(
-          inCaption,
-          { opacity: 0, y: isMobileView ? 10 : 14 },
-          { opacity: 1, y: 0, duration: isMobileView ? 0.4 : 0.5, ease: "power3.out" },
-          duration * 0.35
-        );
-      }
-    },
-    [isMobileView, prefersReducedMotion, seekVideoFrame, setMachineState]
-  );
-
-  // Play current active video from start (muted)
-  const playCurrentVideo = useCallback(() => {
-    const idx = indexRef.current;
-    const video = videoRefs.current[idx];
-    const isPosterOnly = posterFallbacks[idx];
-
-    if (isPosterOnly || !video) {
-      setMachineState("playing");
-      holdTimerRef.current = setTimeout(() => {
-        setSectionEnded((prev) => {
-          const next = [...prev];
-          next[idx] = true;
-          sectionEndedRef.current = next;
-          return next;
-        });
-        if (idx < CHAPTERS.length - 1 && autoGlideRef.current) {
-          glideToSection(idx + 1, "forward", true);
-        } else if (idx === CHAPTERS.length - 1) {
-          goToAboutSection();
-        } else {
-          setMachineState("idle");
-        }
-      }, 1500);
-      return;
-    }
-
-    videoRefs.current.forEach((v, i) => {
-      if (v && i !== idx) v.pause();
-    });
-
-    setMachineState("playing");
-    video.currentTime = 0;
-    video.muted = true;
-
-    const playPromise = video.play();
-    if (playPromise && typeof playPromise.catch === "function") {
-      playPromise.catch(() => {
-        setMachineState("idle");
-      });
-    }
-  }, [glideToSection, goToAboutSection, posterFallbacks, setMachineState]);
-
-  useEffect(() => {
-    playVideoRef.current = playCurrentVideo;
-  }, [playCurrentVideo]);
-
-  // Sync chapter caption during single-video mobile playback
-  const handleMobileTimeUpdate = useCallback(
-    (idx: number) => {
-      if (!isMobileView || idx !== 0) return;
-      const vid = videoRefs.current[0];
-      if (!vid || !vid.duration || Number.isNaN(vid.duration)) return;
-
-      const progress = vid.currentTime / vid.duration;
-      const nextChapter = Math.min(
-        CHAPTERS.length - 1,
-        Math.floor(progress * CHAPTERS.length)
-      );
-      if (indexRef.current !== nextChapter) {
-        indexRef.current = nextChapter;
-        setCurrentIndex(nextChapter);
-        const box = captionBoxRefs.current[0];
-        const cap = captionRefs.current[0];
-        if (box) {
-          gsap.fromTo(
-            box,
-            { borderColor: "rgba(200, 162, 74, 0.85)" },
-            { borderColor: "rgba(200, 162, 74, 0.25)", duration: 0.7, ease: "power2.out" }
-          );
-        }
-        if (cap) {
-          gsap.fromTo(
-            cap,
-            { opacity: 0, y: 12 },
-            { opacity: 1, y: 0, duration: 0.45, ease: "power3.out" }
-          );
-        }
-      }
-    },
-    [isMobileView]
-  );
-
-  // Handle video 'ended' event
-  const handleVideoEnded = useCallback(
-    (idx: number) => {
-      if (isMobileView) {
-        // Single all-in-one mobile video finished -> transition to About section
-        indexRef.current = CHAPTERS.length - 1;
-        setCurrentIndex(CHAPTERS.length - 1);
-        setSectionEnded([true, true, true]);
-        sectionEndedRef.current = [true, true, true];
-        setMachineState("idle");
-        goToAboutSection();
-        return;
-      }
-
-      if (indexRef.current !== idx) return;
-
-      setSectionEnded((prev) => {
-        const next = [...prev];
-        next[idx] = true;
-        sectionEndedRef.current = next;
-        return next;
-      });
-
-      if (idx === CHAPTERS.length - 1) {
-        // Final chapter finished -> hold briefly then scroll/transition into About section
-        setMachineState("idle");
-        holdTimerRef.current = setTimeout(() => {
-          if (indexRef.current === idx) {
-            goToAboutSection();
-          }
-        }, HOLD_AFTER_VIDEO_MS);
-        return;
-      }
-
-      holdTimerRef.current = setTimeout(() => {
-        if (indexRef.current !== idx) return;
-        if (autoGlideRef.current) {
-          glideToSection(idx + 1, "forward", true);
-        } else {
-          setMachineState("idle");
-        }
-      }, HOLD_AFTER_VIDEO_MS);
-    },
-    [glideToSection, goToAboutSection, isMobileView, setMachineState]
-  );
-
-  // Unified gesture handler
-  const handleGesture = useCallback(
-    (direction: "forward" | "backward") => {
-      const state = stateRef.current;
-      if (state === "playing" || state === "gliding" || state === "locked") return;
-
-      const idx = indexRef.current;
-
-      if (direction === "forward") {
-        if (sectionEndedRef.current[idx]) {
-          if (idx < CHAPTERS.length - 1) {
-            glideToSection(idx + 1, "forward");
-          } else {
-            goToAboutSection();
-          }
-          return;
-        }
-        playCurrentVideo();
-      } else {
-        if (idx > 0) {
-          glideToSection(idx - 1, "backward");
-        }
-      }
-    },
-    [glideToSection, goToAboutSection, playCurrentVideo]
-  );
-
-  // Smooth inertia-lerped mobile video scrubbing
-  const startMobileLerpLoop = useCallback(() => {
-    if (mobileRafRef.current) return;
+  // 60fps lerp inertia loop for silky scroll scrubbing on both PC and mobile
+  const startScrubLoop = useCallback(() => {
+    if (rafRef.current) return;
 
     const tick = () => {
-      const target = mobileTargetRef.current;
-      const current = mobileProgressRef.current;
+      if (!readyRef.current) {
+        rafRef.current = null;
+        return;
+      }
+      const target = targetProgressRef.current;
+      const current = currentProgressRef.current;
       const diff = target - current;
 
       if (Math.abs(diff) > 0.0003) {
         const next = current + diff * 0.085;
-        mobileProgressRef.current = next;
+        currentProgressRef.current = next;
 
-        const vid = videoRefs.current[0];
+        const vid = videoRef.current;
         if (vid && vid.duration && !Number.isNaN(vid.duration)) {
           if (!vid.paused) vid.pause();
           try {
@@ -648,18 +252,16 @@ export default function Hero({ onComplete, isUnlocked = false }: HeroProps) {
         if (indexRef.current !== nextChapter) {
           indexRef.current = nextChapter;
           setCurrentIndex(nextChapter);
-          const box = captionBoxRefs.current[0];
-          const cap = captionRefs.current[0];
-          if (box) {
+          if (captionBoxRef.current) {
             gsap.fromTo(
-              box,
+              captionBoxRef.current,
               { borderColor: "rgba(200, 162, 74, 0.85)" },
-              { borderColor: "rgba(200, 162, 74, 0.25)", duration: 0.6, ease: "power2.out" }
+              { borderColor: "rgba(197, 164, 109, 0.4)", duration: 0.6, ease: "power2.out" }
             );
           }
-          if (cap) {
+          if (captionRef.current) {
             gsap.fromTo(
-              cap,
+              captionRef.current,
               { opacity: 0, y: 10 },
               { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" }
             );
@@ -667,100 +269,57 @@ export default function Hero({ onComplete, isUnlocked = false }: HeroProps) {
         }
 
         if (next >= 0.985) {
-          mobileRafRef.current = null;
+          rafRef.current = null;
           goToAboutSection();
           return;
         }
 
-        mobileRafRef.current = requestAnimationFrame(tick);
+        rafRef.current = requestAnimationFrame(tick);
       } else {
-        mobileProgressRef.current = target;
-        mobileRafRef.current = null;
+        currentProgressRef.current = target;
+        rafRef.current = null;
       }
     };
 
-    mobileRafRef.current = requestAnimationFrame(tick);
+    rafRef.current = requestAnimationFrame(tick);
   }, [goToAboutSection]);
 
-  const applyMobileScrub = useCallback(
+  const applyScrollScrub = useCallback(
     (nextTarget: number) => {
-      mobileTargetRef.current = Math.min(1, Math.max(0, nextTarget));
-      startMobileLerpLoop();
+      if (!readyRef.current) return;
+      targetProgressRef.current = Math.min(1, Math.max(0, nextTarget));
+      startScrubLoop();
     },
-    [startMobileLerpLoop]
+    [startScrubLoop]
   );
 
-  // Wheel, Touch (real-time scroll-animated scrub on mobile, gesture on desktop), and Keyboard listeners
+  // Unified Wheel, Touch, and Keyboard scroll-scrubbing (PC + Mobile)
   useEffect(() => {
-    let touchStartX = 0;
     let touchStartY = 0;
     let touchStartProgress = 0;
-    let lastWheelTime = 0;
 
     const isHeroAtTop = () => window.scrollY <= 10;
 
     const onWheel = (e: WheelEvent) => {
-      if (!isHeroAtTop()) return;
-      if (stateRef.current === "locked") return;
-
+      if (!isHeroAtTop() || !readyRef.current) return;
       e.preventDefault();
-
-      if (isMobileView) {
-        applyMobileScrub(mobileTargetRef.current + e.deltaY / 1100);
-        return;
-      }
-
-      if (stateRef.current === "playing" || stateRef.current === "gliding") return;
-
-      const now = Date.now();
-      if (now - lastWheelTime < 350) return;
-      if (Math.abs(e.deltaY) < 8 && Math.abs(e.deltaX) < 8) return;
-
-      lastWheelTime = now;
-      const delta = Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
-      handleGesture(delta > 0 ? "forward" : "backward");
+      applyScrollScrub(targetProgressRef.current + e.deltaY / 1400);
     };
 
     const onTouchStart = (e: TouchEvent) => {
-      if (!isHeroAtTop()) return;
-      touchStartX = e.touches[0].clientX;
+      if (!isHeroAtTop() || !readyRef.current) return;
       touchStartY = e.touches[0].clientY;
-      touchStartProgress = mobileTargetRef.current;
+      touchStartProgress = targetProgressRef.current;
     };
 
     const onTouchMove = (e: TouchEvent) => {
-      if (!isHeroAtTop() || !isMobileView) return;
-      if (stateRef.current === "locked") return;
+      if (!isHeroAtTop() || !readyRef.current) return;
       const dy = touchStartY - e.touches[0].clientY;
-      // Smoothly scrub mobile video across ~1300px of total vertical drag
-      applyMobileScrub(touchStartProgress + dy / 1300);
-    };
-
-    const onTouchEnd = (e: TouchEvent) => {
-      if (!isHeroAtTop()) return;
-      if (isMobileView) return; // Mobile uses continuous touch-scroll scrubbing
-      if (
-        stateRef.current === "playing" ||
-        stateRef.current === "gliding" ||
-        stateRef.current === "locked"
-      ) {
-        return;
-      }
-
-      const touchEndX = e.changedTouches[0].clientX;
-      const touchEndY = e.changedTouches[0].clientY;
-      const dx = touchStartX - touchEndX;
-      const dy = touchStartY - touchEndY;
-
-      if (Math.abs(dx) < 40 && Math.abs(dy) < 40) return;
-
-      const primaryDelta = Math.abs(dy) >= Math.abs(dx) ? dy : dx;
-      handleGesture(primaryDelta > 0 ? "forward" : "backward");
+      applyScrollScrub(touchStartProgress + dy / 1300);
     };
 
     const onKeyDown = (e: KeyboardEvent) => {
-      if (!isHeroAtTop()) return;
-      if (stateRef.current === "locked") return;
+      if (!isHeroAtTop() || !readyRef.current) return;
 
       if (
         e.key === "ArrowDown" ||
@@ -769,80 +328,39 @@ export default function Hero({ onComplete, isUnlocked = false }: HeroProps) {
         e.key === " "
       ) {
         e.preventDefault();
-        if (isMobileView) {
-          applyMobileScrub(mobileProgressRef.current + 0.15);
-        } else {
-          handleGesture("forward");
-        }
+        applyScrollScrub(targetProgressRef.current + 0.14);
       } else if (
         e.key === "ArrowUp" ||
         e.key === "ArrowLeft" ||
         e.key === "PageUp"
       ) {
         e.preventDefault();
-        if (isMobileView) {
-          applyMobileScrub(mobileProgressRef.current - 0.15);
-        } else {
-          handleGesture("backward");
-        }
+        applyScrollScrub(targetProgressRef.current - 0.14);
       }
     };
 
     window.addEventListener("wheel", onWheel, { passive: false });
     window.addEventListener("touchstart", onTouchStart, { passive: true });
     window.addEventListener("touchmove", onTouchMove, { passive: true });
-    window.addEventListener("touchend", onTouchEnd, { passive: true });
     window.addEventListener("keydown", onKeyDown);
 
     return () => {
       window.removeEventListener("wheel", onWheel);
       window.removeEventListener("touchstart", onTouchStart);
       window.removeEventListener("touchmove", onTouchMove);
-      window.removeEventListener("touchend", onTouchEnd);
       window.removeEventListener("keydown", onKeyDown);
     };
-  }, [applyMobileScrub, handleGesture, isMobileView]);
+  }, [applyScrollScrub]);
 
-  // Pause video & GSAP animations when tab is hidden, resume when visible
-  useEffect(() => {
-    const onVisibilityChange = () => {
-      const activeVideo = videoRefs.current[indexRef.current];
-      if (document.hidden) {
-        wasPlayingBeforeHideRef.current = stateRef.current === "playing";
-        if (activeVideo && !activeVideo.paused) activeVideo.pause();
-        gsap.globalTimeline.pause();
-      } else {
-        gsap.globalTimeline.resume();
-        if (wasPlayingBeforeHideRef.current && activeVideo && stateRef.current === "playing") {
-          activeVideo.play().catch(() => {});
-        }
-      }
-    };
-
-    document.addEventListener("visibilitychange", onVisibilityChange);
-    return () => document.removeEventListener("visibilitychange", onVisibilityChange);
-  }, []);
-
-  useEffect(() => {
-    return () => {
-      if (holdTimerRef.current) {
-        clearTimeout(holdTimerRef.current);
-      }
-      if (mobileRafRef.current) {
-        cancelAnimationFrame(mobileRafRef.current);
-      }
-    };
-  }, []);
-
-  const isLastEnded =
-    currentIndex === CHAPTERS.length - 1 && sectionEnded[CHAPTERS.length - 1];
+  const activeChapter = CHAPTERS[currentIndex];
+  const posterSrc = isMobileView ? POSTER_MOBILE : POSTER_DESKTOP;
 
   return (
     <section
-      className={`fixed inset-0 z-40 w-screen h-[100dvh] overflow-hidden select-none transition-opacity duration-[550ms] ease-out ${
+      className={`fixed inset-0 z-40 w-screen h-[100dvh] overflow-hidden select-none transition-opacity duration-[500ms] ease-out ${
         exiting ? "opacity-0 pointer-events-none" : "opacity-100"
       }`}
-      style={{ backgroundColor: COLORS.bg, overscrollBehavior: "none", touchAction: "none" }}
+      style={{ backgroundColor: "#FAF7F2", overscrollBehavior: "none", touchAction: "none" }}
       aria-label="Mishkat International Umrah Journey"
     >
       {/* Minimal Light-Theme Loading Screen */}
@@ -873,7 +391,6 @@ export default function Hero({ onComplete, isUnlocked = false }: HeroProps) {
               </span>
             </div>
 
-            {/* Thin gold progress line */}
             <div className="w-44 sm:w-56 h-[1.5px] bg-[#172D50]/12 overflow-hidden relative rounded-full mt-1">
               <div
                 className="h-full transition-all duration-150 ease-out"
@@ -904,129 +421,57 @@ export default function Hero({ onComplete, isUnlocked = false }: HeroProps) {
         </div>
       )}
 
-      {/* Layered Fullscreen Stage (Cinematic Clip-Path Curtain + Depth Dissolve) */}
-      <div
-        ref={trackRef}
-        className="relative w-screen h-[100dvh] overflow-hidden"
-        style={{ backgroundColor: COLORS.bg }}
-      >
-        {CHAPTERS.map((chapter, idx) => {
-          const isActive = isMobileView ? idx === 0 : idx === currentIndex;
-          return (
-            <div
-              key={chapter.id}
-              ref={(el) => {
-                sectionRefs.current[idx] = el;
-              }}
-              className="absolute inset-0 w-screen h-[100dvh] overflow-hidden"
-              style={{
-                backgroundColor: COLORS.bg,
-                opacity: idx === 0 ? 1 : 0,
-                zIndex: idx === 0 ? 10 : 1,
-                pointerEvents: idx === 0 ? "auto" : "none",
-                willChange: "transform, clip-path, filter, opacity",
-              }}
-            >
-              {posterFallbacks[idx] ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
-                  src={(isMobileView ? POSTER_FALLBACKS_MOBILE : POSTER_FALLBACKS_DESKTOP)[idx]}
-                  alt={chapter.headline}
-                  className="absolute inset-0 w-full h-full object-cover object-center"
-                />
-              ) : (
-                <video
-                  ref={(el) => {
-                    videoRefs.current[idx] = el;
-                  }}
-                  poster={(isMobileView ? POSTER_FALLBACKS_MOBILE : POSTER_FALLBACKS_DESKTOP)[idx]}
-                  muted
-                  playsInline
-                  preload="auto"
-                  onClick={() => {
-                    if (isActive && stateRef.current === "idle") {
-                      playCurrentVideo();
-                    }
-                  }}
-                  onTimeUpdate={() => handleMobileTimeUpdate(idx)}
-                  onEnded={() => handleVideoEnded(idx)}
-                  className="absolute inset-0 w-full h-full object-cover object-center cursor-pointer"
-                  style={{ willChange: isActive ? "transform" : "auto" }}
-                />
-              )}
+      {/* Fullscreen Scroll-Scrubbed Video */}
+      <div className="relative w-screen h-[100dvh] overflow-hidden bg-[#0B0B0B]">
+        {posterFallback ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={posterSrc}
+            alt={activeChapter.headline}
+            className="absolute inset-0 w-full h-full object-cover object-center"
+          />
+        ) : (
+          <video
+            ref={videoRef}
+            poster={posterSrc}
+            muted
+            playsInline
+            preload="auto"
+            className="absolute inset-0 w-full h-full object-cover object-center"
+            style={{ willChange: "transform" }}
+          />
+        )}
 
-              {/* Subtle bottom-right gradient for readability */}
-              <div
-                className="
-                  absolute inset-0 pointer-events-none
-                  bg-[linear-gradient(to_top,rgba(11,11,11,0.72)_0%,rgba(11,11,11,0.28)_30%,transparent_58%)]
-                  md:bg-[radial-gradient(ellipse_at_bottom_right,rgba(11,11,11,0.5)_0%,rgba(11,11,11,0.16)_42%,transparent_72%)]
-                "
-              />
-
-              {/* Subtle top-center page pill so each video visually feels like its own page */}
-              <div className="hidden md:flex absolute top-6 left-1/2 -translate-x-1/2 z-20 items-center gap-2 px-3.5 py-1 rounded-full bg-black/30 backdrop-blur-sm border border-white/10 pointer-events-none">
-                <span className="text-[10px] font-sans uppercase tracking-[0.26em]" style={{ color: COLORS.gold }}>
-                  Page {chapter.id}
-                </span>
-                <span className="w-1 h-1 rounded-full bg-white/30" />
-                <span className="text-[10px] font-sans uppercase tracking-[0.22em] opacity-80" style={{ color: COLORS.offWhite }}>
-                  {chapter.label.split("·")[1]?.trim()}
-                </span>
-              </div>
-
-              {/* Caption Block inside Light Translucent Box (Bottom-right corner / safe-area bottom on mobile) */}
-              <div
-                ref={(el) => {
-                  captionBoxRefs.current[idx] = el;
-                }}
-                className="
-                  absolute z-20 text-left pointer-events-none
-                  left-3.5 right-3.5 bottom-[max(16px,env(safe-area-inset-bottom))]
-                  md:left-auto md:right-5 md:bottom-5 md:w-[390px]
-                  bg-[#FAF7F2]/85 backdrop-blur-md border border-[#C5A46D]/40 rounded-xl
-                  p-3.5 sm:p-5 shadow-[0_12px_32px_rgba(23,45,80,0.16)]
-                "
-                style={{ opacity: idx === 0 && !loaderVisible ? 1 : 0 }}
-              >
-                <div
-                  ref={(el) => {
-                    captionRefs.current[idx] = el;
-                  }}
-                >
-                  <div className="flex items-center gap-2 mb-1">
-                    <span className="w-4 h-[1px] bg-[#9A7B3E]" />
-                    <p className="text-[10px] font-sans uppercase tracking-[0.24em] font-semibold text-[#9A7B3E]">
-                      {(isMobileView ? CHAPTERS[currentIndex] : chapter).label}
-                    </p>
-                  </div>
-                  <h2 className="font-serif text-xl sm:text-3xl md:text-[2rem] leading-[1.15] font-normal mb-1.5 text-[#172D50]">
-                    {(isMobileView ? CHAPTERS[currentIndex] : chapter).headline}
-                  </h2>
-                  <p className="font-sans text-[13px] sm:text-[14px] leading-relaxed font-normal text-[#3B4659]">
-                    {(isMobileView ? CHAPTERS[currentIndex] : chapter).body}
-                  </p>
-                </div>
-
-                {idx === CHAPTERS.length - 1 && isLastEnded && (
-                  <div className="mt-4 pointer-events-auto">
-                    <button
-                      type="button"
-                      onClick={goToAboutSection}
-                      className="inline-flex items-center gap-2.5 px-5 py-2.5 text-xs font-sans uppercase tracking-[0.22em] font-semibold transition-all duration-300 hover:brightness-110 active:scale-[0.98] bg-[#172D50] text-[#FAF7F2]"
-                    >
-                      <span>Discover Mishkat</span>
-                      <ArrowRight className="w-3.5 h-3.5" />
-                    </button>
-                  </div>
-                )}
-              </div>
+        {/* Light Frosted Caption Box (Bottom-right on PC / bottom on mobile) */}
+        <div
+          ref={captionBoxRef}
+          className="
+            absolute z-20 text-left pointer-events-none
+            left-3.5 right-3.5 bottom-[max(16px,env(safe-area-inset-bottom))]
+            md:left-auto md:right-5 md:bottom-5 md:w-[390px]
+            bg-[#FAF7F2]/85 backdrop-blur-md border border-[#C5A46D]/40 rounded-xl
+            p-3.5 sm:p-5 shadow-[0_12px_32px_rgba(23,45,80,0.16)]
+          "
+          style={{ opacity: !loaderVisible ? 1 : 0 }}
+        >
+          <div ref={captionRef}>
+            <div className="flex items-center gap-2 mb-1">
+              <span className="w-4 h-[1px] bg-[#9A7B3E]" />
+              <p className="text-[10px] font-sans uppercase tracking-[0.24em] font-semibold text-[#9A7B3E]">
+                {activeChapter.label}
+              </p>
             </div>
-          );
-        })}
+            <h2 className="font-serif text-xl sm:text-3xl md:text-[2rem] leading-[1.15] font-normal mb-1.5 text-[#172D50]">
+              {activeChapter.headline}
+            </h2>
+            <p className="font-sans text-[13px] sm:text-[14px] leading-relaxed font-normal text-[#3B4659]">
+              {activeChapter.body}
+            </p>
+          </div>
+        </div>
       </div>
 
-      {/* Minimal Light Top Bar (Wordmark left, Skip + Auto + 01 / 03 right) */}
+      {/* Minimal Light Top Bar (Wordmark left, Skip + 01 / 03 right) */}
       <div className="absolute top-4 left-4 right-4 md:top-6 md:left-[5vw] md:right-[5vw] z-30 flex items-center justify-between gap-2 pointer-events-none">
         <span className="font-serif text-xs sm:text-base tracking-[0.18em] sm:tracking-[0.26em] uppercase font-medium whitespace-nowrap px-3 py-1 rounded-full bg-[#FAF7F2]/85 backdrop-blur-sm border border-[#C5A46D]/35 text-[#172D50]">
           Mishkat International
@@ -1036,88 +481,22 @@ export default function Hero({ onComplete, isUnlocked = false }: HeroProps) {
           <button
             type="button"
             onClick={goToAboutSection}
-            aria-label="Skip intro videos"
+            aria-label="Skip intro video"
             className="px-3.5 py-1.5 text-[10px] font-sans uppercase tracking-[0.22em] rounded-full bg-[#FAF7F2]/85 backdrop-blur-sm border border-[#C5A46D]/40 text-[#172D50] hover:border-[#9A7B3E] hover:text-[#9A7B3E] transition-colors font-semibold"
           >
             Skip
-          </button>
-
-          <button
-            type="button"
-            role="switch"
-            aria-checked={autoGlide}
-            aria-label="Toggle auto-scroll to next video"
-            onClick={() => setAutoGlide((prev) => !prev)}
-            className="hidden sm:flex items-center gap-2 text-[10px] font-sans uppercase tracking-[0.2em] bg-[#FAF7F2]/85 backdrop-blur-sm px-2.5 py-1.5 rounded-full border border-[#C5A46D]/35 text-[#172D50] font-medium"
-          >
-            <span>Auto</span>
-            <span
-              className="w-6 h-3 rounded-full relative transition-colors duration-200 border border-[#172D50]/20"
-              style={{
-                backgroundColor: autoGlide
-                  ? "rgba(197, 164, 109, 0.35)"
-                  : "rgba(23, 45, 80, 0.08)",
-              }}
-            >
-              <span
-                className={`absolute top-0.5 w-1.5 h-1.5 rounded-full transition-transform duration-200 ${
-                  autoGlide ? "translate-x-3" : "translate-x-0.5"
-                }`}
-                style={{ backgroundColor: autoGlide ? "#9A7B3E" : "#172D50" }}
-              />
-            </span>
           </button>
 
           <div
             className="text-xs font-sans tracking-[0.24em] tabular-nums px-3 py-1.5 rounded-full bg-[#FAF7F2]/85 backdrop-blur-sm border border-[#C5A46D]/35 text-[#172D50]"
             aria-live="polite"
           >
-            <span className="text-[#9A7B3E] font-semibold">{CHAPTERS[currentIndex].id}</span>
+            <span className="text-[#9A7B3E] font-semibold">{activeChapter.id}</span>
             <span className="opacity-40 mx-1">/</span>
             <span className="opacity-70">0{CHAPTERS.length}</span>
           </div>
         </div>
       </div>
-
-      {/* Bottom-Center Scroll Hint (Desktop only — mobile has clean scroll scrub without progress pill) */}
-      {!loaderVisible && !isMobileView && heroState === "idle" && !isLastEnded && (
-        <button
-          type="button"
-          onClick={() => handleGesture("forward")}
-          aria-label={
-            sectionEnded[currentIndex]
-              ? "Swipe or tap to go to next video"
-              : currentIndex === 0
-              ? "Swipe or tap to begin"
-              : "Swipe or tap to continue"
-          }
-          className="
-            group absolute bottom-6 left-1/2 -translate-x-1/2 z-30
-            inline-flex items-center gap-2.5 px-5 py-2.5 rounded-full
-            bg-[#FAF7F2]/88 backdrop-blur-md border border-[#C5A46D]/45
-            hover:border-[#9A7B3E] active:scale-95 transition-all duration-300
-            shadow-[0_10px_30px_rgba(23,45,80,0.16)]
-          "
-        >
-          <span className="w-6 h-6 rounded-full bg-[#C5A46D]/20 border border-[#C5A46D]/50 flex items-center justify-center">
-            <ChevronsUp className="w-3.5 h-3.5 animate-bounce text-[#9A7B3E]" />
-          </span>
-          <span className="text-[10px] font-sans uppercase tracking-[0.24em] whitespace-nowrap font-semibold text-[#172D50]">
-            {sectionEnded[currentIndex]
-              ? "Swipe for next"
-              : currentIndex === 0
-              ? "Swipe to begin"
-              : "Swipe to continue"}
-          </span>
-        </button>
-      )}
-
-      {/* Bottom Sweeping Gold Line (During glide transition) */}
-      <div
-        ref={sweepLineRef}
-        className="absolute bottom-0 left-0 right-0 h-[2px] z-30 pointer-events-none opacity-0"
-        style={{ backgroundColor: COLORS.gold }}
-      />
     </section>
   );
 }
