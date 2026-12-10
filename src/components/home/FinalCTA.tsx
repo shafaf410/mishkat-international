@@ -86,25 +86,18 @@ export default function FinalCTA({
                 </div>
               </div>
 
-              {/* Right Column: Arched Sanctuary Visual Card */}
+              {/* Right Column: High-Clarity Arched Sanctuary Photograph */}
               <div className="lg:col-span-5">
-                <div className="relative aspect-[4/5] w-full max-w-md mx-auto rounded-t-[140px] rounded-b-[28px] overflow-hidden border-2 border-[#C5A46D]/45 shadow-xl bg-[#172D50]">
+                <div className="relative aspect-[4/5] w-full max-w-md mx-auto rounded-t-[140px] rounded-b-[28px] overflow-hidden border-2 border-[#C5A46D]/45 shadow-xl bg-[#FAF7F2]">
                   <Image
-                    src="/images/makkah-twilight-kaaba.jpg"
-                    alt="The Holy Kaaba and Masjid al-Haram at Twilight"
+                    src="/images/Makkah Grand Mosque at Dusk.png"
+                    alt="Makkah Grand Mosque at Dusk"
                     fill
-                    sizes="(max-width: 1024px) 100vw, 420px"
+                    unoptimized
+                    quality={100}
+                    sizes="(max-width: 1024px) 100vw, 480px"
                     className="object-cover object-center"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#172D50]/75 via-transparent to-transparent" />
-                  <div className="absolute bottom-5 left-5 right-5 p-4 rounded-2xl bg-[#FAF7F2]/95 backdrop-blur-md border border-[#C5A46D]/45 shadow-lg">
-                    <p className="text-[10px] font-sans uppercase tracking-[0.24em] text-[#9A7B3E] font-semibold">
-                      Est. 2011 · Headquartered in Makkah
-                    </p>
-                    <p className="font-serif text-lg text-[#172D50] mt-0.5">
-                      Your Ground Partner in the Two Holy Cities
-                    </p>
-                  </div>
                 </div>
               </div>
             </div>
