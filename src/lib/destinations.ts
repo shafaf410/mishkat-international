@@ -211,6 +211,61 @@ export const DESTINATIONS_DATA: Record<string, DestinationDetail> = {
       { label: "Train Connection", value: "Haramain ~ 2 Hrs 20 Mins to Makkah" },
     ],
   },
+  jeddah: {
+    slug: "jeddah",
+    name: "Jeddah",
+    arabicName: "جدة",
+    tagline: "Gateway to the Two Holy Cities · Red Sea Corniche & Historic Al-Balad",
+    heroHeadline: "JEDDAH.",
+    heroSubheadline: "RED SEA GATEWAY TO MAKKAH.",
+    overview: [
+      "Jeddah is the primary international arrival gateway for pilgrims travelling to Makkah al-Mukarramah via King Abdulaziz International Airport (JED) and the Haramain High-Speed Railway.",
+      "Mishkat International operates 24/7 airport meet-and-greet desks at JED, seamless Basma al Mustaqbal coach and VIP transfers to Makkah, and curated Corniche and Al-Balad hotel extensions for transit and leisure stays.",
+    ],
+    zones: [
+      {
+        name: "Jeddah Corniche & Waterfront",
+        category: "5-Star Coastal & Transit Tier",
+        description:
+          "Luxury Red Sea resorts and waterfront hotels ideal for post-Umrah relaxation, VIP delegations, and coastal extensions.",
+        highlights: [
+          "Panoramic Red Sea & King Fahd's Fountain views",
+          "Close to Al-Rahmah Floating Mosque",
+          "Private family & VIP lounge arrangements",
+        ],
+      },
+      {
+        name: "Al-Balad & Central Jeddah",
+        category: "Heritage & Airport Convenience Tier",
+        description:
+          "Historic UNESCO-listed Al-Balad district stays and convenient airport-corridor hotels for short transit groups.",
+        highlights: [
+          "Guided Al-Balad historic architecture walks",
+          "15–25 min transfers from JED Terminal 1 & Hajj Terminal",
+          "Direct Haramain High-Speed Rail station access",
+        ],
+      },
+    ],
+    groundOperations: [
+      {
+        title: "JED Airport 24/7 Reception",
+        desc: "Permanent Mishkat frontline coordinators at Terminal 1, North Terminal, and Hajj Terminal assisting arrivals, luggage, and visa clearance.",
+      },
+      {
+        title: "Makkah & Haramain Transfers",
+        desc: "Immediate Basma al Mustaqbal coach dispatches and private sedans linking Jeddah directly to Makkah hotels in ~75 minutes.",
+      },
+    ],
+    gallery: [
+      { url: "/images/destinations/jeddah.jpg", caption: "Jeddah Red Sea Corniche & Waterfront Skyline" },
+    ],
+    stats: [
+      { label: "Airport Code", value: "JED (King Abdulaziz Intl)" },
+      { label: "Transit to Makkah", value: "~75 Mins Express Highway" },
+      { label: "High-Speed Rail", value: "Haramain ~ 55 Mins to Makkah" },
+      { label: "Operations", value: "24/7 Airport Meet & Greet" },
+    ],
+  },
   riyadh: {
     slug: "riyadh",
     name: "Riyadh",

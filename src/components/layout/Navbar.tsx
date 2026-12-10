@@ -56,9 +56,9 @@ export default function Navbar() {
       <header
         className={cn(
           "fixed top-0 left-0 right-0 z-50 transition-all duration-500 backdrop-saturate-150",
-          pathname === "/" && !isScrolled
+          pathname === "/" && !isScrolled && !mobileMenuOpen
             ? "bg-transparent py-2 sm:py-2.5 border-b border-transparent shadow-none"
-            : isScrolled
+            : isScrolled || mobileMenuOpen
             ? "bg-[#FAF7F2]/95 backdrop-blur-xl py-2 sm:py-2.5 border-b border-[#C5A46D]/30 shadow-[0_8px_32px_rgba(23,45,80,0.1)]"
             : "bg-[#FAF7F2]/90 backdrop-blur-lg py-2.5 sm:py-3 border-b border-[#C5A46D]/20 shadow-[0_4px_20px_rgba(23,45,80,0.06)]"
         )}

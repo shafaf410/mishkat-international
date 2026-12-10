@@ -20,6 +20,7 @@ export default function DestinationsPage() {
   const makkah = DESTINATIONS_DATA["makkah"];
   const madinah = DESTINATIONS_DATA["madinah"];
   const regionalDestinations = [
+    DESTINATIONS_DATA["jeddah"],
     DESTINATIONS_DATA["riyadh"],
     DESTINATIONS_DATA["alula"],
     DESTINATIONS_DATA["taif"],

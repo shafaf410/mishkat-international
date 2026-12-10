@@ -49,6 +49,7 @@ export const NAV_LINKS = [
     submenu: [
       { label: "Makkah al-Mukarramah", href: "/destinations/makkah", desc: "Haram-adjacent & multi-zone accommodation" },
       { label: "Madinah al-Munawwarah", href: "/destinations/madinah", desc: "Markaziyah pre-blocked hotel inventory" },
+      { label: "Jeddah", href: "/destinations/jeddah", desc: "Red Sea gateway, JED arrivals & Corniche stays" },
       { label: "Riyadh", href: "/destinations/riyadh", desc: "Capital hub, VIP & stopover DMC" },
       { label: "AlUla", href: "/destinations/alula", desc: "Hegra UNESCO heritage & desert resorts" },
       { label: "Taif", href: "/destinations/taif", desc: "City of Roses & highland retreats" },
