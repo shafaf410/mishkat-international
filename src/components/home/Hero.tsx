@@ -6,7 +6,7 @@ import gsap from "gsap";
 /* ============================================================================
  * 1. ASSETS & CONFIG — Edit videos, captions, timing & colors here
  * ========================================================================== */
-const VIDEO_DESKTOP = "/videos/pc-all-in-one.mp4?v=4";
+const VIDEO_DESKTOP = "/videos/pc-all-in-one.mp4?v=5";
 const VIDEO_MOBILE = "/videos/mobile-all-in-one.mp4?v=2";
 const POSTER_DESKTOP = "/videos/pc-all-in-one-poster.jpg";
 const POSTER_MOBILE = "/videos/mobile-all-in-one-poster.jpg";
@@ -63,6 +63,7 @@ export default function Hero({ onComplete, isUnlocked = false }: HeroProps) {
   const targetProgressRef = useRef(0);
   const currentProgressRef = useRef(0);
   const rafRef = useRef<number | null>(null);
+  const blobUrlRef = useRef<string | null>(null);
 
   useEffect(() => {
     setIsMobileView(window.innerWidth < 768);
@@ -172,6 +173,32 @@ export default function Hero({ onComplete, isUnlocked = false }: HeroProps) {
       vid.addEventListener("error", onError, { once: true });
       vid.src = sourceUrl;
       vid.load();
+
+      // Background-cache into a Blob URL so every scroll scrub is 100% in-memory with zero network stalls
+      fetch(sourceUrl)
+        .then((res) => (res.ok ? res.blob() : null))
+        .then((blob) => {
+          if (!blob || cancelled) return;
+          const url = URL.createObjectURL(blob);
+          blobUrlRef.current = url;
+          const currentVid = videoRef.current;
+          if (!currentVid) return;
+          const savedProgress = currentProgressRef.current;
+          currentVid.src = url;
+          currentVid.load();
+          currentVid.addEventListener(
+            "loadeddata",
+            () => {
+              if (currentVid.duration && !Number.isNaN(currentVid.duration)) {
+                try {
+                  currentVid.currentTime = savedProgress * currentVid.duration;
+                } catch {}
+              }
+            },
+            { once: true }
+          );
+        })
+        .catch(() => {});
     } else {
       revealHero();
     }
@@ -184,6 +211,9 @@ export default function Hero({ onComplete, isUnlocked = false }: HeroProps) {
         vid.removeEventListener("loadeddata", onReady);
         vid.removeEventListener("canplay", onReady);
         vid.removeEventListener("error", onError);
+      }
+      if (blobUrlRef.current) {
+        URL.revokeObjectURL(blobUrlRef.current);
       }
       if (rafRef.current) {
         cancelAnimationFrame(rafRef.current);
@@ -209,7 +239,13 @@ export default function Hero({ onComplete, isUnlocked = false }: HeroProps) {
         currentProgressRef.current = next;
 
         const vid = videoRef.current;
-        if (vid && vid.duration && !Number.isNaN(vid.duration)) {
+        if (
+          vid &&
+          vid.duration &&
+          !Number.isNaN(vid.duration) &&
+          !vid.seeking &&
+          vid.readyState >= 2
+        ) {
           if (!vid.paused) vid.pause();
           try {
             vid.currentTime = next * vid.duration;
