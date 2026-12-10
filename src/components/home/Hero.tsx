@@ -6,7 +6,7 @@ import gsap from "gsap";
 /* ============================================================================
  * 1. ASSETS & CONFIG — Edit videos, captions, timing & colors here
  * ========================================================================== */
-const VIDEO_DESKTOP = "/videos/pc-all-in-one.mp4?v=5";
+const VIDEO_DESKTOP = "/videos/pc-all-in-one.mp4?v=6";
 const VIDEO_MOBILE = "/videos/mobile-all-in-one.mp4?v=2";
 const POSTER_DESKTOP = "/videos/pc-all-in-one-poster.jpg";
 const POSTER_MOBILE = "/videos/mobile-all-in-one-poster.jpg";
@@ -258,10 +258,14 @@ export default function Hero({ onComplete, isUnlocked = false }: HeroProps) {
           } catch {}
         }
 
-        const nextChapter = Math.min(
-          CHAPTERS.length - 1,
-          Math.floor(next * CHAPTERS.length)
-        );
+        const nextChapter =
+          window.innerWidth >= 768
+            ? next < 0.25
+              ? 0
+              : next < 0.62
+              ? 1
+              : 2
+            : Math.min(CHAPTERS.length - 1, Math.floor(next * CHAPTERS.length));
         if (indexRef.current !== nextChapter) {
           indexRef.current = nextChapter;
           setCurrentIndex(nextChapter);
