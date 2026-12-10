@@ -90,14 +90,14 @@ export default function FinalCTA({
               <div className="lg:col-span-5">
                 <div className="relative aspect-[4/5] w-full max-w-md mx-auto rounded-t-[140px] rounded-b-[28px] overflow-hidden border-2 border-[#C5A46D]/45 shadow-xl bg-[#172D50]">
                   <Image
-                    src="/images/makkah-clock-tower-hd.jpg"
-                    alt="Makkah Royal Clock Tower and Masjid al-Haram"
+                    src="/images/makkah-twilight-kaaba.jpg"
+                    alt="The Holy Kaaba and Masjid al-Haram at Twilight"
                     fill
                     sizes="(max-width: 1024px) 100vw, 420px"
                     className="object-cover object-center"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#172D50]/90 via-transparent to-transparent" />
-                  <div className="absolute bottom-5 left-5 right-5 p-4 rounded-2xl bg-[#FAF7F2]/92 backdrop-blur-md border border-[#C5A46D]/40">
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#172D50]/75 via-transparent to-transparent" />
+                  <div className="absolute bottom-5 left-5 right-5 p-4 rounded-2xl bg-[#FAF7F2]/95 backdrop-blur-md border border-[#C5A46D]/45 shadow-lg">
                     <p className="text-[10px] font-sans uppercase tracking-[0.24em] text-[#9A7B3E] font-semibold">
                       Est. 2011 · Headquartered in Makkah
                     </p>
