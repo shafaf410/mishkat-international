@@ -63,7 +63,6 @@ export default function Hero({ onComplete, isUnlocked = false }: HeroProps) {
   const targetProgressRef = useRef(0);
   const currentProgressRef = useRef(0);
   const rafRef = useRef<number | null>(null);
-  const blobUrlRef = useRef<string | null>(null);
 
   useEffect(() => {
     setIsMobileView(window.innerWidth < 768);
@@ -118,101 +117,73 @@ export default function Hero({ onComplete, isUnlocked = false }: HeroProps) {
     }, 500);
   }, [loaderVisible, lockPageScroll, onComplete]);
 
-  // Streamed video loader with single retry & poster fallback
+  // Fast-start video streaming: reveal as soon as frame 1 is ready (max 1.5s cap)
   useEffect(() => {
     let cancelled = false;
+    let revealed = false;
     const isMobile = window.innerWidth < 768;
     const sourceUrl = isMobile ? VIDEO_MOBILE : VIDEO_DESKTOP;
+    const vid = videoRef.current;
 
-    const fetchWithRetry = async (attempt = 1): Promise<string | null> => {
-      try {
-        const res = await fetch(sourceUrl);
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-
-        const contentLengthHeader = res.headers.get("Content-Length");
-        const totalBytes = contentLengthHeader ? parseInt(contentLengthHeader, 10) : 0;
-
-        if (!res.body) {
-          const blob = await res.blob();
-          return URL.createObjectURL(blob);
-        }
-
-        const reader = res.body.getReader();
-        const chunks: BlobPart[] = [];
-        let receivedBytes = 0;
-
-        while (true) {
-          const { done, value } = await reader.read();
-          if (cancelled) return null;
-          if (done) break;
-          if (value) {
-            chunks.push(value);
-            receivedBytes += value.byteLength;
-            if (totalBytes > 0) {
-              setLoadProgress(Math.min(99, Math.round((receivedBytes / totalBytes) * 100)));
-            } else {
-              setLoadProgress((prev) => Math.min(95, prev + 2));
-            }
-          }
-        }
-
-        const blob = new Blob(chunks, { type: "video/mp4" });
-        return URL.createObjectURL(blob);
-      } catch {
-        if (attempt === 1 && !cancelled) {
-          return fetchWithRetry(2);
-        }
-        return null;
-      }
-    };
-
-    const loadVideo = async () => {
-      const blobUrl = await fetchWithRetry();
-      if (cancelled) return;
-
-      if (blobUrl) {
-        blobUrlRef.current = blobUrl;
-        const vid = videoRef.current;
-        if (vid) {
-          vid.src = blobUrl;
-          vid.load();
-          vid.addEventListener(
-            "loadedmetadata",
-            () => {
-              try {
-                vid.currentTime = 0;
-              } catch {}
-            },
-            { once: true }
-          );
-        }
-      } else {
-        setPosterFallback(true);
-      }
-
+    const revealHero = () => {
+      if (cancelled || revealed) return;
+      revealed = true;
       setLoadProgress(100);
       setLoaderFading(true);
+      readyRef.current = true;
 
       setTimeout(() => {
         if (cancelled) return;
         setLoaderVisible(false);
-        readyRef.current = true;
         if (captionBoxRef.current) {
           gsap.fromTo(
             captionBoxRef.current,
             { opacity: 0, y: 20 },
-            { opacity: 1, y: 0, duration: 0.7, ease: "power3.out" }
+            { opacity: 1, y: 0, duration: 0.6, ease: "power3.out" }
           );
         }
-      }, 600);
+      }, 350);
     };
 
-    loadVideo();
+    const progressTimer = window.setInterval(() => {
+      setLoadProgress((prev) => (prev < 88 ? prev + 12 : prev));
+    }, 120);
+
+    const maxWaitTimer = window.setTimeout(revealHero, 1500);
+
+    const onReady = () => {
+      if (vid) {
+        try {
+          vid.currentTime = 0;
+        } catch {}
+      }
+      revealHero();
+    };
+
+    const onError = () => {
+      if (cancelled) return;
+      setPosterFallback(true);
+      revealHero();
+    };
+
+    if (vid) {
+      vid.addEventListener("loadeddata", onReady, { once: true });
+      vid.addEventListener("canplay", onReady, { once: true });
+      vid.addEventListener("error", onError, { once: true });
+      vid.src = sourceUrl;
+      vid.load();
+    } else {
+      revealHero();
+    }
 
     return () => {
       cancelled = true;
-      if (blobUrlRef.current) {
-        URL.revokeObjectURL(blobUrlRef.current);
+      window.clearInterval(progressTimer);
+      window.clearTimeout(maxWaitTimer);
+      if (vid) {
+        vid.removeEventListener("loadeddata", onReady);
+        vid.removeEventListener("canplay", onReady);
+        vid.removeEventListener("error", onError);
       }
       if (rafRef.current) {
         cancelAnimationFrame(rafRef.current);
@@ -366,7 +337,7 @@ export default function Hero({ onComplete, isUnlocked = false }: HeroProps) {
       {/* Minimal Light-Theme Loading Screen */}
       {loaderVisible && (
         <div
-          className={`fixed inset-0 z-[60] flex flex-col items-center justify-center transition-opacity duration-[600ms] ease-out ${
+          className={`fixed inset-0 z-[60] flex flex-col items-center justify-center transition-opacity duration-[350ms] ease-out ${
             loaderFading ? "opacity-0 pointer-events-none" : "opacity-100"
           }`}
           style={{ backgroundColor: "#FAF7F2" }}
