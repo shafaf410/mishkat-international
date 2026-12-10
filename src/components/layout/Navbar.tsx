@@ -65,8 +65,8 @@ export default function Navbar() {
       >
         <div className="max-w-content mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between">
           {/* Logo */}
-          <Link href="/" className="flex items-center gap-3 group shrink-0">
-            <div className="relative w-10 h-10 sm:w-11 sm:h-11 transition-transform duration-300 group-hover:scale-105">
+          <Link href="/" className="flex items-center gap-3.5 sm:gap-3 group shrink-0">
+            <div className="relative w-12 h-12 sm:w-11 sm:h-11 transition-transform duration-300 group-hover:scale-105">
               <Image
                 src="/images/mishkat-arch-emblem.png"
                 alt="Mishkat International Architectural Arch Emblem"
@@ -77,10 +77,10 @@ export default function Navbar() {
               />
             </div>
             <div className="flex flex-col">
-              <span className="font-serif text-lg sm:text-xl tracking-wider text-[#172D50] font-medium group-hover:text-[#9A7B3E] transition-colors leading-none">
+              <span className="font-serif text-[22px] sm:text-xl tracking-wider text-[#172D50] font-medium group-hover:text-[#9A7B3E] transition-colors leading-none">
                 MISHKAT
               </span>
-              <span className="text-[9px] sm:text-[10px] font-sans tracking-[0.28em] uppercase text-[#9A7B3E] font-medium mt-0.5">
+              <span className="text-[10.5px] sm:text-[10px] font-sans tracking-[0.28em] uppercase text-[#9A7B3E] font-medium mt-1 sm:mt-0.5">
                 INTERNATIONAL
               </span>
             </div>
