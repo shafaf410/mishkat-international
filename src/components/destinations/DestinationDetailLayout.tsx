@@ -232,20 +232,34 @@ export default function DestinationDetailLayout({
             />
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          <div
+            className={
+              destination.gallery.length === 1
+                ? "max-w-3xl mx-auto"
+                : destination.gallery.length === 2
+                ? "grid grid-cols-1 sm:grid-cols-2 gap-6 max-w-4xl mx-auto"
+                : destination.gallery.length === 3
+                ? "grid grid-cols-1 sm:grid-cols-3 gap-6"
+                : "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"
+            }
+          >
             {destination.gallery.map((item, idx) => (
               <div key={idx} className="group flex flex-col space-y-2">
                 <ClipRevealImage
                   src={item.url}
                   alt={item.caption}
-                  aspectRatio="aspect-[4/3]"
+                  aspectRatio={destination.gallery.length === 1 ? "aspect-[16/9]" : "aspect-[4/3]"}
                   direction={idx % 2 === 0 ? "bottom-to-top" : "left-to-right"}
                   delay={idx * 0.15}
                   duration={isMadinah ? 1.5 : 1.2}
                   className="shadow-sm border border-navy/10"
                   imageClassName="hover:scale-108 transition-transform duration-700"
                 />
-                <p className="text-[11px] text-charcoal/70 font-light leading-snug pt-1">
+                <p
+                  className={`text-[11px] text-charcoal/70 font-light leading-snug pt-1 ${
+                    destination.gallery.length === 1 ? "text-center" : ""
+                  }`}
+                >
                   {item.caption}
                 </p>
               </div>
