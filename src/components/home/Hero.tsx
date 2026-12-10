@@ -498,7 +498,11 @@ export default function Hero({ onComplete, isUnlocked = false }: HeroProps) {
       </div>
 
       {/* Minimal Light Top Bar (Wordmark left, Skip + 01 / 03 right) */}
-      <div className="absolute top-4 left-4 right-4 md:top-6 md:left-[5vw] md:right-[5vw] z-30 flex items-center justify-between gap-2 pointer-events-none">
+      <div
+        className={`absolute top-4 left-4 right-4 md:top-6 md:left-[5vw] md:right-[5vw] z-30 flex items-center justify-between gap-2 pointer-events-none transition-opacity duration-300 ${
+          exiting ? "opacity-0" : "opacity-100"
+        }`}
+      >
         <span className="font-serif text-xs sm:text-base tracking-[0.18em] sm:tracking-[0.26em] uppercase font-medium whitespace-nowrap px-3 py-1 rounded-full bg-[#FAF7F2]/85 backdrop-blur-sm border border-[#C5A46D]/35 text-[#172D50]">
           Mishkat International
         </span>

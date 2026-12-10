@@ -21,6 +21,7 @@ export default function Navbar() {
       setHeroActiveOnHome(false);
       return;
     }
+    setHeroActiveOnHome(true);
     const onHeroUnlocked = () => setHeroActiveOnHome(false);
     window.addEventListener("mishkat:hero-unlocked", onHeroUnlocked);
     return () => window.removeEventListener("mishkat:hero-unlocked", onHeroUnlocked);
