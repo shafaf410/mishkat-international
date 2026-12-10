@@ -95,6 +95,12 @@ export default function Hero({ onComplete, isUnlocked = false }: HeroProps) {
     if (!isUnlocked) {
       window.scrollTo(0, 0);
       lockPageScroll(true);
+      // Lenis mounts in RootLayout after Hero; ensure it is stopped once initialized
+      const t = window.setTimeout(() => lockPageScroll(true), 250);
+      return () => {
+        window.clearTimeout(t);
+        lockPageScroll(false);
+      };
     } else {
       lockPageScroll(false);
     }
@@ -243,8 +249,8 @@ export default function Hero({ onComplete, isUnlocked = false }: HeroProps) {
           vid &&
           vid.duration &&
           !Number.isNaN(vid.duration) &&
-          !vid.seeking &&
-          vid.readyState >= 2
+          vid.readyState >= 1 &&
+          (blobUrlRef.current || !vid.seeking)
         ) {
           if (!vid.paused) vid.pause();
           try {
@@ -284,6 +290,12 @@ export default function Hero({ onComplete, isUnlocked = false }: HeroProps) {
         rafRef.current = requestAnimationFrame(tick);
       } else {
         currentProgressRef.current = target;
+        const vid = videoRef.current;
+        if (vid && vid.duration && !Number.isNaN(vid.duration) && vid.readyState >= 1) {
+          try {
+            vid.currentTime = target * vid.duration;
+          } catch {}
+        }
         rafRef.current = null;
       }
     };
@@ -310,7 +322,10 @@ export default function Hero({ onComplete, isUnlocked = false }: HeroProps) {
     const onWheel = (e: WheelEvent) => {
       if (!isHeroAtTop() || !readyRef.current) return;
       e.preventDefault();
-      applyScrollScrub(targetProgressRef.current + e.deltaY / 1400);
+      e.stopPropagation();
+      const lenis = (window as any).__lenis;
+      if (lenis && typeof lenis.stop === "function") lenis.stop();
+      applyScrollScrub(targetProgressRef.current + e.deltaY / 950);
     };
 
     const onTouchStart = (e: TouchEvent) => {
@@ -346,13 +361,13 @@ export default function Hero({ onComplete, isUnlocked = false }: HeroProps) {
       }
     };
 
-    window.addEventListener("wheel", onWheel, { passive: false });
+    window.addEventListener("wheel", onWheel, { passive: false, capture: true });
     window.addEventListener("touchstart", onTouchStart, { passive: true });
     window.addEventListener("touchmove", onTouchMove, { passive: true });
     window.addEventListener("keydown", onKeyDown);
 
     return () => {
-      window.removeEventListener("wheel", onWheel);
+      window.removeEventListener("wheel", onWheel, { capture: true });
       window.removeEventListener("touchstart", onTouchStart);
       window.removeEventListener("touchmove", onTouchMove);
       window.removeEventListener("keydown", onKeyDown);
