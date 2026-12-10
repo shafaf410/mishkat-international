@@ -81,6 +81,7 @@ export default function Hero({ onComplete, isUnlocked = false }: HeroProps) {
   const [heroState, setHeroState] = useState<HeroState>("locked");
   const [autoGlide, setAutoGlide] = useState(AUTO_GLIDE_AFTER_VIDEO);
   const [isMobileView, setIsMobileView] = useState(false);
+  const [mobileScrubProgress, setMobileScrubProgress] = useState(0);
   const [sectionEnded, setSectionEnded] = useState<boolean[]>([false, false, false]);
   const [posterFallbacks, setPosterFallbacks] = useState<boolean[]>([false, false, false]);
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
@@ -96,6 +97,8 @@ export default function Hero({ onComplete, isUnlocked = false }: HeroProps) {
   const stateRef = useRef<HeroState>("locked");
   const indexRef = useRef(0);
   const autoGlideRef = useRef(AUTO_GLIDE_AFTER_VIDEO);
+  const mobileProgressRef = useRef(0);
+  const mobileRafRef = useRef<number | null>(null);
   const sectionEndedRef = useRef<boolean[]>([false, false, false]);
   const blobUrlsRef = useRef<(string | null)[]>([null, null, null]);
   const holdTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -462,7 +465,7 @@ export default function Hero({ onComplete, isUnlocked = false }: HeroProps) {
     [isMobileView, prefersReducedMotion, seekVideoFrame, setMachineState]
   );
 
-  // Play current active video silently from start
+  // Play current active video from start (muted)
   const playCurrentVideo = useCallback(() => {
     const idx = indexRef.current;
     const video = videoRefs.current[idx];
@@ -617,10 +620,61 @@ export default function Hero({ onComplete, isUnlocked = false }: HeroProps) {
     [glideToSection, goToAboutSection, playCurrentVideo]
   );
 
-  // Wheel, Touch (40px threshold), and Keyboard listeners
+  // Scrub mobile video smoothly based on scroll progress (0..1)
+  const applyMobileScrub = useCallback(
+    (nextProgress: number) => {
+      const clamped = Math.min(1, Math.max(0, nextProgress));
+      mobileProgressRef.current = clamped;
+      setMobileScrubProgress(clamped);
+
+      const vid = videoRefs.current[0];
+      if (vid && vid.duration && !Number.isNaN(vid.duration)) {
+        vid.pause();
+        if (mobileRafRef.current) cancelAnimationFrame(mobileRafRef.current);
+        mobileRafRef.current = requestAnimationFrame(() => {
+          try {
+            vid.currentTime = clamped * vid.duration;
+          } catch {}
+        });
+      }
+
+      const nextChapter = Math.min(
+        CHAPTERS.length - 1,
+        Math.floor(clamped * CHAPTERS.length)
+      );
+      if (indexRef.current !== nextChapter) {
+        indexRef.current = nextChapter;
+        setCurrentIndex(nextChapter);
+        const box = captionBoxRefs.current[0];
+        const cap = captionRefs.current[0];
+        if (box) {
+          gsap.fromTo(
+            box,
+            { borderColor: "rgba(200, 162, 74, 0.85)" },
+            { borderColor: "rgba(200, 162, 74, 0.25)", duration: 0.6, ease: "power2.out" }
+          );
+        }
+        if (cap) {
+          gsap.fromTo(
+            cap,
+            { opacity: 0, y: 10 },
+            { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" }
+          );
+        }
+      }
+
+      if (clamped >= 0.99) {
+        goToAboutSection();
+      }
+    },
+    [goToAboutSection]
+  );
+
+  // Wheel, Touch (real-time scroll-animated scrub on mobile, gesture on desktop), and Keyboard listeners
   useEffect(() => {
     let touchStartX = 0;
     let touchStartY = 0;
+    let touchStartProgress = 0;
     let lastWheelTime = 0;
 
     const isHeroAtTop = () => window.scrollY <= 10;
@@ -630,6 +684,11 @@ export default function Hero({ onComplete, isUnlocked = false }: HeroProps) {
       if (stateRef.current === "locked") return;
 
       e.preventDefault();
+
+      if (isMobileView) {
+        applyMobileScrub(mobileProgressRef.current + e.deltaY / 1100);
+        return;
+      }
 
       if (stateRef.current === "playing" || stateRef.current === "gliding") return;
 
@@ -646,10 +705,20 @@ export default function Hero({ onComplete, isUnlocked = false }: HeroProps) {
       if (!isHeroAtTop()) return;
       touchStartX = e.touches[0].clientX;
       touchStartY = e.touches[0].clientY;
+      touchStartProgress = mobileProgressRef.current;
+    };
+
+    const onTouchMove = (e: TouchEvent) => {
+      if (!isHeroAtTop() || !isMobileView) return;
+      if (stateRef.current === "locked") return;
+      const dy = touchStartY - e.touches[0].clientY;
+      // Smoothly scrub mobile video across ~900px of total vertical drag
+      applyMobileScrub(touchStartProgress + dy / 900);
     };
 
     const onTouchEnd = (e: TouchEvent) => {
       if (!isHeroAtTop()) return;
+      if (isMobileView) return; // Mobile uses continuous touch-scroll scrubbing
       if (
         stateRef.current === "playing" ||
         stateRef.current === "gliding" ||
@@ -680,29 +749,39 @@ export default function Hero({ onComplete, isUnlocked = false }: HeroProps) {
         e.key === " "
       ) {
         e.preventDefault();
-        handleGesture("forward");
+        if (isMobileView) {
+          applyMobileScrub(mobileProgressRef.current + 0.15);
+        } else {
+          handleGesture("forward");
+        }
       } else if (
         e.key === "ArrowUp" ||
         e.key === "ArrowLeft" ||
         e.key === "PageUp"
       ) {
         e.preventDefault();
-        handleGesture("backward");
+        if (isMobileView) {
+          applyMobileScrub(mobileProgressRef.current - 0.15);
+        } else {
+          handleGesture("backward");
+        }
       }
     };
 
     window.addEventListener("wheel", onWheel, { passive: false });
     window.addEventListener("touchstart", onTouchStart, { passive: true });
+    window.addEventListener("touchmove", onTouchMove, { passive: true });
     window.addEventListener("touchend", onTouchEnd, { passive: true });
     window.addEventListener("keydown", onKeyDown);
 
     return () => {
       window.removeEventListener("wheel", onWheel);
       window.removeEventListener("touchstart", onTouchStart);
+      window.removeEventListener("touchmove", onTouchMove);
       window.removeEventListener("touchend", onTouchEnd);
       window.removeEventListener("keydown", onKeyDown);
     };
-  }, [handleGesture]);
+  }, [applyMobileScrub, handleGesture, isMobileView]);
 
   // Pause video & GSAP animations when tab is hidden, resume when visible
   useEffect(() => {
@@ -728,6 +807,9 @@ export default function Hero({ onComplete, isUnlocked = false }: HeroProps) {
     return () => {
       if (holdTimerRef.current) {
         clearTimeout(holdTimerRef.current);
+      }
+      if (mobileRafRef.current) {
+        cancelAnimationFrame(mobileRafRef.current);
       }
     };
   }, []);
@@ -1005,13 +1087,29 @@ export default function Hero({ onComplete, isUnlocked = false }: HeroProps) {
         </div>
       </div>
 
-      {/* Bottom-Center Swipe-Like Pill Button to Go to Next (Idle state) */}
+      {/* Bottom-Center Scroll / Scrub Hint */}
       {!loaderVisible && heroState === "idle" && !isLastEnded && (
         <button
           type="button"
-          onClick={() => handleGesture("forward")}
+          onClick={() => {
+            if (isMobileView) {
+              // Smoothly animate scrub to next third on tap
+              const target = Math.min(1, mobileProgressRef.current + 0.34);
+              const obj = { p: mobileProgressRef.current };
+              gsap.to(obj, {
+                p: target,
+                duration: 1.4,
+                ease: "power2.inOut",
+                onUpdate: () => applyMobileScrub(obj.p),
+              });
+            } else {
+              handleGesture("forward");
+            }
+          }}
           aria-label={
-            sectionEnded[currentIndex]
+            isMobileView
+              ? "Scroll up to animate video"
+              : sectionEnded[currentIndex]
               ? "Swipe or tap to go to next video"
               : currentIndex === 0
               ? "Swipe or tap to begin"
@@ -1032,7 +1130,9 @@ export default function Hero({ onComplete, isUnlocked = false }: HeroProps) {
             className="text-[10px] font-sans uppercase tracking-[0.24em] whitespace-nowrap font-medium"
             style={{ color: COLORS.offWhite }}
           >
-            {sectionEnded[currentIndex]
+            {isMobileView
+              ? `Scroll to explore · ${Math.round(mobileScrubProgress * 100)}%`
+              : sectionEnded[currentIndex]
               ? "Swipe for next"
               : currentIndex === 0
               ? "Swipe to begin"
