@@ -81,7 +81,6 @@ export default function Hero({ onComplete, isUnlocked = false }: HeroProps) {
   const [heroState, setHeroState] = useState<HeroState>("locked");
   const [autoGlide, setAutoGlide] = useState(AUTO_GLIDE_AFTER_VIDEO);
   const [isMobileView, setIsMobileView] = useState(false);
-  const [mobileScrubProgress, setMobileScrubProgress] = useState(0);
   const [sectionEnded, setSectionEnded] = useState<boolean[]>([false, false, false]);
   const [posterFallbacks, setPosterFallbacks] = useState<boolean[]>([false, false, false]);
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
@@ -630,10 +629,9 @@ export default function Hero({ onComplete, isUnlocked = false }: HeroProps) {
       const current = mobileProgressRef.current;
       const diff = target - current;
 
-      if (Math.abs(diff) > 0.0004) {
-        const next = current + diff * 0.14;
+      if (Math.abs(diff) > 0.0003) {
+        const next = current + diff * 0.085;
         mobileProgressRef.current = next;
-        setMobileScrubProgress(next);
 
         const vid = videoRefs.current[0];
         if (vid && vid.duration && !Number.isNaN(vid.duration)) {
@@ -734,8 +732,8 @@ export default function Hero({ onComplete, isUnlocked = false }: HeroProps) {
       if (!isHeroAtTop() || !isMobileView) return;
       if (stateRef.current === "locked") return;
       const dy = touchStartY - e.touches[0].clientY;
-      // Smoothly scrub mobile video across ~900px of total vertical drag
-      applyMobileScrub(touchStartProgress + dy / 900);
+      // Smoothly scrub mobile video across ~1300px of total vertical drag
+      applyMobileScrub(touchStartProgress + dy / 1300);
     };
 
     const onTouchEnd = (e: TouchEvent) => {
@@ -844,7 +842,7 @@ export default function Hero({ onComplete, isUnlocked = false }: HeroProps) {
       className={`fixed inset-0 z-40 w-screen h-[100dvh] overflow-hidden select-none transition-opacity duration-[550ms] ease-out ${
         exiting ? "opacity-0 pointer-events-none" : "opacity-100"
       }`}
-      style={{ backgroundColor: COLORS.bg, overscrollBehavior: "none" }}
+      style={{ backgroundColor: COLORS.bg, overscrollBehavior: "none", touchAction: "none" }}
       aria-label="Mishkat International Umrah Journey"
     >
       {/* Branded Animated Loading Screen (Using Exact Mishkat Logo) */}
@@ -1109,28 +1107,20 @@ export default function Hero({ onComplete, isUnlocked = false }: HeroProps) {
         </div>
       </div>
 
-      {/* Bottom-Center Scroll / Scrub Hint */}
-      {!loaderVisible && heroState === "idle" && !isLastEnded && (
+      {/* Bottom-Center Scroll Hint (Desktop only — mobile has clean scroll scrub without progress pill) */}
+      {!loaderVisible && !isMobileView && heroState === "idle" && !isLastEnded && (
         <button
           type="button"
-          onClick={() => {
-            if (isMobileView) {
-              applyMobileScrub(mobileTargetRef.current + 0.34);
-            } else {
-              handleGesture("forward");
-            }
-          }}
+          onClick={() => handleGesture("forward")}
           aria-label={
-            isMobileView
-              ? "Scroll up to animate video"
-              : sectionEnded[currentIndex]
+            sectionEnded[currentIndex]
               ? "Swipe or tap to go to next video"
               : currentIndex === 0
               ? "Swipe or tap to begin"
               : "Swipe or tap to continue"
           }
           className="
-            group absolute bottom-[176px] sm:bottom-[190px] md:bottom-6 left-1/2 -translate-x-1/2 z-30
+            group absolute bottom-6 left-1/2 -translate-x-1/2 z-30
             inline-flex items-center gap-2.5 px-5 py-2.5 rounded-full
             bg-[#0B0B0B]/60 backdrop-blur-md border border-[#C8A24A]/45
             hover:border-[#C8A24A] active:scale-95 transition-all duration-300
@@ -1144,9 +1134,7 @@ export default function Hero({ onComplete, isUnlocked = false }: HeroProps) {
             className="text-[10px] font-sans uppercase tracking-[0.24em] whitespace-nowrap font-medium"
             style={{ color: COLORS.offWhite }}
           >
-            {isMobileView
-              ? `Scroll to explore · ${Math.round(mobileScrubProgress * 100)}%`
-              : sectionEnded[currentIndex]
+            {sectionEnded[currentIndex]
               ? "Swipe for next"
               : currentIndex === 0
               ? "Swipe to begin"
